@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-15T08:32:34.092+09:00",
-  "checked_at_label": "12-15 08:32",
-  "total": 48,
+  "checked_at": "2026-12-15T08:34:36.207+09:00",
+  "checked_at_label": "12-15 08:34",
+  "total": 61,
   "sites_total": 4,
   "failed": 0,
   "red": 0,
-  "amber": 1,
-  "green": 3,
+  "amber": 0,
+  "green": 4,
   "sites": [
     {
       "id": "younggo",
@@ -209,7 +209,7 @@
       "label": "플레이온 방탈출",
       "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
       "state": "green",
-      "ms": 41879,
+      "ms": 43734,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -219,7 +219,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1051ms",
+          "detail": "1091ms",
           "state": "pass"
         },
         {
@@ -243,7 +243,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "4칸 이동 · 위치 (1, 2)",
+          "detail": "6칸 이동 · 위치 (0, 2)",
           "state": "pass"
         },
         {
@@ -304,30 +304,114 @@
     },
     {
       "id": "battlelingo",
-      "label": "배틀링고",
-      "url": "https://henry88587113-tech.github.io/battlelingo-app/",
-      "state": "amber",
-      "ms": 9765,
-      "total": 6,
-      "passed": 6,
+      "label": "배틀링고 방탈출",
+      "url": "https://henry88587113-tech.github.io/battlelingo-app/escape/practice?e2e=1",
+      "state": "green",
+      "ms": 70301,
+      "total": 19,
+      "passed": 19,
       "failed": 0,
-      "skipped": 1,
+      "skipped": 0,
       "failures": [],
       "cases": [
         {
-          "name": "공개 화면 /battlelingo-app/",
+          "name": "화면 열림",
           "ok": true,
-          "detail": "200 · 배틀링고",
+          "detail": "3465ms",
           "state": "pass"
         },
         {
-          "name": "공개 화면 /",
+          "name": "방 만들기·시작",
+          "ok": true,
+          "detail": "표준 25문 코스",
+          "state": "pass"
+        },
+        {
+          "name": "시작 HUD 0/N",
+          "ok": true,
+          "detail": "문 25개 · HUD 0/25",
+          "state": "pass"
+        },
+        {
+          "name": "미로 생성",
+          "ok": true,
+          "detail": "미로 서명 1833자",
+          "state": "pass"
+        },
+        {
+          "name": "이동",
+          "ok": true,
+          "detail": "6칸 이동 · 위치 (5, 3)",
+          "state": "pass"
+        },
+        {
+          "name": "이동 중 미로 0깜박임",
+          "ok": true,
+          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "잠긴 문 문제 표시",
+          "ok": true,
+          "detail": "문에 닿아 문제가 열림",
+          "state": "pass"
+        },
+        {
+          "name": "오답 처리 표시",
+          "ok": true,
+          "detail": "오답",
+          "state": "pass"
+        },
+        {
+          "name": "오답 5초 잠금",
+          "ok": true,
+          "detail": "틀린 직후(4.8초) 다시 밀어도 문이 열리지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "오답 시 문 안 열림",
+          "ok": true,
+          "detail": "오답 뒤 열린 문 0개",
+          "state": "pass"
+        },
+        {
+          "name": "정답 → 문 열림",
+          "ok": true,
+          "detail": "열린 문 1/25",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 복원(앱 기동)",
+          "ok": true,
+          "detail": "새로고침 뒤 화면 정상",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 뒤 새 판 0/N",
+          "ok": true,
+          "detail": "HUD 0/25",
+          "state": "pass"
+        },
+        {
+          "name": "콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        },
+        {
+          "name": "공개 화면 henry88587113-tech.github.io/battlelingo-app/",
           "ok": true,
           "detail": "200 · BATTLE LINGO · 배틀링고 아레나",
           "state": "pass"
         },
         {
-          "name": "공개 화면 /1219",
+          "name": "공개 화면 battlelingo.com/",
+          "ok": true,
+          "detail": "200 · BATTLE LINGO · 배틀링고 아레나",
+          "state": "pass"
+        },
+        {
+          "name": "공개 화면 battlelingo.com/1219",
           "ok": true,
           "detail": "200 · 3명만 모이면 출전! · 배틀링고 3:3 영어 배틀 대",
           "state": "pass"
@@ -335,20 +419,14 @@
         {
           "name": "버그 신고 버튼",
           "ok": true,
-          "detail": "화면 하단 🐛 버그 신고",
+          "detail": "1/3개 화면에 🐛 버그 신고 버튼",
           "state": "pass"
         },
         {
-          "name": "자바스크립트 오류 0건",
+          "name": "공개 화면 JS 오류 0건",
           "ok": true,
           "detail": "",
           "state": "pass"
-        },
-        {
-          "name": "방탈출 실플레이",
-          "ok": true,
-          "detail": "로그인 뒤 화면이라 자동 검수 제외(공개 경로 생기면 자동 포함)",
-          "state": "skip"
         }
       ]
     }
