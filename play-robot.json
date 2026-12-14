@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-15T06:08:16.234+09:00",
-  "checked_at_label": "12-15 06:08",
+  "checked_at": "2026-12-15T08:32:34.092+09:00",
+  "checked_at_label": "12-15 08:32",
   "total": 48,
   "sites_total": 4,
   "failed": 0,
@@ -13,7 +13,7 @@
       "label": "영고 방탈출",
       "url": "https://henry88587113-tech.github.io/speak-young-go/#/escape",
       "state": "green",
-      "ms": 43206,
+      "ms": 42560,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -23,7 +23,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1920ms",
+          "detail": "793ms",
           "state": "pass"
         },
         {
@@ -47,7 +47,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (0, 1)",
+          "detail": "6칸 이동 · 위치 (3, 1)",
           "state": "pass"
         },
         {
@@ -111,7 +111,7 @@
       "label": "말문클릭 방탈출",
       "url": "https://henry88587113-tech.github.io/korean-click-flow/#/escape",
       "state": "green",
-      "ms": 44325,
+      "ms": 43686,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -121,7 +121,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1198ms",
+          "detail": "978ms",
           "state": "pass"
         },
         {
@@ -145,7 +145,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (5, 1)",
+          "detail": "6칸 이동 · 위치 (3, 3)",
           "state": "pass"
         },
         {
