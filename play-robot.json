@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-15T02:30:48.394+09:00",
-  "checked_at_label": "12-15 02:30",
+  "checked_at": "2026-12-15T02:32:35.404+09:00",
+  "checked_at_label": "12-15 02:32",
   "total": 48,
   "sites_total": 4,
-  "failed": 1,
-  "red": 1,
-  "amber": 0,
+  "failed": 0,
+  "red": 0,
+  "amber": 1,
   "green": 3,
   "sites": [
     {
@@ -306,18 +306,13 @@
       "id": "battlelingo",
       "label": "배틀링고",
       "url": "https://henry88587113-tech.github.io/battlelingo-app/",
-      "state": "red",
-      "ms": 11140,
+      "state": "amber",
+      "ms": 11054,
       "total": 6,
-      "passed": 5,
-      "failed": 1,
+      "passed": 6,
+      "failed": 0,
       "skipped": 1,
-      "failures": [
-        {
-          "name": "버그 신고 버튼",
-          "detail": "화면 하단 🐛 버그 신고"
-        }
-      ],
+      "failures": [],
       "cases": [
         {
           "name": "공개 화면 /battlelingo-app/",
@@ -339,9 +334,9 @@
         },
         {
           "name": "버그 신고 버튼",
-          "ok": false,
+          "ok": true,
           "detail": "화면 하단 🐛 버그 신고",
-          "state": "fail"
+          "state": "pass"
         },
         {
           "name": "자바스크립트 오류 0건",
