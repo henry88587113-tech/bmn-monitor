@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-15T02:28:48.061+09:00",
-  "checked_at_label": "12-15 02:28",
-  "total": 47,
+  "checked_at": "2026-12-15T02:30:48.394+09:00",
+  "checked_at_label": "12-15 02:30",
+  "total": 48,
   "sites_total": 4,
   "failed": 1,
   "red": 1,
@@ -305,11 +305,11 @@
     {
       "id": "battlelingo",
       "label": "배틀링고",
-      "url": "https://battlelingo.com/",
+      "url": "https://henry88587113-tech.github.io/battlelingo-app/",
       "state": "red",
-      "ms": 9119,
-      "total": 5,
-      "passed": 4,
+      "ms": 11140,
+      "total": 6,
+      "passed": 5,
       "failed": 1,
       "skipped": 1,
       "failures": [
@@ -320,9 +320,15 @@
       ],
       "cases": [
         {
-          "name": "공개 화면 /",
+          "name": "공개 화면 /battlelingo-app/",
           "ok": true,
           "detail": "200 · 배틀링고",
+          "state": "pass"
+        },
+        {
+          "name": "공개 화면 /",
+          "ok": true,
+          "detail": "200 · BATTLE LINGO · 배틀링고 아레나",
           "state": "pass"
         },
         {
