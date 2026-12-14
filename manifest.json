@@ -1,0 +1,44 @@
+{
+  "id": "/bmn-monitor/",
+  "name": "배움누리 통합 시스템 관제탑",
+  "short_name": "배움누리 관제탑",
+  "description": "배틀링고 · 영고 · 말문클릭 · 플레이온과 공통 AI·성우·DB 엔진이 지금 작동하는지 한눈에 보는 관제탑 (🟢 정상 / 🔴 오류)",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["productivity", "utilities", "business"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "지금 전체 점검",
+      "short_name": "전체 점검",
+      "url": "./?check=1",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

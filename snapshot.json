@@ -1,0 +1,142 @@
+{
+  "checked_at": "2026-12-14T10:52:07+09:00",
+  "checked_at_label": "12-14 10:52",
+  "total": 12,
+  "ok": 12,
+  "failed": 0,
+  "routes": [
+    {
+      "id": "bl-home",
+      "site": "battlelingo",
+      "label": "배틀링고 홈",
+      "url": "https://battlelingo.com/",
+      "state": "green",
+      "ms": 4043,
+      "title": "BATTLE LINGO · 배틀링고 아레나",
+      "detail": "화면 정상 · BATTLE LINGO · 배틀링고 아레나",
+      "consoleErrors": 0
+    },
+    {
+      "id": "bl-1219",
+      "site": "battlelingo",
+      "label": "배틀링고 /1219",
+      "url": "https://battlelingo.com/1219",
+      "state": "green",
+      "ms": 3254,
+      "title": "3명만 모이면 출전! · 배틀링고 3:3 영어 배틀 대회",
+      "detail": "화면 정상 · 3명만 모이면 출전! · 배틀링고 3:3 영어 배틀 대회",
+      "consoleErrors": 0
+    },
+    {
+      "id": "bl-learn",
+      "site": "battlelingo",
+      "label": "battlelingo-learn",
+      "url": "https://henry88587113-tech.github.io/battlelingo-learn/",
+      "state": "green",
+      "ms": 3370,
+      "title": "BattleLingo Learn — Korean grammar, one confusing pair at a ",
+      "detail": "화면 정상 · BattleLingo Learn — Korean grammar, one ",
+      "consoleErrors": 0
+    },
+    {
+      "id": "yg-home",
+      "site": "younggo",
+      "label": "영고 홈",
+      "url": "https://henry88587113-tech.github.io/speak-young-go/",
+      "state": "green",
+      "ms": 3661,
+      "title": "영고 English Go - 영어 학습 플랫폼",
+      "detail": "화면 정상 · 영고 English Go - 영어 학습 플랫폼",
+      "consoleErrors": 0
+    },
+    {
+      "id": "yg-tutor",
+      "site": "younggo",
+      "label": "영고 AI 아바타",
+      "url": "https://henry88587113-tech.github.io/speak-young-go/#/ai-tutor",
+      "state": "green",
+      "ms": 3295,
+      "title": "영고 English Go - 영어 학습 플랫폼",
+      "detail": "화면 정상 · 영고 English Go - 영어 학습 플랫폼",
+      "consoleErrors": 0
+    },
+    {
+      "id": "yg-study",
+      "site": "younggo",
+      "label": "영고 개인레슨",
+      "url": "https://henry88587113-tech.github.io/speak-young-go/#/study",
+      "state": "green",
+      "ms": 3240,
+      "title": "영고 English Go - 영어 학습 플랫폼",
+      "detail": "화면 정상 · 영고 English Go - 영어 학습 플랫폼",
+      "consoleErrors": 0
+    },
+    {
+      "id": "mc-home",
+      "site": "malmun",
+      "label": "말문클릭 홈",
+      "url": "https://henry88587113-tech.github.io/korean-click-flow/",
+      "state": "green",
+      "ms": 3353,
+      "title": "말문클릭 — 원어민처럼 자연스러운 한국어 회화 학습",
+      "detail": "화면 정상 · 말문클릭 — 원어민처럼 자연스러운 한국어 회화 학습",
+      "consoleErrors": 0
+    },
+    {
+      "id": "mc-tutor",
+      "site": "malmun",
+      "label": "말문클릭 AI 아바타",
+      "url": "https://henry88587113-tech.github.io/korean-click-flow/#/ai-tutor",
+      "state": "green",
+      "ms": 3185,
+      "title": "말문클릭 — 원어민처럼 자연스러운 한국어 회화 학습",
+      "detail": "화면 정상 · 말문클릭 — 원어민처럼 자연스러운 한국어 회화 학습",
+      "consoleErrors": 0
+    },
+    {
+      "id": "mc-challenge",
+      "site": "malmun",
+      "label": "말문클릭 챌린지",
+      "url": "https://henry88587113-tech.github.io/korean-click-flow/challenge/",
+      "state": "green",
+      "ms": 3322,
+      "title": "한국어 티키타카 배틀",
+      "detail": "화면 정상 · 한국어 티키타카 배틀",
+      "consoleErrors": 0
+    },
+    {
+      "id": "po-home",
+      "site": "playon",
+      "label": "플레이온 홈",
+      "url": "https://henry88587113-tech.github.io/younggo-academy/",
+      "state": "green",
+      "ms": 3458,
+      "title": "플레이온 PLAYON | 게임으로 배우고, 학원을 연결하다",
+      "detail": "화면 정상 · 플레이온 PLAYON | 게임으로 배우고, 학원을 연결하다",
+      "consoleErrors": 0
+    },
+    {
+      "id": "po-tutor",
+      "site": "playon",
+      "label": "플레이온 AI 튜터",
+      "url": "https://henry88587113-tech.github.io/younggo-academy/#/intro/tutor",
+      "state": "green",
+      "ms": 3223,
+      "title": "플레이온 PLAYON | 게임으로 배우고, 학원을 연결하다",
+      "detail": "화면 정상 · 플레이온 PLAYON | 게임으로 배우고, 학원을 연결하다",
+      "consoleErrors": 0
+    },
+    {
+      "id": "po-sales",
+      "site": "playon",
+      "label": "통합 영업센터",
+      "url": "https://henry88587113-tech.github.io/younggo-academy/sales/",
+      "state": "green",
+      "ms": 3266,
+      "title": "영고 · 플레이온 · 말문클릭 · 배틀링고 통합 영업센터",
+      "detail": "화면 정상 · 영고 · 플레이온 · 말문클릭 · 배틀링고 통합 영업센터",
+      "consoleErrors": 0
+    }
+  ],
+  "note": "브라우저(모바일 크기)가 12개 화면을 실제로 열어 제목·본문을 확인한 기록입니다. 버튼 클릭·대화 시작 같은 조작은 하지 않습니다."
+}

@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1220" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="monitor-version" content="bmn-monitor-v1" />
+<title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
+
+<!-- 폰 홈 화면 설치(PWA) — 영업센터 앱과 별개로 설치된다 -->
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<meta name="application-name" content="배움누리 관제탑" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="배움누리 관제탑" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="format-detection" content="telephone=no" />
+<script>
+  // 서비스워커 등록 — 설치형 앱 요건. 외부 점검 요청은 서비스워커가 건드리지 않는다.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+</script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --navy:#0b1220; --navy2:#132038; --navy3:#1c2d4a;
+    --green:#12b981; --green-bg:#e8fbf3; --green-line:#8ce8c6;
+    --red:#e11d48; --red-bg:#fff1f4; --red-line:#ffb3c1;
+    --amber:#f59e0b; --amber-bg:#fff8e6; --amber-line:#ffd88a;
+    --gray:#94a3b8; --gray-bg:#f1f5f9; --gray-line:#dbe3ec;
+    --ink:#0f1b2e; --ink2:#5a6b82; --line:#e4eaf2; --paper:#f2f5f9;
+    --radius:18px;
+    --shadow:0 8px 24px rgba(14,28,50,.08);
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+    background:var(--paper); color:var(--ink); line-height:1.5;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:720px;margin:0 auto}
+
+  /* ── 상단 ─────────────────────────────── */
+  header.top{
+    background:linear-gradient(135deg,#0b1220,#152a4a 60%,#0d2544);
+    color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;
+    display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;
+    box-shadow:0 4px 16px rgba(6,14,28,.28);
+  }
+  header.top .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  header.top .logo{
+    width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:21px;background:linear-gradient(135deg,#12335c,#1e4b7a);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  header.top h1{margin:0;font-size:16px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.top small{display:block;font-size:10.5px;color:#9fb6d4;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .btn-install{
+    display:inline-flex;align-items:center;gap:5px;border:0;border-radius:11px;white-space:nowrap;flex:none;
+    background:linear-gradient(135deg,#00e0a8,#00b3d6);color:#04231a;
+    font-weight:900;font-size:12.5px;padding:10px 12px;cursor:pointer;
+    box-shadow:0 3px 12px rgba(0,200,150,.42);
+  }
+  .btn-install:active{transform:translateY(1px)}
+  .btn-install .i{font-size:14px;line-height:1}
+
+  main{padding:14px 12px 0}
+
+  /* ── 전체 상태 배너 ───────────────────── */
+  .banner{
+    display:flex;align-items:center;gap:13px;padding:18px 16px;border-radius:20px;border:2px solid var(--gray-line);
+    background:#fff;box-shadow:var(--shadow);margin-bottom:12px;transition:.2s;
+  }
+  .banner .b-ico{font-size:38px;line-height:1;flex:none}
+  .banner .b-body{min-width:0;flex:1}
+  .banner .b-title{font-size:20px;font-weight:900;letter-spacing:-.6px;display:block}
+  .banner .b-sub{font-size:12px;font-weight:700;color:var(--ink2);margin:3px 0 0}
+  .banner[data-state="green"]{border-color:var(--green-line);background:linear-gradient(180deg,#f2fef9,#e6fbf3)}
+  .banner[data-state="green"] .b-title{color:#047857}
+  .banner[data-state="red"]{border-color:var(--red-line);background:linear-gradient(180deg,#fff5f7,#ffe9ee);animation:pulseRed 1.4s ease-in-out 3}
+  .banner[data-state="red"] .b-title{color:#be123c}
+  .banner[data-state="red"] .b-sub{color:#9f1239}
+  .banner[data-state="amber"]{border-color:var(--amber-line);background:linear-gradient(180deg,#fffdf5,#fff6e2)}
+  .banner[data-state="amber"] .b-title{color:#b45309}
+  .banner[data-state="pending"]{border-color:var(--gray-line);background:#fff}
+  .banner[data-state="pending"] .b-title{color:var(--navy)}
+  @keyframes pulseRed{0%,100%{box-shadow:0 8px 24px rgba(225,29,72,.10)}50%{box-shadow:0 8px 30px rgba(225,29,72,.34)}}
+
+  .fault-bar{
+    display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;margin:-4px 0 12px;
+    background:#fff4e5;border:1.5px dashed #f0a500;color:#8a5300;font-size:12px;font-weight:800;
+  }
+  .fault-bar button{
+    margin-left:auto;flex:none;border:0;border-radius:9px;background:#7c2d12;color:#fff;
+    font-weight:900;font-size:12px;padding:8px 12px;cursor:pointer;
+  }
+
+  /* ── 오류 알림 카드 ───────────────────── */
+  .alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .alert{
+    display:flex;gap:10px;align-items:flex-start;padding:12px 13px;border-radius:14px;
+    background:var(--red-bg);border:1.5px solid var(--red-line);
+  }
+  .alert .a-ico{font-size:17px;line-height:1.15;flex:none}
+  .alert .a-main{min-width:0}
+  .alert b{display:block;font-size:13.5px;color:#9f1239;font-weight:900;letter-spacing:-.3px}
+  .alert small{display:block;font-size:11.5px;color:#be123c;font-weight:700;margin-top:2px;word-break:break-word}
+
+  /* ── 버튼 ─────────────────────────────── */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:14px;cursor:pointer;
+    font-weight:900;font-size:14.5px;padding:15px 10px;letter-spacing:-.3px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.65}
+  .btn-primary{background:linear-gradient(135deg,#12335c,#1d4f86);color:#fff;box-shadow:0 6px 18px rgba(18,51,92,.28)}
+  .btn-warn{background:#fff;color:#8a5300;border:1.6px solid #f3c57a;box-shadow:0 4px 12px rgba(180,120,0,.10)}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.6px solid var(--line)}
+
+  .meta-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 14px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+  .meta-row .sep{color:#c3cddb}
+  .meta-row b{color:var(--navy);font-weight:900}
+
+  /* ── 영역 카드 ────────────────────────── */
+  .card{
+    background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:11px;
+    overflow:hidden;border:1.5px solid #eaf0f7;
+  }
+  .card[data-state="red"]{border-color:var(--red-line)}
+  .c-head{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid #f0f4f9}
+  .c-ico{font-size:21px;line-height:1;flex:none}
+  .c-name{min-width:0;flex:1}
+  .c-name b{display:block;font-size:15px;font-weight:900;letter-spacing:-.4px}
+  .c-name small{display:block;font-size:10.5px;color:var(--ink2);font-weight:700}
+  .pill{
+    flex:none;font-size:11.5px;font-weight:900;padding:5px 9px;border-radius:20px;white-space:nowrap;
+    background:var(--green-bg);color:#047857;border:1px solid var(--green-line);
+  }
+  .pill[data-state="red"]{background:var(--red-bg);color:#be123c;border-color:var(--red-line)}
+  .pill[data-state="amber"]{background:var(--amber-bg);color:#b45309;border-color:var(--amber-line)}
+  .pill[data-state="gray"],.pill[data-state="pending"]{background:var(--gray-bg);color:#55657c;border-color:var(--gray-line)}
+
+  ul.rows{list-style:none;margin:0;padding:4px 0}
+  li.row{padding:10px 14px;border-bottom:1px solid #f4f7fb}
+  li.row:last-child{border-bottom:0}
+  li.row .r-line{display:flex;align-items:flex-start;gap:9px;padding-top:1px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--gray);box-shadow:0 0 0 3px rgba(148,163,184,.16)}
+  .dot[data-state="green"]{background:var(--green);box-shadow:0 0 0 3px rgba(18,185,129,.18)}
+  .dot[data-state="red"]{background:var(--red);box-shadow:0 0 0 3px rgba(225,29,72,.18);animation:blink 1.1s steps(1,end) infinite}
+  .dot[data-state="amber"]{background:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+  .dot[data-state="gray"]{background:var(--gray);box-shadow:0 0 0 3px rgba(148,163,184,.16)}
+  .dot[data-state="pending"]{background:#cbd5e1;animation:blink 1s steps(1,end) infinite}
+  @keyframes blink{50%{opacity:.32}}
+  .r-main{flex:1;min-width:0}
+  .r-main b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+  .r-main small{display:block;font-size:11px;color:var(--ink2);font-weight:700;word-break:break-word;line-height:1.45}
+  .r-ms{flex:none;font-size:11.5px;font-weight:900;color:var(--ink2);font-variant-numeric:tabular-nums;padding-top:2px}
+  .r-ms[data-state="red"]{color:#be123c}
+  .cause{
+    margin:7px 0 0 21px;padding:8px 10px;border-radius:10px;background:var(--red-bg);
+    border-left:3px solid var(--red);font-size:11.5px;line-height:1.55;color:#9f1239;font-weight:800;word-break:break-word;
+  }
+  .cause.amber{background:var(--amber-bg);border-left-color:var(--amber);color:#8a5300}
+  .cause.fault{background:#fff4e5;border-left-color:#f0a500;color:#8a5300}
+  .tag{
+    display:inline-block;font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:6px;margin-left:5px;
+    background:#eef4ff;color:#2a4c7d;border:1px solid #d4e2f8;vertical-align:1px;
+  }
+  .tag.snap{background:#f2f0ff;color:#5b45b8;border-color:#ded8fa}
+  .tag.fault{background:#fff4e5;color:#8a5300;border-color:#f5cd8c}
+
+  /* ── 자동 점검 스냅샷 ─────────────────── */
+  .snap .c-head{border-bottom:1px solid #f0f4f9}
+  .snap-body{padding:12px 14px}
+  .snap-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .chip{font-size:11px;font-weight:900;padding:4px 9px;border-radius:20px;background:var(--gray-bg);color:#55657c;border:1px solid var(--gray-line)}
+  .chip.ok{background:var(--green-bg);color:#047857;border-color:var(--green-line)}
+  .chip.ng{background:var(--red-bg);color:#be123c;border-color:var(--red-line)}
+  .snap-note{font-size:11.5px;color:var(--ink2);font-weight:700;line-height:1.6;margin:0}
+  .snap-list{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:5px}
+  .snap-list li{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+  .snap-list .dot{width:9px;height:9px;box-shadow:none}
+  .snap-list b{color:var(--ink);font-weight:800}
+  .stale{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--amber-bg);border-left:3px solid var(--amber);font-size:11.5px;font-weight:800;color:#8a5300}
+
+  footer{text-align:center;font-size:10.5px;color:#8a99ad;font-weight:700;padding:16px 10px 6px;line-height:1.7}
+  footer b{color:#5a6b82}
+
+  /* ── 시트·모달 ────────────────────────── */
+  .hidden{display:none !important}
+  .sheet{position:fixed;inset:0;z-index:190;display:flex;align-items:flex-end;justify-content:center}
+  .sheet .sh-back{position:absolute;inset:0;background:rgba(6,14,28,.5)}
+  .sheet .sh-card{
+    position:relative;width:100%;max-width:520px;background:#fff;border-radius:20px 20px 0 0;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(4,12,26,.3);
+    max-height:86vh;overflow:auto;animation:up .2s ease;
+  }
+  @keyframes up{from{transform:translateY(24px);opacity:.7}to{transform:none;opacity:1}}
+  .sheet h3{margin:0 0 4px;font-size:16px;font-weight:900;letter-spacing:-.4px}
+  .sheet p.sh-lead{margin:0 0 12px;font-size:12px;color:var(--ink2);font-weight:700;line-height:1.6}
+  .fault-opt{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
+    padding:12px 13px;border-radius:13px;border:1.5px solid var(--line);background:#fff;margin-bottom:8px;
+    font-size:13.5px;font-weight:800;color:var(--ink);
+  }
+  .fault-opt:active{background:#f7fafd}
+  .fault-opt .fo-ico{font-size:17px;flex:none}
+  .fault-opt small{display:block;font-size:11px;color:var(--ink2);font-weight:700}
+  .fault-opt .fo-go{margin-left:auto;color:#94a3b8;font-weight:900}
+  .sheet .sh-close{width:100%;margin-top:4px;padding:14px;border:0;border-radius:13px;background:#eef2f8;color:var(--navy);font-weight:900;font-size:14px}
+
+  .modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal .m-back{position:absolute;inset:0;background:rgba(6,14,28,.58)}
+  .modal .m-card{
+    position:relative;width:100%;max-width:400px;background:#fff;border-radius:20px;padding:22px 20px 18px;
+    box-shadow:0 24px 60px rgba(3,12,24,.42);text-align:center;
+  }
+  .modal .m-ic{
+    width:52px;height:52px;margin:0 auto 12px;border-radius:15px;background:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+  }
+  .modal h3{margin:0 0 8px;font-size:16.5px;font-weight:900;letter-spacing:-.3px}
+  .modal p{margin:0 0 6px;font-size:13px;line-height:1.6;color:var(--ink2);font-weight:600}
+  .modal p b{color:var(--navy);font-weight:900}
+  .modal .m-steps{
+    text-align:left;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#f5f8fc;
+    font-size:13px;line-height:1.65;color:var(--ink);font-weight:700;
+  }
+  .modal .m-steps span{color:#0e8a68;font-weight:900}
+  .modal .m-ok{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:900;font-size:14.5px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:210;background:#0b1220;color:#fff;font-size:12.5px;font-weight:800;padding:11px 16px;border-radius:12px;
+    box-shadow:0 10px 30px rgba(4,12,26,.35);max-width:88vw;text-align:center;
+  }
+  .spin{display:inline-block;width:13px;height:13px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(max-width:420px){
+    .banner .b-title{font-size:18px}
+    .banner .b-ico{font-size:32px}
+    .actions{grid-template-columns:1fr}
+    header.top h1{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🚨</div>
+      <div>
+        <h1>배움누리 통합 관제탑</h1>
+        <small>배틀링고 · 영고 · 말문클릭 · 플레이온</small>
+      </div>
+    </div>
+    <button class="btn-install" id="installBtnTop" type="button" aria-label="앱 설치하기">
+      <span class="i" aria-hidden="true">📱</span><span class="t">앱 설치</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- 전체 상태 -->
+    <section class="banner" id="banner" data-state="pending" aria-live="polite">
+      <div class="b-ico" id="bannerIco">⏳</div>
+      <div class="b-body">
+        <span class="b-title" id="bannerTitle">점검 준비 중…</span>
+        <p class="b-sub" id="bannerSub">잠시만 기다려 주세요</p>
+      </div>
+    </section>
+
+    <div class="fault-bar hidden" id="faultBar">
+      <span>🧪 <b>모의 고장 테스트 진행 중</b> — 실제 오류가 아닙니다</span>
+      <button type="button" id="faultRecover">복구</button>
+    </div>
+
+    <div class="alerts hidden" id="alertList"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="checkBtn" type="button">🔍 지금 전체 점검</button>
+      <button class="btn btn-warn" id="faultBtn" type="button">🧪 모의 고장 테스트</button>
+    </div>
+
+    <div class="meta-row">
+      <span>최근 점검 <b id="lastCheck">—</b></span>
+      <span class="sep">·</span>
+      <span id="autoNote">자동 5분마다</span>
+      <span class="sep">·</span>
+      <span id="countNote">다음 자동 점검 —</span>
+    </div>
+
+    <div id="cards"></div>
+
+    <!-- 자동 브라우저 점검(정적 스냅샷) -->
+    <section class="card snap" id="snapCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">🤖</span>
+        <div class="c-name">
+          <b>최근 자동 브라우저 점검</b>
+          <small>화면이 실제로 열리는지 브라우저로 직접 확인한 기록</small>
+        </div>
+        <span class="pill" data-state="gray" id="snapPill">불러오는 중</span>
+      </div>
+      <div class="snap-body" id="snapBody">
+        <p class="snap-note">자동 점검 기록을 불러오고 있어요…</p>
+      </div>
+    </section>
+
+    <footer>
+      <b>배움누리 통합 시스템 관제탑</b><br/>
+      서버비 0원 · 브라우저에서 직접 확인 · 영고 YoungGoClick / PLAYON<br/>
+      <span id="verNote">v1</span>
+    </footer>
+  </main>
+</div>
+
+<!-- 모의 고장 테스트 시트 -->
+<div class="sheet hidden" id="faultSheet">
+  <div class="sh-back" id="faultBack"></div>
+  <div class="sh-card">
+    <h3>🧪 모의 고장 테스트</h3>
+    <p class="sh-lead">하나를 일부러 끊어서 관제탑이 <b>빨간불로 잡아내는지</b> 눈으로 확인합니다.<br/>실제 사이트는 전혀 건드리지 않고, 이 화면 안에서만 고장을 흉내 냅니다.</p>
+    <div id="faultOptions"></div>
+    <button class="sh-close" type="button" id="faultClose">닫기</button>
+  </div>
+</div>
+
+<!-- 앱 설치 안내 -->
+<div class="modal hidden" id="installHelp">
+  <div class="m-back" id="ihBack"></div>
+  <div class="m-card">
+    <div class="m-ic" aria-hidden="true">📱</div>
+    <h3 id="ihTitle">앱 설치하기</h3>
+    <p id="ihLead">폰 홈 화면에 추가하면 클릭 한 번으로 열려요.</p>
+    <div class="m-steps" id="ihSteps"></div>
+    <button class="m-ok" type="button" id="ihOk">확인</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var GH = 'https://henry88587113-tech.github.io';
+  var TTS = 'https://younggo-voice-api.vercel.app/api/tts';
+  var TIMEOUT = 12000;      // 항목당 최대 대기
+  var AUTO_MS = 5 * 60 * 1000;
+
+  /* Firebase 웹 설정은 공개 식별자입니다(각 사이트 번들에 이미 들어 있음).
+     여기서는 "그 프로젝트·키가 살아 있는지"만 확인합니다(인증 서버에 1회 조회). */
+  var FB = {
+    playon: { pid: 'playon-academy', key: 'AIzaSyC9HzfiqS21HlJfK31lkr7YpIV4HLUTMqQ' },
+    younggo: { pid: 'speak-young-go-live', key: 'AIzaSyBUDg34BilICTAVUHBr4NTVMwHUXSP9mRI' },
+    malmun: { pid: 'korean-click-flow', key: 'AIzaSyClwPnSFcLPbn3-urvwyhShoa_hBb-QlRQ' },
+  };
+
+  /* ── 점검 항목 정의 ─────────────────────
+     type: page(HTML 응답+내용+앱JS) / opaque(교차 출처 연결) / audio(음성 실합성)
+           / json(서비스 정보) / options(CORS) / firestore(DB) / gemini(AI) / route(자동점검 기록) */
+  var GROUPS = [
+    {
+      id: 'battlelingo', icon: '🏆', name: '배틀링고', sub: 'battlelingo.com · 1219 대회 · learn',
+      checks: [
+        { id: 'bl-home', label: 'battlelingo.com', type: 'opaque', url: 'https://battlelingo.com/' },
+        { id: 'bl-1219', label: '/1219 대회 안내', type: 'opaque', url: 'https://battlelingo.com/1219' },
+        { id: 'bl-learn', label: 'battlelingo-learn', type: 'page', url: GH + '/battlelingo-learn/', marker: 'BattleLingo Learn' }
+      ]
+    },
+    {
+      id: 'younggo', icon: '🇺🇸', name: '영고', sub: 'speak-young-go · AI 아바타 · 개인레슨',
+      checks: [
+        { id: 'yg-home', label: '메인 화면', type: 'page', url: GH + '/speak-young-go/', marker: '영고' },
+        { id: 'yg-tutor', label: 'AI 아바타 (#/ai-tutor)', type: 'route' },
+        { id: 'yg-study', label: '개인레슨 안내 (#/study)', type: 'route' }
+      ]
+    },
+    {
+      id: 'malmun', icon: '🇰🇷', name: '말문클릭', sub: 'korean-click-flow · AI 아바타 · 챌린지',
+      checks: [
+        { id: 'mc-home', label: '메인 화면', type: 'page', url: GH + '/korean-click-flow/', marker: '말문클릭' },
+        { id: 'mc-tutor', label: 'AI 아바타 (#/ai-tutor)', type: 'route' },
+        { id: 'mc-challenge', label: '챌린지 (/challenge/)', type: 'page', url: GH + '/korean-click-flow/challenge/', marker: '티키타카' }
+      ]
+    },
+    {
+      id: 'playon', icon: '🏫', name: '플레이온', sub: 'younggo-academy · AI 튜터 · 영업센터',
+      checks: [
+        { id: 'po-home', label: '메인 화면', type: 'page', url: GH + '/younggo-academy/', marker: '플레이온' },
+        { id: 'po-tutor', label: 'AI 튜터 (#/intro/tutor)', type: 'route' },
+        { id: 'po-sales', label: '통합 영업센터 (/sales/)', type: 'page', url: GH + '/younggo-academy/sales/', marker: '통합 영업센터' }
+      ]
+    },
+    {
+      id: 'engine', icon: '🎙️', name: '공통 AI·성우·DB 엔진', sub: '성우 음성 · Firebase · Gemini',
+      checks: [
+        { id: 'tts-audio', label: '성우 음성 실합성 (TTS)', type: 'audio' },
+        { id: 'tts-cors', label: '성우 API 연결 허용 (CORS)', type: 'options' },
+        { id: 'db-playon', label: 'Firebase 연결 · 플레이온', type: 'firestore', db: 'playon' },
+        { id: 'db-younggo', label: 'Firebase 연결 · 영고', type: 'firestore', db: 'younggo' },
+        { id: 'db-malmun', label: 'Firebase 연결 · 말문클릭', type: 'firestore', db: 'malmun' },
+        { id: 'gemini', label: 'Gemini AI 엔진', type: 'gemini' }
+      ]
+    }
+  ];
+
+  /* 모의 고장 테스트 대상 */
+  var FAULTS = [
+    { id: 'tts-audio', icon: '🎙️', label: '성우 음성 API 끊김', sub: '말문클릭·영고 아바타 목소리가 안 나오는 상황' },
+    { id: 'yg-home', icon: '🇺🇸', label: '영고 사이트 접속 불가', sub: 'speak-young-go 화면이 안 열리는 상황' },
+    { id: 'yg-tutor', icon: '🤖', label: '영고 AI 아바타 고장', sub: 'Ava 선생님 대화 화면이 안 뜨는 상황' },
+    { id: 'po-home', icon: '🏫', label: '플레이온 홈페이지 다운', sub: 'younggo-academy 첫 화면 오류' },
+    { id: 'mc-challenge', icon: '🇰🇷', label: '말문클릭 챌린지 오류', sub: '티키타카 배틀 페이지 오류' },
+    { id: 'db-playon', icon: '🗄️', label: '플레이온 DB 한도 초과', sub: 'Firebase 무료 한도(429) 상황' },
+    { id: 'bl-1219', icon: '🏆', label: '배틀링고 /1219 다운', sub: '12/19 대회 안내 페이지 오류' }
+  ];
+
+  /* ── 상태 ─────────────────────────────── */
+  var state = {
+    results: {},     // id -> {state, ms, detail}
+    running: false,
+    lastAt: null,
+    fault: null,     // 모의 고장 대상 id
+    offline: false,  // 이 기기가 인터넷에 연결돼 있지 않은 상태
+    bundles: {},     // site -> entry js url (실시간 배포 판정용)
+    snapshot: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  function hhmmss(d) {
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function mmddhhmm(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return iso || '—';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+  }
+
+  /* ── 네트워크 ─────────────────────────── */
+  function req(url, opts, timeout) {
+    var ac = new AbortController();
+    var limit = timeout || TIMEOUT;
+    var timer = setTimeout(function () { ac.abort(); }, limit);
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var o = {};
+    for (var k in (opts || {})) o[k] = opts[k];
+    o.signal = ac.signal;
+    return fetch(url, o).then(function (res) {
+      clearTimeout(timer);
+      return { res: res, ms: Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0) };
+    }, function (err) {
+      clearTimeout(timer);
+      var ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+      return { err: err, ms: ms, aborted: (err && err.name === 'AbortError') };
+    });
+  }
+  function errText(r) {
+    if (r.aborted) return TIMEOUT / 1000 + '초 안에 응답 없음(시간 초과)';
+    var n = (r.err && r.err.name) || 'NetworkError';
+    return '연결 실패 (' + n + ')';
+  }
+  function cacheBust(url) {
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cb=' + Date.now() + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ── 점검 실행기 ──────────────────────── */
+  function ok(detail, ms) { return { state: 'green', detail: detail, ms: ms }; }
+  function bad(detail, ms) { return { state: 'red', detail: detail, ms: ms }; }
+  function warn(detail, ms) { return { state: 'amber', detail: detail, ms: ms }; }
+  function unknown(detail, ms) { return { state: 'gray', detail: detail, ms: ms }; }
+
+  function checkPage(c) {
+    return req(c.url, { cache: 'no-store', mode: 'cors', credentials: 'omit' }).then(function (r) {
+      if (!r.res) return bad(errText(r), r.ms);
+      if (!r.res.ok) return bad('HTTP ' + r.res.status + ' — 화면이 열리지 않음', r.ms);
+      return r.res.text().then(function (html) {
+        if (c.marker && html.indexOf(c.marker) < 0) {
+          return bad('페이지는 응답했지만 예상 화면이 아님(내용 확인 필요)', r.ms);
+        }
+        var m = html.match(/<script[^>]+src="([^"]+\.js)"[^>]*>/i);
+        if (!m) return ok('HTTP ' + r.res.status + ' · 화면 정상', r.ms);
+        var assetUrl;
+        try { assetUrl = new URL(m[1], r.res.url || c.url).href; } catch (e) { return ok('HTTP ' + r.res.status + ' · 화면 정상', r.ms); }
+        if (c.siteKey) state.bundles[c.siteKey] = assetUrl;
+        return req(assetUrl, { method: 'GET', headers: { Range: 'bytes=0-2047' }, cache: 'no-store', credentials: 'omit' }, TIMEOUT).then(function (a) {
+          var total = r.ms + a.ms;
+          if (!a.res) return bad('화면은 뜨지만 앱 파일(JS) 응답 없음 — ' + errText(a), total);
+          if (!a.res.ok) return bad('앱 파일(JS) HTTP ' + a.res.status + ' — 화면이 비어 보일 수 있음', total);
+          var ct = a.res.headers.get('content-type') || '';
+          if (ct && ct.indexOf('javascript') < 0 && ct.indexOf('text/plain') < 0) {
+            return warn('앱 파일이 JS가 아닌 응답(' + ct + ')', total);
+          }
+          return ok('HTTP ' + r.res.status + ' · 앱 파일 정상', total);
+        });
+      });
+    });
+  }
+
+  function checkOpaque(c) {
+    var url = cacheBust(c.url);
+    return req(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }, TIMEOUT).then(function (r) {
+      if (!r.res) return bad(errText(r), r.ms);
+      return ok('연결됨 (교차 출처라 상세 상태는 숨김)', r.ms);
+    });
+  }
+
+  function checkAudio() {
+    var text = '안녕하세요. 배움누리 관제탑 점검입니다.';
+    var url = TTS + '?text=' + encodeURIComponent(text) + '&voice=ko-KR-SunHiNeural&rate=%2B0%25&_cb=' + Date.now();
+    return req(url, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (!r.res) return bad(errText(r), r.ms);
+      if (!r.res.ok) {
+        return r.res.text().then(function (t) {
+          var msg = '';
+          try { msg = (JSON.parse(t).error || '') + ' ' + (JSON.parse(t).message || ''); } catch (e) {}
+          return bad('HTTP ' + r.res.status + ' ' + (msg || '음성 합성 실패').slice(0, 90), r.ms);
+        }, function () { return bad('HTTP ' + r.res.status + ' — 음성 합성 실패', r.ms); });
+      }
+      var type = r.res.headers.get('content-type') || '';
+      return r.res.blob().then(function (b) {
+        if (type.indexOf('audio') < 0) return bad('음성 파일이 아닌 응답(' + type + ')', r.ms);
+        if (b.size < 1500) return bad('음성 파일이 비어 있음(' + b.size + '바이트)', r.ms);
+        return ok('실제 음성 ' + Math.round(b.size / 1024) + 'KB 받음 · ' + type.replace('audio/', ''), r.ms);
+      });
+    });
+  }
+
+  function checkOptions() {
+    var url = TTS + '?text=ping';
+    return req(url, { method: 'OPTIONS', cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (!r.res) return bad(errText(r), r.ms);
+      if (!r.res.ok) return bad('HTTP ' + r.res.status + ' — 브라우저 연결 허용 안 됨', r.ms);
+      // 교차 출처에서 실제로 응답을 받았다는 것 자체가 '호출 허용'의 증거다.
+      return ok('HTTP 200 · 다른 사이트에서 호출 허용됨', r.ms);
+    });
+  }
+
+  function fbUrl(d) {
+    return 'https://identitytoolkit.googleapis.com/v1/recaptchaParams?key=' + d.key;
+  }
+
+  /* Firebase: 프로젝트·키·인증 서버가 실제로 응답하는지 확인한다.
+     (정상이면 200 JSON — 실패하면 400/403 이고, 그때만 브라우저 콘솔에 실패 기록이 남는다) */
+  function checkFirestore(c) {
+    var d = FB[c.db];
+    return req(fbUrl(d), { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (!r.res) return unknown('이 기기에서 Firebase에 닿지 못함 — ' + errText(r), r.ms);
+      var st = r.res.status;
+      return r.res.text().then(function (t) {
+        if (st === 200) return ok('Firebase 프로젝트·키 정상 (HTTP 200)', r.ms);
+        if (st === 429) return bad('HTTP 429 · 무료 한도 초과(쿼터) — 저장·로그인이 멈출 수 있음', r.ms);
+        if (st >= 500) return bad('HTTP ' + st + ' · Firebase 서버 오류', r.ms);
+        var msg = '';
+        try { msg = (JSON.parse(t).error && JSON.parse(t).error.message) || ''; } catch (e) {}
+        if (st === 400 || st === 403) return bad('HTTP ' + st + ' · Firebase 키/프로젝트 확인 필요 — ' + msg.slice(0, 60), r.ms);
+        return unknown('HTTP ' + st + ' ' + msg.slice(0, 60), r.ms);
+      });
+    });
+  }
+
+  /* Gemini: 사이트가 실제로 쓰는 AI 설정(hq_settings/gemini)을 읽어
+     그 키·모델로 Google AI가 응답하는지 확인한다. 키 값 자체는 화면에 표시하지 않는다. */
+  var AI_DOC_URL = 'https://firestore.googleapis.com/v1/projects/playon-academy/databases/(default)/documents/hq_settings/gemini?key=' + FB.playon.key;
+
+  function checkGemini() {
+    return req(AI_DOC_URL, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (!r.res) return unknown('AI 설정을 읽지 못해 확인 불가 — ' + errText(r), r.ms);
+      if (!r.res.ok) return unknown('AI 설정을 읽지 못해 확인 불가 (HTTP ' + r.res.status + ')', r.ms);
+      return r.res.json().catch(function () { return null; }).then(function (j) {
+        var f = (j && j.fields) || {};
+        var key = (f.api_key && f.api_key.stringValue) || '';
+        var model = (f.model && f.model.stringValue) || 'gemini-2.5-flash-lite';
+        var off = !!(f.enabled && f.enabled.booleanValue === false);
+        if (!key) return warn('AI 키가 설정되지 않음 — 아바타 대화가 내장 엔진으로만 동작', r.ms);
+        if (off) return warn('AI 기능이 꺼져 있음(설정 enabled=false)', r.ms);
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + '?key=' + key;
+        return req(url, { cache: 'no-store', credentials: 'omit' }).then(function (g) {
+          var ms = r.ms + g.ms;
+          if (!g.res) return unknown('Google AI에 닿지 못함 — ' + errText(g), ms);
+          var st = g.res.status;
+          if (st === 200) return ok('AI 응답 정상 · ' + model, ms);
+          if (st === 429) return bad('HTTP 429 · Gemini 무료 한도 초과 — 아바타 대화가 멈춤', ms);
+          if (st === 404) return bad('설정된 모델(' + model + ')을 지금 쓸 수 없음 — 모델명 확인 필요', ms);
+          if (st >= 500) return bad('HTTP ' + st + ' · Gemini 서버 오류', ms);
+          if (st === 400 || st === 403) return warn('AI 키 제한으로 확인 불가(HTTP ' + st + ') — 사이트 설정 확인 필요', ms);
+          return unknown('HTTP ' + st + ' · Gemini 응답 확인 필요', ms);
+        });
+      });
+    });
+  }
+
+  function snapshotRoute(id) {
+    if (!state.snapshot || !state.snapshot.routes) return null;
+    for (var i = 0; i < state.snapshot.routes.length; i++) {
+      if (state.snapshot.routes[i].id === id) return state.snapshot.routes[i];
+    }
+    return null;
+  }
+
+  function runOne(c) {
+    if (c.type === 'page') return checkPage(c);
+    if (c.type === 'opaque') return checkOpaque(c);
+    if (c.type === 'audio') return checkAudio();
+    if (c.type === 'options') return checkOptions();
+    if (c.type === 'firestore') return checkFirestore(c);
+    if (c.type === 'gemini') return checkGemini();
+    if (c.type === 'route') {
+      var r = snapshotRoute(c.id);
+      if (!r) return Promise.resolve(unknown('자동 점검 기록 없음 — 아래 자동 점검 카드를 확인하세요', null));
+      if (r.state === 'green') return Promise.resolve(ok('자동 점검: 화면 정상' + (r.title ? ' · ' + String(r.title).slice(0, 22) : ''), r.ms));
+      if (r.state === 'red') return Promise.resolve(bad('자동 점검에서 실패: ' + (r.detail || '화면이 열리지 않음'), r.ms));
+      return Promise.resolve(warn(r.detail || '자동 점검에서 확인 필요', r.ms));
+    }
+    return Promise.resolve(unknown('알 수 없는 항목', null));
+  }
+
+  function allChecks() {
+    var out = [];
+    GROUPS.forEach(function (g) {
+      g.checks.forEach(function (c) {
+        if (c.type === 'page' && !c.siteKey) c.siteKey = g.id;
+        out.push(c);
+      });
+    });
+    return out;
+  }
+
+  /* 동시 6개씩 병렬 점검 */
+  function runAll() {
+    if (state.running) return;
+    var online = (typeof navigator.onLine === 'boolean') ? navigator.onLine : true;
+    if (!online) {
+      state.offline = true;
+      var list0 = allChecks();
+      state.results = {};
+      list0.forEach(function (c) { state.results[c.id] = { state: 'gray', detail: '오프라인 — 확인 못함', ms: null }; });
+      state.lastAt = null;
+      render();
+      return Promise.resolve();
+    }
+    state.offline = false;
+    state.running = true;
+    var list = allChecks();
+    state.results = {};
+    list.forEach(function (c) { state.results[c.id] = { state: 'pending', detail: '점검 중…', ms: null }; });
+    render();
+    var idx = 0, active = 0, done = 0;
+    var limit = 6;
+
+    return new Promise(function (resolve) {
+      function pump() {
+        while (active < limit && idx < list.length) {
+          (function (c) {
+            active++; idx++;
+            runOne(c).then(function (r) {
+              state.results[c.id] = r;
+            }, function (e) {
+              state.results[c.id] = bad('점검 중 오류: ' + ((e && e.message) || e), null);
+            }).then(function () {
+              active--; done++;
+              render();
+              if (done === list.length) {
+                state.running = false;
+                state.lastAt = new Date();
+                render();
+                resolve();
+              } else {
+                pump();
+              }
+            });
+          })(list[idx]);
+        }
+      }
+      pump();
+    });
+  }
+
+  /* ── 화면 그리기 ──────────────────────── */
+  function effState(id) {
+    var r = state.results[id];
+    if (!r) return { state: 'pending', detail: '아직 점검 전', ms: null };
+    if (state.fault === id) {
+      return { state: 'red', detail: '응답 없음(12초 시간 초과) — 테스트로 일부러 끊었습니다', ms: 12000, fault: true };
+    }
+    return r;
+  }
+
+  function groupCounts(g) {
+    var c = { green: 0, red: 0, amber: 0, gray: 0, pending: 0, total: g.checks.length };
+    g.checks.forEach(function (k) { c[effState(k.id).state]++; });
+    return c;
+  }
+
+  function renderBanner() {
+    var b = $('banner'), ico = $('bannerIco'), title = $('bannerTitle'), sub = $('bannerSub');
+    if (state.running && !state.lastAt) {
+      b.setAttribute('data-state', 'pending');
+      ico.textContent = '⏳';
+      title.textContent = '전체 점검 중…';
+      sub.textContent = '5개 영역을 브라우저에서 직접 확인하고 있어요';
+      return;
+    }
+    var reds = [], ambers = [], grays = 0, total = 0;
+    GROUPS.forEach(function (g) {
+      g.checks.forEach(function (c) {
+        total++;
+        var r = effState(c.id);
+        if (r.state === 'red') reds.push({ g: g, c: c, r: r });
+        else if (r.state === 'amber') ambers.push({ g: g, c: c, r: r });
+        else if (r.state === 'gray') grays++;
+      });
+    });
+
+    if (state.fault) {
+      b.setAttribute('data-state', 'red');
+      ico.textContent = '🔴';
+      title.textContent = '🧪 모의 고장 ' + reds.length + '건 감지! (테스트)';
+      sub.textContent = '일부러 끊은 항목을 빨간불로 잡았습니다 — 아래 [복구]를 누르면 원래대로 돌아갑니다.';
+      return;
+    }
+    if (state.offline) {
+      b.setAttribute('data-state', 'amber');
+      ico.textContent = '📡';
+      title.textContent = '인터넷 연결이 없어요';
+      sub.textContent = '와이파이·전화 연결을 확인해 주세요. 사이트 오류가 아니라 이 기기가 오프라인입니다.';
+      return;
+    }
+    if (state.running) {
+      b.setAttribute('data-state', 'amber');
+      ico.textContent = '🔄';
+      title.textContent = '다시 점검하는 중…';
+      sub.textContent = '잠시만 기다려 주세요';
+      return;
+    }
+    if (reds.length) {
+      b.setAttribute('data-state', 'red');
+      ico.textContent = '🔴';
+      title.textContent = '오류 ' + reds.length + '건 감지됨! (확인 필요)';
+      sub.textContent = '어떤 사이트의 무엇이 안 되는지 아래 빨간 알림에서 바로 확인하세요.';
+      return;
+    }
+    if (ambers.length) {
+      b.setAttribute('data-state', 'amber');
+      ico.textContent = '🟡';
+      title.textContent = '주의 ' + ambers.length + '건 — 나머지는 정상';
+      sub.textContent = '느리거나 확인이 필요한 항목이 있어요. 빨간불(오류)은 없습니다.';
+      return;
+    }
+    b.setAttribute('data-state', 'green');
+    ico.textContent = '🟢';
+    title.textContent = '전체 시스템 정상 작동 중';
+    sub.textContent = '5개 영역 · ' + (total - grays) + '개 항목 정상' +
+      (grays ? ' · 이 기기에서 확인 못한 ' + grays + '건' : '') +
+      (state.lastAt ? ' · ' + hhmmss(state.lastAt) + ' 점검' : '');
+  }
+
+  function renderAlerts() {
+    var box = $('alertList');
+    var rows = [];
+    GROUPS.forEach(function (g) {
+      g.checks.forEach(function (c) {
+        var r = effEstadoSafe(c.id);
+        if (r.state === 'red') rows.push({ g: g, c: c, r: r });
+      });
+    });
+    if (!rows.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    box.innerHTML = rows.map(function (x) {
+      return '<div class="alert"><span class="a-ico">🔴</span><div class="a-main">' +
+        '<b>' + esc(x.g.icon + ' ' + x.g.name + ' · ' + x.c.label) + (x.r.fault ? '<span class="tag fault">모의</span>' : '') + '</b>' +
+        '<small>' + esc(x.r.detail) + '</small>' +
+        '</div></div>';
+    }).join('');
+  }
+  function effEstadoSafe(id) { return effState(id); }
+
+  function renderCards() {
+    var host = $('cards');
+    var html = GROUPS.map(function (g) {
+      var cnt = groupCounts(g);
+      var worst = cnt.red ? 'red' : (cnt.pending ? 'pending' : (cnt.amber ? 'amber' : (cnt.green ? 'green' : 'gray')));
+      var pillState = cnt.red ? 'red' : (cnt.pending ? 'pending' : (cnt.amber ? 'amber' : 'green'));
+      var pillText = cnt.red ? ('오류 ' + cnt.red + '건') : (cnt.pending ? '점검 중 ' + cnt.pending : (cnt.amber ? '주의 ' + cnt.amber : '정상 ' + cnt.green + '/' + cnt.total));
+
+      var rows = g.checks.map(function (c) {
+        var r = effState(c.id);
+        var st = r.state;
+        var ms = (r.ms != null) ? (r.ms + 'ms') : (st === 'pending' ? '' : '—');
+        var cause = '';
+        if (st === 'red') cause = '<div class="cause' + (r.fault ? ' fault' : '') + '">' + esc(r.detail) + '</div>';
+        else if (st === 'amber') cause = '<div class="cause amber">' + esc(r.detail) + '</div>';
+        var tag = (c.type === 'route') ? '<span class="tag snap">자동점검</span>' : '';
+        if (r.fault) tag += '<span class="tag fault">모의고장</span>';
+        var subline = (st === 'red' || st === 'amber') ? '' : r.detail;
+        return '<li class="row" data-state="' + st + '"><div class="r-line">' +
+          '<span class="dot" data-state="' + st + '"></span>' +
+          '<div class="r-main"><b>' + esc(c.label) + tag + '</b>' +
+          '<small>' + esc(subline) + '</small></div>' +
+          '<span class="r-ms" data-state="' + st + '">' + esc(ms) + '</span>' +
+          '</div>' + cause + '</li>';
+      }).join('');
+
+      return '<section class="card" data-state="' + worst + '">' +
+        '<div class="c-head"><span class="c-ico" aria-hidden="true">' + g.icon + '</span>' +
+        '<div class="c-name"><b>' + esc(g.name) + '</b><small>' + esc(g.sub) + '</small></div>' +
+        '<span class="pill" data-state="' + pillState + '">' + esc(pillText) + '</span></div>' +
+        '<ul class="rows">' + rows + '</ul></section>';
+    }).join('');
+    host.innerHTML = html;
+  }
+
+  function renderMeta() {
+    $('lastCheck').textContent = state.lastAt ? hhmmss(state.lastAt) : '—';
+    $('checkBtn').disabled = state.running;
+    $('checkBtn').innerHTML = state.running ? '<span class="spin"></span> 점검 중…' : '🔍 지금 전체 점검';
+    var fb = $('faultBar');
+    if (state.fault) fb.classList.remove('hidden'); else fb.classList.add('hidden');
+    var left = Math.max(0, Math.round((nextAutoAt - Date.now()) / 1000));
+    $('countNote').textContent = state.running ? '점검 중…' : (left ? '다음 자동 점검 ' + Math.floor(left / 60) + '분 ' + (left % 60) + '초 후' : '곧 자동 점검');
+  }
+
+  function renderSnapshot() {
+    var s = state.snapshot;
+    var pill = $('snapPill'), body = $('snapBody');
+    if (!s) {
+      pill.setAttribute('data-state', 'gray'); pill.textContent = '기록 없음';
+      body.innerHTML = '<p class="snap-note">자동 점검 기록(snapshot.json)을 아직 불러오지 못했어요. 실시간 점검은 위 카드에서 계속 볼 수 있습니다.</p>';
+      return;
+    }
+    var okN = 0, ng = [];
+    (s.routes || []).forEach(function (r) { if (r.state === 'green') okN++; else ng.push(r); });
+    pill.setAttribute('data-state', ng.length ? 'red' : 'green');
+    pill.textContent = ng.length ? ('확인 ' + ng.length + '건') : ('정상 ' + okN + '건');
+
+    var list = (s.routes || []).map(function (r) {
+      return '<li><span class="dot" data-state="' + r.state + '"></span><b>' + esc(r.label) + '</b>' +
+        '<span style="margin-left:auto;color:#94a3b8">' + (r.ms != null ? r.ms + 'ms' : '') + '</span></li>';
+    }).join('');
+
+    var age = '';
+    if (s.checked_at) {
+      var hours = (Date.now() - new Date(s.checked_at).getTime()) / 3600000;
+      age = hours > 48 ? '48시간 넘은 기록 — 새 자동 점검이 필요합니다' : '';
+    }
+    body.innerHTML =
+      '<div class="snap-sum">' +
+        '<span class="chip">' + esc(mmddhhmm(s.checked_at)) + ' 점검</span>' +
+        '<span class="chip ok">정상 ' + okN + '개</span>' +
+        (ng.length ? '<span class="chip ng">확인 ' + ng.length + '개</span>' : '') +
+        '<span class="chip">화면 ' + ((s.routes || []).length) + '곳</span>' +
+      '</div>' +
+      '<ul class="snap-list">' + list + '</ul>' +
+      '<p class="snap-note" style="margin-top:10px">' + esc(s.note || '브라우저가 각 화면을 실제로 열어 제목·화면 내용을 확인한 기록입니다. 한 번에 여러 사이트를 열어 보므로 실시간 카드와 별도로 표시합니다.') + '</p>' +
+      (age ? '<div class="stale">⏰ ' + esc(age) + '</div>' : '');
+  }
+
+  function render() {
+    renderBanner();
+    renderAlerts();
+    renderCards();
+    renderMeta();
+  }
+
+  /* ── 모의 고장 ────────────────────────── */
+  function hideToast() { var t = $('toast'); if (t) t.classList.add('hidden'); clearTimeout(toastTimer); }
+  function openFaultSheet() {
+    $('faultOptions').innerHTML = FAULTS.map(function (f) {
+      return '<button class="fault-opt" type="button" data-fault="' + f.id + '">' +
+        '<span class="fo-ico" aria-hidden="true">' + f.icon + '</span>' +
+        '<span><b>' + esc(f.label) + '</b><small>' + esc(f.sub) + '</small></span>' +
+        '<span class="fo-go">고장 내기 →</span></button>';
+    }).join('');
+    $('faultSheet').classList.remove('hidden');
+  }
+  function closeFaultSheet() { $('faultSheet').classList.add('hidden'); }
+
+  function applyFault(id) {
+    state.fault = id;
+    closeFaultSheet();
+    render();
+    var f = null;
+    for (var i = 0; i < FAULTS.length; i++) if (FAULTS[i].id === id) f = FAULTS[i];
+    toast('🧪 ' + (f ? f.label : '고장') + ' 상황을 만들었습니다 — 빨간불 확인!');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  function recover() {
+    state.fault = null;
+    render();
+    toast('✅ 복구했습니다. 다시 정상 상태입니다.');
+    runAll().then(function () { nextAutoAt = Date.now() + AUTO_MS; });
+  }
+
+  /* ── 앱 설치(PWA) ─────────────────────── */
+  var installPrompt = null, installedThisRun = false;
+  var UA = navigator.userAgent || '';
+  var IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var IS_ANDROID = /Android/.test(UA);
+  var IS_SAMSUNG = /SamsungBrowser/i.test(UA);
+  var IS_INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|everytime|DaumApps|Snapchat|Twitter/i.test(UA);
+
+  function isStandalone() {
+    if (navigator.standalone === true) return true;
+    try {
+      // display-mode: fullscreen 은 F11·전체 화면에서도 참이라 설치 판정에 쓰지 않는다.
+      return window.matchMedia('(display-mode: standalone)').matches
+        || window.matchMedia('(display-mode: minimal-ui)').matches
+        || window.matchMedia('(display-mode: window-controls-overlay)').matches;
+    } catch (e) { return false; }
+  }
+  function refreshInstallBtn() {
+    var show = !isStandalone() && !installedThisRun;
+    $('installBtnTop').classList.toggle('hidden', !show);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    refreshInstallBtn();
+  });
+  window.addEventListener('appinstalled', function () {
+    installPrompt = null; installedThisRun = true; refreshInstallBtn();
+    toast('앱을 설치했습니다. 홈 화면의 ‘배움누리 관제탑’으로 열어 보세요.');
+  });
+  try { window.matchMedia('(display-mode: standalone)').addEventListener('change', refreshInstallBtn); } catch (e) {}
+
+  function installHint() {
+    if (IS_INAPP) return {
+      title: '앱 안 브라우저에서는 설치가 안 돼요',
+      lead: '카톡·인스타·네이버 같은 앱에서 열린 화면은 홈 화면에 추가할 수 없습니다.',
+      steps: '<span>1)</span> 오른쪽 위 <b>⋮</b> 누르기 → <span>2)</span> <b>다른 브라우저로 열기</b>(Safari·Chrome) → <span>3)</span> 열린 브라우저에서 다시 <b>📱 앱 설치</b> 누르기'
+    };
+    if (IS_IOS) return {
+      title: '아이폰은 이렇게 설치해요',
+      lead: 'Safari로 이 주소를 연 뒤 아래 3단계만 하면 됩니다.',
+      steps: '<span>1)</span> 화면 아래 <b>공유</b> 버튼 <b>□↑</b> 누르기 → <span>2)</span> <b>홈 화면에 추가</b> 선택 → <span>3)</span> 오른쪽 위 <b>추가</b> 누르기'
+    };
+    if (IS_ANDROID || IS_SAMSUNG) return {
+      title: '이렇게 설치하면 돼요',
+      lead: 'Chrome·삼성인터넷 주소창 오른쪽 위 <b>⋮</b> 메뉴에서 바로 설치할 수 있습니다.',
+      steps: '<span>1)</span> 오른쪽 위 <b>⋮</b> 누르기 → <span>2)</span> <b>앱 설치</b> 또는 <b>홈 화면에 추가</b> → <span>3)</span> <b>설치</b> 누르기'
+    };
+    return {
+      title: '앱 설치 안내',
+      lead: 'Chromium 계열 브라우저에서는 주소창 오른쪽의 <b>설치 아이콘</b> 또는 <b>⋮</b> 메뉴에서 설치할 수 있습니다.',
+      steps: '<span>1)</span> 주소창 오른쪽 <b>설치 아이콘(모니터↓)</b> 또는 <b>⋮</b> 메뉴 → <span>2)</span> <b>앱 설치</b> 선택 → <span>3)</span> <b>설치</b> 클릭'
+    };
+  }
+  function openInstallHelp() {
+    hideToast();
+    var h = installHint();
+    $('ihTitle').textContent = h.title;
+    $('ihLead').innerHTML = h.lead;
+    $('ihSteps').innerHTML = h.steps;
+    $('installHelp').classList.remove('hidden');
+  }
+  function closeInstallHelp() { $('installHelp').classList.add('hidden'); }
+  function handleInstallClick() {
+    if (installPrompt) {
+      var ev = installPrompt; installPrompt = null;
+      try {
+        ev.prompt();
+        ev.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') toast('설치 중입니다… 홈 화면을 확인해 보세요.');
+          else toast('언제든지 📱 앱 설치 버튼으로 다시 설치할 수 있어요.');
+        });
+      } catch (e) { openInstallHelp(); }
+      return;
+    }
+    openInstallHelp();
+  }
+
+  /* ── 스냅샷 ───────────────────────────── */
+  function loadSnapshot() {
+    return req('./snapshot.json?_cb=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.res || !r.res.ok) return null;
+      return r.res.json().catch(function () { return null; });
+    }, function () { return null; }).then(function (j) {
+      if (j && j.routes) { state.snapshot = j; }
+      renderSnapshot();
+      renderCards();
+      renderAlerts();
+      renderBanner();
+      return j;
+    });
+  }
+
+  /* ── 시작 ─────────────────────────────── */
+  var nextAutoAt = Date.now() + AUTO_MS;
+  var prev = null;
+  try { prev = localStorage.getItem('bmn-monitor-last'); } catch (e) {}
+  if (prev) {
+    try {
+      state.lastAt = new Date(JSON.parse(prev));
+      $('lastCheck').textContent = hhmmss(state.lastAt) + '(지난 점검)';
+    } catch (e) {}
+  }
+
+  $('checkBtn').addEventListener('click', function () {
+    runAll().then(function () {
+      nextAutoAt = Date.now() + AUTO_MS;
+      toast('✅ 점검을 마쳤습니다.');
+    });
+  });
+  $('faultBtn').addEventListener('click', openFaultSheet);
+  $('faultBack').addEventListener('click', closeFaultSheet);
+  $('faultClose').addEventListener('click', closeFaultSheet);
+  $('faultRecover').addEventListener('click', recover);
+  $('faultOptions').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-fault]') : null;
+    if (btn) applyFault(btn.getAttribute('data-fault'));
+  });
+  $('installBtnTop').addEventListener('click', handleInstallClick);
+  $('ihOk').addEventListener('click', closeInstallHelp);
+  $('ihBack').addEventListener('click', closeInstallHelp);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeInstallHelp(); closeFaultSheet(); }
+  });
+  $('verNote').textContent = 'v1 · ' + (document.querySelector('meta[name="monitor-version"]') || {}).content;
+
+  window.addEventListener('online', function () {
+    state.offline = false;
+    toast('📡 인터넷이 돌아왔습니다. 다시 점검합니다.');
+    runAll();
+  });
+  window.addEventListener('offline', function () {
+    state.offline = true;
+    render();
+  });
+
+  refreshInstallBtn();
+  // 자동 점검 기록(스냅샷)을 먼저 읽어 두고 점검한다. (라우트 항목이 '기록 없음'으로 남지 않게)
+  loadSnapshot().then(function () {
+    return runAll();
+  }).then(function () {
+    try { localStorage.setItem('bmn-monitor-last', JSON.stringify(state.lastAt.toISOString())); } catch (e) {}
+  });
+
+  // 5분마다 자동 점검 (화면을 보고 있을 때만)
+  setInterval(function () {
+    if (state.running) return;
+    nextAutoAt = Date.now() + AUTO_MS;
+    if (document.visibilityState === 'visible') {
+      runAll().then(function () { nextAutoAt = Date.now() + AUTO_MS; });
+    } else {
+      renderMeta();
+    }
+  }, AUTO_MS);
+  setInterval(function () { if (!state.running) renderMeta(); }, 1000);
+})();
+</script>
+</body>
+</html>

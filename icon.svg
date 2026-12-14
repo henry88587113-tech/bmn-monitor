@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="배움누리 통합 관제탑">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#102038"/><stop offset="1" stop-color="#07101e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#12d998" stop-opacity=".55"/><stop offset="1" stop-color="#12d998" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  <rect x="154" y="99" width="204" height="314" rx="74" fill="#091424" stroke="#264060" stroke-width="6"/>
+  <circle cx="256" cy="161" r="30" fill="#f03e5c" fill-opacity=".34"/>
+  <circle cx="256" cy="256" r="30" fill="#f7b028" fill-opacity=".34"/>
+  <circle cx="256" cy="351" r="64" fill="url(#glow)"/>
+  <circle cx="256" cy="351" r="32" fill="#12d998"/>
+</svg>

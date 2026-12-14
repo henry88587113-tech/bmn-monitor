@@ -1,0 +1,159 @@
+/* 배움누리 통합 관제탑 — 서비스워커
+   목적
+   · 폰 홈 화면에 앱처럼 설치(PWA)되기 위한 최소 요건을 채운다.
+   · 껍데기(HTML·manifest·아이콘·스냅샷)만 캐시하고, HTML 은 "네트워크 먼저"라 새 배포가 바로 반영된다.
+   · 점검 대상(다른 사이트 주소, Firebase, Gemini)은 절대 가로채지 않는다.
+     관제탑은 항상 실시간 응답을 봐야 하므로 캐시가 끼면 안 된다.
+   · 이 파일은 /monitor/ 아래에 있으므로 적용 범위(scope)도 /monitor/ 다.
+     메인 플레이온 앱의 /sw.js, 영업센터 /sales/sw.js 와는 별개로 동작한다. */
+
+const VERSION = 'bmn-monitor-v1';
+const CACHE = 'bmn-monitor-shell-' + VERSION;
+const CACHE_PREFIX = 'bmn-monitor-shell-';
+const NAV_TIMEOUT = 5000;
+
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './snapshot.json',
+  './icon-192.png',
+  './icon-512.png',
+];
+
+/* 인터넷이 완전히 끊겼을 때 보여 줄 최소 화면 (캐시가 지워져도 살아남는다) */
+const OFFLINE_HTML =
+  '<!DOCTYPE html><html lang="ko"><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<title>관제탑 · 오프라인</title>' +
+  '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;' +
+  'font-family:-apple-system,\'Apple SD Gothic Neo\',sans-serif;background:#0b1220;color:#fff;text-align:center;padding:24px">' +
+  '<div><div style="font-size:52px">📡</div><h1 style="font-size:19px;margin:12px 0 6px">인터넷 연결이 끊겼어요</h1>' +
+  '<p style="font-size:13px;color:#9fb6d4;line-height:1.6;margin:0">연결이 돌아오면 <b>새로고침</b> 한 번으로 다시 점검합니다.</p>' +
+  '<button onclick="location.reload()" style="margin-top:18px;padding:13px 22px;border:0;border-radius:12px;' +
+  'background:#12b981;color:#04231a;font-weight:900;font-size:14px">다시 시도</button></div></body></html>';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await Promise.all(
+        SHELL.map(async (url) => {
+          try {
+            const res = await fetch(new Request(url, { cache: 'reload' }));
+            if (res && res.ok) await cache.put(url, res.clone());
+          } catch (e) {
+            /* 하나 실패해도 설치는 계속 */
+          }
+        }),
+      );
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      // 우리 관제탑 캐시만 정리한다. (플레이온·영업센터 캐시는 건드리지 않는다)
+      await Promise.all(
+        keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k)),
+      );
+      await self.clients.claim();
+    })(),
+  );
+});
+
+/* 점검 요청(다른 사이트·Google API)은 서비스워커가 관여하지 않는다 */
+function mustPassThrough(req, url) {
+  if (req.method !== 'GET') return true;
+  if (url.origin !== self.location.origin) return true;
+  if (url.pathname.includes('/__/')) return true;
+  if (req.headers.has('range')) return true;
+  return false;
+}
+
+function freshRequest(req) {
+  try {
+    if (req.mode === 'navigate') {
+      return new Request(req.url, { cache: 'no-cache', credentials: 'include', redirect: 'follow' });
+    }
+    return new Request(req, { cache: 'no-cache' });
+  } catch (e) {
+    return req;
+  }
+}
+
+async function networkFirst(req, timeout) {
+  const cache = await caches.open(CACHE);
+  const network = fetch(freshRequest(req)).then((res) => {
+    if (res && res.ok && res.type === 'basic') {
+      cache.put(req, res.clone()).catch(() => {});
+    }
+    return res;
+  });
+  if (!timeout) {
+    try {
+      return await network;
+    } catch (e) {
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      throw e;
+    }
+  }
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('sw-timeout')), timeout);
+  });
+  try {
+    return await Promise.race([network, timeoutPromise]);
+  } catch (e) {
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    return network;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (e) {
+    return;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (mustPassThrough(req, url)) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        try {
+          return await networkFirst(req, NAV_TIMEOUT);
+        } catch (e) {
+          const cache = await caches.open(CACHE);
+          return (
+            (await cache.match(req, { ignoreSearch: true })) ||
+            (await cache.match('./index.html')) ||
+            new Response(OFFLINE_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+          );
+        }
+      })(),
+    );
+    return;
+  }
+
+  event.respondWith(
+    networkFirst(req).catch(async () => {
+      const cache = await caches.open(CACHE);
+      return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+    }),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
