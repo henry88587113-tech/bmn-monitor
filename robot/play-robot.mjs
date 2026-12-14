@@ -64,9 +64,9 @@ const SITES = {
   },
   battlelingo: {
     label: '배틀링고',
-    url: 'https://battlelingo.com/',
+    url: 'https://henry88587113-tech.github.io/battlelingo-app/',
     publicOnly: true,
-    extra: ['https://battlelingo.com/1219'],
+    extra: ['https://battlelingo.com/', 'https://battlelingo.com/1219'],
   },
 };
 
