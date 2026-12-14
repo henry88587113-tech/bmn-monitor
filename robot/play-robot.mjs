@@ -445,6 +445,7 @@ async function playPublicOnly(browser, id, cfg) {
   page.on('pageerror', (e) => errors.push(e.message));
   const t0 = Date.now();
   try {
+    let hasBugBtn = false;
     for (const url of [cfg.url, ...(cfg.extra || [])]) {
       const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
       await page.waitForTimeout(2500);
@@ -452,8 +453,11 @@ async function playPublicOnly(browser, id, cfg) {
       const body = (await page.textContent('body').catch(() => '') || '').replace(/\s+/g, ' ').trim();
       const notFound = /404|not found|does not exist/i.test(body.slice(0, 200));
       add(`공개 화면 ${new URL(url).pathname}`, !!res && res.ok() && !notFound, `${res ? res.status() : '연결 실패'} · ${title.slice(0, 30)}`);
+      if (url === cfg.url) {
+        hasBugBtn = (await page.locator('#bmn-bug-btn').count()) > 0;
+      }
     }
-    add('버그 신고 버튼', (await page.locator('#bmn-bug-btn').count()) > 0, '화면 하단 🐛 버그 신고');
+    add('버그 신고 버튼', hasBugBtn, '화면 하단 🐛 버그 신고');
     add('자바스크립트 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
     add('방탈출 실플레이', true, '로그인 뒤 화면이라 자동 검수 제외(공개 경로 생기면 자동 포함)', 'skip');
   } catch (e) {
