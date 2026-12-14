@@ -1,0 +1,51 @@
+# 배움누리 통합 시스템 관제탑 (bmn-monitor)
+
+배틀링고 · 영고 · 말문클릭 · 플레이온과 공통 AI·성우·DB 엔진이 지금 작동하는지
+한눈에 보는 관제탑입니다. 폰 홈 화면에 **앱으로 설치**해서 씁니다.
+
+- 앱 주소: <https://henry88587113-tech.github.io/bmn-monitor/>
+- 설치: 안드로이드 Chrome에서 위 주소를 열고 **📱 앱 설치** 버튼(또는 ⋮ 메뉴 → 앱 설치)
+
+## 왜 younggo-academy 안에 두지 않고 따로 두나
+
+플레이온 앱(`https://henry88587113-tech.github.io/younggo-academy/`)은
+manifest 의 `scope` 가 `/younggo-academy/` 라서 폰에 설치되면 그 **하위 경로 전체**가
+한 앱의 범위가 됩니다. 그래서 `/younggo-academy/monitor/` 는 Chrome 이
+"이미 설치된 앱의 범위 안"으로 보고 **새 앱 설치를 막았습니다**
+(앱은 깔려 있다는데 홈 화면에는 아이콘이 없는 상태).
+
+관제탑을 이 저장소의 독립 주소(`/bmn-monitor/`)로 옮겨 scope 를 완전히 분리했습니다.
+플레이온 앱과 관제탑 앱은 이제 서로 영향을 주지 않습니다.
+
+## 고치는 곳 (원본)
+
+이 저장소의 파일은 원본을 복사해 배포한 결과입니다.
+**수정은 원본에서** 하고 아래 명령으로 다시 배포하세요.
+
+```
+younggo-academy/public/monitor/      ← 원본 (index.html · manifest.json · sw.js · snapshot.json · 아이콘)
+younggo-academy/scripts/deploy-bmn-monitor.sh   ← 이 저장소로 복사·푸시
+```
+
+```bash
+cd younggo-academy
+bash scripts/deploy-bmn-monitor.sh
+```
+
+`manifest.json` 의 `id` · `start_url` · `scope` 는 이 저장소 기준
+(`/bmn-monitor/`, `./`)입니다. 다른 주소로 옮기면 이 세 값을 함께 바꿔야 합니다.
+
+## 옛 주소
+
+`https://henry88587113-tech.github.io/younggo-academy/monitor/` 로 들어오면
+`younggo-academy` 의 gh-pages 배포가 넣어 두는 안내 페이지가 이 주소로 넘겨 줍니다.
+
+## 구성
+
+| 파일 | 역할 |
+| --- | --- |
+| `index.html` | 관제탑 화면 (5개 영역 · 18개 항목 실시간 점검, 모의 고장 테스트) |
+| `manifest.json` | PWA 설치 정보 (이름·아이콘·`start_url`·`scope`) |
+| `sw.js` | 서비스워커 — 껍데기만 캐시, 점검 대상 요청은 가로채지 않음 |
+| `snapshot.json` | 마지막 자동 브라우저 점검 기록 |
+| `icon-*.png`, `icon.svg` | 앱 아이콘 (192·512·maskable) |
