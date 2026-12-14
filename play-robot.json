@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-15T02:12:20.345+09:00",
-  "checked_at_label": "12-15 02:12",
+  "checked_at": "2026-12-15T02:20:26.714+09:00",
+  "checked_at_label": "12-15 02:20",
   "total": 47,
   "sites_total": 4,
   "failed": 1,
@@ -307,7 +307,7 @@
       "label": "배틀링고",
       "url": "https://battlelingo.com/",
       "state": "red",
-      "ms": 6569,
+      "ms": 6656,
       "total": 5,
       "passed": 4,
       "failed": 1,
