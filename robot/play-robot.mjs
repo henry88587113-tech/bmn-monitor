@@ -16,8 +16,10 @@
  *   5) 오답 잠금 — 일부러 틀려 5초 잠금 안내가 뜨고 문이 열리지 않는지 확인
  *   6) 새로고침 — 페이지를 새로 열어 앱이 정상 기동하고 새 판이 0/N 로 시작하는지 확인
  *
- * 배틀링고는 방탈출이 로그인 뒤에 있어(공개 경로가 아직 없음) 공개 화면 기동만 확인하고,
- * 그 사실을 결과에 'skip' 으로 남긴다. (숨기지 않는다)
+ * 네 사이트 모두 같은 14개 항목으로 점검한다. 배틀링고는 로그인 없이 열리는
+ * 연습 모드(`/battlelingo-app/escape/practice?e2e=1`)로 방탈출을 실제로 플레이하고,
+ * 이어서 공개 화면(홈·battlelingo.com·/1219)과 🐛 버그 신고 버튼까지 확인한다.
+ * (대회 방 만들기·참가는 로그인 필요 그대로 — 로봇은 연습 모드만 쓴다. DB 쓰기 없음)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,10 +65,25 @@ const SITES = {
     requirePage: 'escape-setup',
   },
   battlelingo: {
-    label: '배틀링고',
-    url: 'https://henry88587113-tech.github.io/battlelingo-app/',
-    publicOnly: true,
-    extra: ['https://battlelingo.com/', 'https://battlelingo.com/1219'],
+    label: '배틀링고 방탈출',
+    // 로그인 없이 열리는 연습 모드. ?e2e=1 이면 검수용 창구(window.battlelingoEscape)가 열린다.
+    url: 'https://henry88587113-tech.github.io/battlelingo-app/escape/practice?e2e=1',
+    hook: 'battlelingoEscape',
+    courseTestId: 'escape-course-standard',
+    startTestId: 'escape-solo-start',
+    courseLabel: '표준 25문',
+    requirePage: 'escape-setup',
+    // 연습 모드도 대회와 같은 3·2·1 동시 출발(3.2초) 뒤에 걷기 시작한다.
+    preWaitMs: 4200,
+    // 미로가 25x17 로 커서(영고 9x9) 문까지 걷는 칸이 많다 — 넉넉히 준다.
+    maxSteps: 150,
+    // Firebase 를 끊으면 배틀링고 앱이 화면을 못 그린다(로그인 상태 확인이 먼저다).
+    // 연습 모드는 DB 읽기·쓰기가 없으므로 그대로 두고 연다.
+    allowFirebase: true,
+    publicChecks: {
+      url: 'https://henry88587113-tech.github.io/battlelingo-app/',
+      extra: ['https://battlelingo.com/', 'https://battlelingo.com/1219'],
+    },
   },
 };
 
@@ -124,8 +141,11 @@ async function playEscape(browser, id, cfg) {
   ctx.setDefaultTimeout(15000);
   ctx.setDefaultNavigationTimeout(60000);
   // Firebase 실시간 호출은 로봇 점검에 필요 없다(오프라인이어도 게임은 돌아가야 한다).
-  await ctx.route('**/firestore.googleapis.com/**', (r) => r.abort());
-  await ctx.route('**/identitytoolkit.googleapis.com/**', (r) => r.abort());
+  // 단, 배틀링고처럼 로그인 상태 확인이 먼저인 앱은 끊으면 화면이 안 뜨므로 그대로 둔다(allowFirebase).
+  if (!cfg.allowFirebase) {
+    await ctx.route('**/firestore.googleapis.com/**', (r) => r.abort());
+    await ctx.route('**/identitytoolkit.googleapis.com/**', (r) => r.abort());
+  }
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -133,6 +153,16 @@ async function playEscape(browser, id, cfg) {
     if (m.type() !== 'error') return;
     const t = m.text();
     if (/ERR_FAILED|ERR_BLOCKED|firestore|identitytoolkit|net::/i.test(t)) return;
+    // GitHub Pages 는 SPA 경로(/escape/practice)에 404.html(index 복사본)을 돌려준다.
+    // 그 문서 자체의 404 는 화면이 정상으로 뜨면 오류가 아니므로, 같은 주소의 404 만 건너뛴다.
+    if (/status of 404/i.test(t)) {
+      try {
+        const where = m.location?.()?.url || '';
+        const failed = new URL(where);
+        const pageUrl = new URL(cfg.url);
+        if (failed.origin === pageUrl.origin && failed.pathname === pageUrl.pathname) return;
+      } catch { /* 주소를 못 읽으면 오류로 남긴다 */ }
+    }
     errors.push(t.slice(0, 160));
   });
 
@@ -151,7 +181,7 @@ async function playEscape(browser, id, cfg) {
     const playing = await page.locator('[data-testid="escape-play"]').waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
     add('방 만들기·시작', playing, playing ? `${cfg.courseLabel} 코스` : '시작 후 게임 화면 없음');
     if (!playing) throw new Error('play screen missing');
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(cfg.preWaitMs || 1200);
 
     const st0 = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
     const level0 = await page.evaluate((h) => window[h]?.level?.(), cfg.hook);
@@ -191,7 +221,7 @@ async function playEscape(browser, id, cfg) {
     let quizSeen = false;
     let opened = 0;
     let wrongLock = null;
-    for (let guard = 0; guard < 40; guard += 1) {
+    for (let guard = 0; guard < (cfg.maxSteps || 40); guard += 1) {
       const hasQuiz = await quizVisible(page);
       if (process.env.DEBUG_ROBOT) console.log(`      · guard ${guard} quiz=${hasQuiz}`);
       if (!hasQuiz) {
@@ -283,7 +313,7 @@ async function playEscape(browser, id, cfg) {
     }
     add('잠긴 문 문제 표시', quizSeen, quizSeen ? '문에 닿아 문제가 열림' : '문제가 열리지 않음');
     if (wrongLock) {
-      const wrongShown = /wrong|incorrect|아쉬워요|Not quite|틀렸|다시/i.test(`${wrongLock.res} ${wrongLock.notice}`);
+      const wrongShown = /wrong|incorrect|아쉬워요|Not quite|틀렸|다시|오답/i.test(`${wrongLock.res} ${wrongLock.notice}`);
       add('오답 처리 표시', wrongShown, `${wrongLock.res || wrongLock.notice}`.slice(0, 60));
       if (wrongLock.cannotJudge) {
         add('오답 5초 잠금', true, '문제 창이 자동으로 닫히지 않아 잠금 판정 보류(오답 처리·문 미개방은 확인)', 'skip');
@@ -320,6 +350,14 @@ async function playEscape(browser, id, cfg) {
     add('플레이 진행', false, String(e.message || e).slice(0, 140));
   }
   await ctx.close();
+  // 공개 화면(홈·battlelingo.com·/1219)·버그 신고 버튼은 방탈출과 별개로 확인한다.
+  if (cfg.publicChecks) {
+    const pub = await checkPublicScreens(browser, cfg.publicChecks);
+    for (const item of pub) {
+      cases.push(item);
+      console.log(`   ${item.ok ? 'PASS' : 'FAIL'}  ${item.name}${item.detail ? ` — ${item.detail}` : ''}`);
+    }
+  }
   return { cases, ms: Date.now() - t0 };
 }
 
@@ -387,7 +425,9 @@ async function answerQuiz(page, quiz, { wrong }) {
       return await clickFirst(page, '[data-testid="escape-quiz-submit"]');
     }
     const opts = page.locator('[data-testid="escape-quiz-option"]');
-    const texts = await opts.allTextContents();
+    // 보기 버튼 안에 번호 배지(1·2·3)가 같이 들어 있는 사이트가 있어(배틀링고),
+    // 보기 글자가 그대로 들어 있는 data-choice 를 먼저 읽는다.
+    const texts = await opts.evaluateAll((els) => els.map((el) => el.getAttribute('data-choice') ?? el.textContent));
     const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
     let idx;
     if (wrong) {
@@ -432,39 +472,56 @@ async function closeQuiz(page) {
   }
 }
 
-/** 배틀링고 — 공개 화면이 뜨고 앱이 살아 있는지만 확인(방탈출은 로그인 필요) */
-async function playPublicOnly(browser, id, cfg) {
+/** 공개 화면(홈·battlelingo.com·/1219)과 🐛 버그 신고 버튼·JS 오류 확인 — 방탈출과 별개 항목 */
+async function visitPublic(page, url) {
+  const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
+  await page.waitForTimeout(2500);
+  const title = await page.title();
+  const body = (await page.textContent('body').catch(() => '') || '').replace(/\s+/g, ' ').trim();
+  const notFound = /404|not found|does not exist/i.test(body.slice(0, 200));
+  return {
+    ok: !!res && res.ok() && !notFound,
+    detail: `${res ? res.status() : '연결 실패'} · ${title.slice(0, 30)}`,
+    bugBtn: (await page.locator('#bmn-bug-btn').count()) > 0,
+  };
+}
+
+async function checkPublicScreens(browser, cfg) {
   const cases = [];
   const add = (name, ok, detail = '', state) => {
     cases.push({ name, ok: !!ok, detail: String(detail || ''), state: state || (ok ? 'pass' : 'fail') });
-    console.log(`   ${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
   };
   const ctx = await browser.newContext({ viewport: { width: 900, height: 1000 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-  const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  const t0 = Date.now();
+  const openPage = async () => {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    return p;
+  };
+  let page = await openPage();
   try {
-    let hasBugBtn = false;
-    for (const url of [cfg.url, ...(cfg.extra || [])]) {
-      const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
-      await page.waitForTimeout(2500);
-      const title = await page.title();
-      const body = (await page.textContent('body').catch(() => '') || '').replace(/\s+/g, ' ').trim();
-      const notFound = /404|not found|does not exist/i.test(body.slice(0, 200));
-      add(`공개 화면 ${new URL(url).pathname}`, !!res && res.ok() && !notFound, `${res ? res.status() : '연결 실패'} · ${title.slice(0, 30)}`);
-      if (url === cfg.url) {
-        hasBugBtn = (await page.locator('#bmn-bug-btn').count()) > 0;
+    let bugBtnSeen = 0;
+    const urls = [cfg.url, ...(cfg.extra || [])];
+    for (const url of urls) {
+      const target = new URL(url);
+      const label = `${target.host}${target.pathname}`;
+      // 무거운 화면(3D·앱 셸)은 렌더러가 한 번씩 죽는 경우가 있다 — 그때만 페이지를 새로 열어 한 번 더 본다.
+      let out = await visitPublic(page, url).catch((e) => ({ crash: true, detail: String(e.message || e).slice(0, 80) }));
+      if (out.crash) {
+        await page.close().catch(() => {});
+        page = await openPage();
+        out = await visitPublic(page, url).catch((e) => ({ ok: false, detail: String(e.message || e).slice(0, 80) }));
       }
+      add(`공개 화면 ${label}`, !!out.ok, `${out.detail || ''}`.trim());
+      if (out.bugBtn) bugBtnSeen += 1;
     }
-    add('버그 신고 버튼', hasBugBtn, '화면 하단 🐛 버그 신고');
-    add('자바스크립트 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
-    add('방탈출 실플레이', true, '로그인 뒤 화면이라 자동 검수 제외(공개 경로 생기면 자동 포함)', 'skip');
+    add('버그 신고 버튼', bugBtnSeen > 0, `${bugBtnSeen}/${urls.length}개 화면에 🐛 버그 신고 버튼`);
+    add('공개 화면 JS 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
   } catch (e) {
     add('공개 화면 점검', false, String(e.message || e).slice(0, 140));
   }
   await ctx.close();
-  return { cases, ms: Date.now() - t0 };
+  return cases;
 }
 
 /* ── 실행 ─────────────────────────────────────────────────── */
@@ -476,7 +533,7 @@ const sites = [];
 for (const id of targets) {
   const cfg = SITES[id];
   console.log(`\n▶ ${cfg.label} (${id})`);
-  const run = cfg.publicOnly ? await playPublicOnly(browser, id, cfg) : await playEscape(browser, id, cfg);
+  const run = await playEscape(browser, id, cfg);
   const fails = run.cases.filter((c) => c.state === 'fail');
   const skips = run.cases.filter((c) => c.state === 'skip');
   const state = fails.length ? 'red' : (skips.length ? 'amber' : 'green');
