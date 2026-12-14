@@ -40,6 +40,27 @@ bash scripts/deploy-bmn-monitor.sh
 `https://henry88587113-tech.github.io/younggo-academy/monitor/` 로 들어오면
 `younggo-academy` 의 gh-pages 배포가 넣어 두는 안내 페이지가 이 주소로 넘겨 줍니다.
 
+## 실전 플레이 로봇 · 사용자 오류 연동 (2026-12-15 추가)
+
+관제탑은 이제 두 가지를 더 봅니다.
+
+1. **🤖 실전 플레이 로봇** — `play-robot.json` 을 읽어 사이트별 🟢/🔴.
+   로봇은 4개 사이트를 실제로 열어 방을 만들고, 걷고, 문제를 풀고, 일부러 틀려 5초 잠금을 확인하고,
+   새로고침까지 합니다. 실패가 1건이라도 있으면 관제탑 상단이 🔴 로 바뀝니다.
+   매일 06:00(KST) 예약 작업이 `robot/play-robot.mjs` 를 돌려 이 파일을 갱신합니다.
+   손으로 돌리려면:
+
+   ```bash
+   node robot/play-robot.mjs            # 4개 사이트 모두 (약 4분)
+   node robot/play-robot.mjs younggo    # 한 사이트만
+   PLAY_ROBOT_MERGE=1 node robot/play-robot.mjs malmun   # 기존 결과에 합치기
+   ```
+
+2. **🐛 실시간 사용자 오류 · 버그 제보** — 4개 사이트가 보낸 오류를 Firestore
+   `playon-academy` 의 `runtime_errors`(자동 수집) · `bug_reports`(사용자 신고)에서 읽어 보여 줍니다.
+   새 건이 있으면 관제탑 상단에 🔴 가 뜨고, `✅ 이 기기에서 확인 처리` 를 누르면 그 뒤에 들어온 건만 다시 빨간불이 됩니다.
+   수집 코드는 각 사이트의 `src/lib/errorReporter.js` 입니다(4개 저장소 공용 복사본).
+
 ## 구성
 
 | 파일 | 역할 |
@@ -48,4 +69,6 @@ bash scripts/deploy-bmn-monitor.sh
 | `manifest.json` | PWA 설치 정보 (이름·아이콘·`start_url`·`scope`) |
 | `sw.js` | 서비스워커 — 껍데기만 캐시, 점검 대상 요청은 가로채지 않음 |
 | `snapshot.json` | 마지막 자동 브라우저 점검 기록 |
+| `play-robot.json` | 실전 플레이 로봇(4개 사이트 실플레이) 마지막 결과 |
+| `robot/play-robot.mjs` | 실전 플레이 로봇 — 코스 선택 → 시작 → 이동 → 문제 풀이 → 오답 잠금 → 새로고침 |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 (192·512·maskable) |

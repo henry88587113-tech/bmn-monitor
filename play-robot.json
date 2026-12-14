@@ -1,0 +1,356 @@
+{
+  "checked_at": "2026-12-15T02:12:20.345+09:00",
+  "checked_at_label": "12-15 02:12",
+  "total": 47,
+  "sites_total": 4,
+  "failed": 1,
+  "red": 1,
+  "amber": 0,
+  "green": 3,
+  "sites": [
+    {
+      "id": "younggo",
+      "label": "영고 방탈출",
+      "url": "https://henry88587113-tech.github.io/speak-young-go/#/escape",
+      "state": "green",
+      "ms": 43652,
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "name": "화면 열림",
+          "ok": true,
+          "detail": "847ms",
+          "state": "pass"
+        },
+        {
+          "name": "방 만들기·시작",
+          "ok": true,
+          "detail": "초등 코스",
+          "state": "pass"
+        },
+        {
+          "name": "시작 HUD 0/N",
+          "ok": true,
+          "detail": "문 3개 · HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "미로 생성",
+          "ok": true,
+          "detail": "미로 서명 340자",
+          "state": "pass"
+        },
+        {
+          "name": "이동",
+          "ok": true,
+          "detail": "6칸 이동 · 위치 (1, 1)",
+          "state": "pass"
+        },
+        {
+          "name": "이동 중 미로 0깜박임",
+          "ok": true,
+          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "잠긴 문 문제 표시",
+          "ok": true,
+          "detail": "문에 닿아 문제가 열림",
+          "state": "pass"
+        },
+        {
+          "name": "오답 처리 표시",
+          "ok": true,
+          "detail": "wrong",
+          "state": "pass"
+        },
+        {
+          "name": "오답 5초 잠금",
+          "ok": true,
+          "detail": "틀린 직후(0.4초) 다시 밀어도 문이 열리지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "오답 시 문 안 열림",
+          "ok": true,
+          "detail": "오답 뒤 열린 문 0개",
+          "state": "pass"
+        },
+        {
+          "name": "정답 → 문 열림",
+          "ok": true,
+          "detail": "열린 문 1/3",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 복원(앱 기동)",
+          "ok": true,
+          "detail": "새로고침 뒤 화면 정상",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 뒤 새 판 0/N",
+          "ok": true,
+          "detail": "HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        }
+      ]
+    },
+    {
+      "id": "malmun",
+      "label": "말문클릭 방탈출",
+      "url": "https://henry88587113-tech.github.io/korean-click-flow/#/escape",
+      "state": "green",
+      "ms": 42532,
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "name": "화면 열림",
+          "ok": true,
+          "detail": "1629ms",
+          "state": "pass"
+        },
+        {
+          "name": "방 만들기·시작",
+          "ok": true,
+          "detail": "입문 코스",
+          "state": "pass"
+        },
+        {
+          "name": "시작 HUD 0/N",
+          "ok": true,
+          "detail": "문 3개 · HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "미로 생성",
+          "ok": true,
+          "detail": "미로 서명 340자",
+          "state": "pass"
+        },
+        {
+          "name": "이동",
+          "ok": true,
+          "detail": "4칸 이동 · 위치 (1, 2)",
+          "state": "pass"
+        },
+        {
+          "name": "이동 중 미로 0깜박임",
+          "ok": true,
+          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "잠긴 문 문제 표시",
+          "ok": true,
+          "detail": "문에 닿아 문제가 열림",
+          "state": "pass"
+        },
+        {
+          "name": "오답 처리 표시",
+          "ok": true,
+          "detail": "wrong",
+          "state": "pass"
+        },
+        {
+          "name": "오답 5초 잠금",
+          "ok": true,
+          "detail": "틀린 직후(0.4초) 다시 밀어도 문이 열리지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "오답 시 문 안 열림",
+          "ok": true,
+          "detail": "오답 뒤 열린 문 0개",
+          "state": "pass"
+        },
+        {
+          "name": "정답 → 문 열림",
+          "ok": true,
+          "detail": "열린 문 1/3",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 복원(앱 기동)",
+          "ok": true,
+          "detail": "새로고침 뒤 화면 정상",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 뒤 새 판 0/N",
+          "ok": true,
+          "detail": "HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        }
+      ]
+    },
+    {
+      "id": "playon",
+      "label": "플레이온 방탈출",
+      "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
+      "state": "green",
+      "ms": 43343,
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "name": "화면 열림",
+          "ok": true,
+          "detail": "1022ms",
+          "state": "pass"
+        },
+        {
+          "name": "방 만들기·시작",
+          "ok": true,
+          "detail": "초등 코스",
+          "state": "pass"
+        },
+        {
+          "name": "시작 HUD 0/N",
+          "ok": true,
+          "detail": "문 3개 · HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "미로 생성",
+          "ok": true,
+          "detail": "미로 서명 340자",
+          "state": "pass"
+        },
+        {
+          "name": "이동",
+          "ok": true,
+          "detail": "6칸 이동 · 위치 (0, 6)",
+          "state": "pass"
+        },
+        {
+          "name": "이동 중 미로 0깜박임",
+          "ok": true,
+          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "잠긴 문 문제 표시",
+          "ok": true,
+          "detail": "문에 닿아 문제가 열림",
+          "state": "pass"
+        },
+        {
+          "name": "오답 처리 표시",
+          "ok": true,
+          "detail": "wrong",
+          "state": "pass"
+        },
+        {
+          "name": "오답 5초 잠금",
+          "ok": true,
+          "detail": "틀린 직후(0.4초) 다시 밀어도 문이 열리지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "오답 시 문 안 열림",
+          "ok": true,
+          "detail": "오답 뒤 열린 문 0개",
+          "state": "pass"
+        },
+        {
+          "name": "정답 → 문 열림",
+          "ok": true,
+          "detail": "열린 문 1/3",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 복원(앱 기동)",
+          "ok": true,
+          "detail": "새로고침 뒤 화면 정상",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 뒤 새 판 0/N",
+          "ok": true,
+          "detail": "HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        }
+      ]
+    },
+    {
+      "id": "battlelingo",
+      "label": "배틀링고",
+      "url": "https://battlelingo.com/",
+      "state": "red",
+      "ms": 6569,
+      "total": 5,
+      "passed": 4,
+      "failed": 1,
+      "skipped": 1,
+      "failures": [
+        {
+          "name": "버그 신고 버튼",
+          "detail": "화면 하단 🐛 버그 신고"
+        }
+      ],
+      "cases": [
+        {
+          "name": "공개 화면 /",
+          "ok": true,
+          "detail": "200 · BATTLE LINGO · 배틀링고 아레나",
+          "state": "pass"
+        },
+        {
+          "name": "공개 화면 /1219",
+          "ok": true,
+          "detail": "200 · 3명만 모이면 출전! · 배틀링고 3:3 영어 배틀 대",
+          "state": "pass"
+        },
+        {
+          "name": "버그 신고 버튼",
+          "ok": false,
+          "detail": "화면 하단 🐛 버그 신고",
+          "state": "fail"
+        },
+        {
+          "name": "자바스크립트 오류 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        },
+        {
+          "name": "방탈출 실플레이",
+          "ok": true,
+          "detail": "로그인 뒤 화면이라 자동 검수 제외(공개 경로 생기면 자동 포함)",
+          "state": "skip"
+        }
+      ]
+    }
+  ],
+  "note": "실전 플레이 로봇이 4개 사이트를 실제로 열어 코스 선택 → 시작 → 이동 → 문제 풀이 → 오답 잠금 → 새로고침까지 해 본 기록입니다. 실패가 1건이라도 있으면 관제탑이 🔴 로 바뀝니다."
+}

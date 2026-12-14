@@ -299,6 +299,36 @@
 
     <div id="cards"></div>
 
+    <!-- 🐛 실시간 사용자 오류 · 버그 제보 -->
+    <section class="card snap" id="issueCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">🐛</span>
+        <div class="c-name">
+          <b>실시간 사용자 오류 · 버그 제보</b>
+          <small>4개 사이트에서 자동 수집된 오류와 사용자가 남긴 신고</small>
+        </div>
+        <span class="pill" data-state="gray" id="issuePill">불러오는 중</span>
+      </div>
+      <div class="snap-body" id="issueBody">
+        <p class="snap-note">최근 오류·신고를 불러오고 있어요…</p>
+      </div>
+    </section>
+
+    <!-- 🤖 실전 플레이 로봇 -->
+    <section class="card snap" id="robotCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">🤖</span>
+        <div class="c-name">
+          <b>실전 플레이 로봇 점검</b>
+          <small>매일 06:00 · 방 만들기 → 이동 → 문제 풀이 → 오답 잠금 → 새로고침</small>
+        </div>
+        <span class="pill" data-state="gray" id="robotPill">불러오는 중</span>
+      </div>
+      <div class="snap-body" id="robotBody">
+        <p class="snap-note">로봇 점검 기록을 불러오고 있어요…</p>
+      </div>
+    </section>
+
     <!-- 자동 브라우저 점검(정적 스냅샷) -->
     <section class="card snap" id="snapCard">
       <div class="c-head">
@@ -410,6 +440,22 @@
         { id: 'db-malmun', label: 'Firebase 연결 · 말문클릭', type: 'firestore', db: 'malmun' },
         { id: 'gemini', label: 'Gemini AI 엔진', type: 'gemini' }
       ]
+    },
+    {
+      id: 'robot', icon: '🤖', name: '실전 플레이 로봇', sub: '매일 06:00 · 방 만들기→이동→문제 풀이→새로고침',
+      checks: [
+        { id: 'robot-younggo', label: '영고 방탈출 실플레이', type: 'robot', site: 'younggo' },
+        { id: 'robot-malmun', label: '말문클릭 방탈출 실플레이', type: 'robot', site: 'malmun' },
+        { id: 'robot-playon', label: '플레이온 방탈출 실플레이', type: 'robot', site: 'playon' },
+        { id: 'robot-battlelingo', label: '배틀링고 공개 화면 플레이', type: 'robot', site: 'battlelingo' }
+      ]
+    },
+    {
+      id: 'issues', icon: '🐛', name: '사용자 오류 · 버그 제보', sub: '4개 사이트 자동 수집 · 미해결 신규',
+      checks: [
+        { id: 'issue-runtime', label: '자동 수집된 실행 오류 (신규)', type: 'issues', kind: 'runtime' },
+        { id: 'issue-reports', label: '사용자 버그 신고 (미해결)', type: 'issues', kind: 'report' }
+      ]
     }
   ];
 
@@ -432,7 +478,10 @@
     fault: null,     // 모의 고장 대상 id
     offline: false,  // 이 기기가 인터넷에 연결돼 있지 않은 상태
     bundles: {},     // site -> entry js url (실시간 배포 판정용)
-    snapshot: null
+    snapshot: null,
+    playRobot: null,  // play-robot.json (실전 플레이 로봇 결과)
+    issues: { loaded: false, runtime: [], reports: [], error: '' },
+    issueAck: 0       // 이 기기에서 '확인'한 시각(ms) — 이후 들어온 오류만 빨간불
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -635,7 +684,43 @@
       if (r.state === 'red') return Promise.resolve(bad('자동 점검에서 실패: ' + (r.detail || '화면이 열리지 않음'), r.ms));
       return Promise.resolve(warn(r.detail || '자동 점검에서 확인 필요', r.ms));
     }
+    if (c.type === 'robot') return Promise.resolve(robotResult(c.site));
+    if (c.type === 'issues') return Promise.resolve(issueResult(c.kind));
     return Promise.resolve(unknown('알 수 없는 항목', null));
+  }
+
+  /* ── 실전 플레이 로봇 결과(play-robot.json) ─────────────── */
+  function robotSite(id) {
+    var p = state.playRobot;
+    if (!p || !p.sites) return null;
+    for (var i = 0; i < p.sites.length; i++) if (p.sites[i].id === id) return p.sites[i];
+    return null;
+  }
+  function robotResult(site) {
+    var p = state.playRobot;
+    if (!p) return unknown('로봇 기록 없음(play-robot.json)', null);
+    var s = robotSite(site);
+    if (!s) return unknown('이 사이트의 로봇 기록이 아직 없음', null);
+    if (s.state === 'green') return ok('실플레이 ' + (s.passed || 0) + '/' + (s.total || 0) + '항목 통과', s.ms);
+    if (s.state === 'red') {
+      var first = (s.failures && s.failures[0]) ? (s.failures[0].name + ': ' + s.failures[0].detail) : '실플레이 실패';
+      return bad('로봇 실패 ' + (s.failed || 0) + '건 — ' + first, s.ms);
+    }
+    var skip = (s.cases || []).filter(function (x) { return x.state === 'skip'; })[0];
+    return warn(skip ? (skip.name + ' — ' + skip.detail) : '확인 필요한 항목이 있음', s.ms);
+  }
+
+  /* ── 사용자 오류 · 버그 제보(Firestore playon-academy) ──── */
+  function issueResult(kind) {
+    var it = state.issues;
+    if (!it.loaded) return unknown('오류 수집 기록을 불러오지 못했습니다' + (it.error ? ' — ' + it.error : ''), null);
+    var list = kind === 'report' ? it.reports : it.runtime;
+    var fresh = list.filter(function (x) { return x.ts > state.issueAck; });
+    if (fresh.length) {
+      var head = fresh[0];
+      return bad('새 ' + fresh.length + '건 — ' + (head.site_label || head.site) + ' · ' + String(head.message || '').slice(0, 40), null);
+    }
+    return ok((kind === 'report' ? '신고' : '오류') + ' 신규 없음(전체 ' + list.length + '건)', null);
   }
 
   function allChecks() {
@@ -885,6 +970,88 @@
     renderMeta();
   }
 
+  /* ── 🤖 실전 플레이 로봇 카드 ────────────────── */
+  function renderPlayRobot() {
+    var p = state.playRobot, pill = $('robotPill'), body = $('robotBody');
+    if (!pill || !body) return;
+    if (!p) {
+      pill.setAttribute('data-state', 'gray');
+      pill.textContent = '기록 없음';
+      body.innerHTML = '<p class="snap-note">로봇 점검 기록(play-robot.json)이 아직 없습니다. 매일 06:00 에 자동으로 돌아 결과가 쌓입니다.</p>';
+      return;
+    }
+    var sites = p.sites || [];
+    var red = sites.filter(function (s) { return s.state === 'red'; }).length;
+    var amber = sites.filter(function (s) { return s.state === 'amber'; }).length;
+    pill.setAttribute('data-state', red ? 'red' : (amber ? 'amber' : 'green'));
+    pill.textContent = red ? ('실패 ' + red + '곳') : (amber ? ('확인 ' + amber + '곳') : '정상 ' + sites.length + '곳');
+
+    var list = sites.map(function (s) {
+      var bad = (s.failures || []).map(function (f) { return f.name + ': ' + f.detail; }).join(' / ');
+      return '<li><span class="dot" data-state="' + s.state + '"></span><b>' + esc(s.label) + '</b>' +
+        '<span style="margin-left:auto;color:#94a3b8">' + (s.passed || 0) + '/' + (s.total || 0) + '</span></li>' +
+        (bad ? '<li style="padding-left:17px;color:#be123c">' + esc(bad.slice(0, 120)) + '</li>' : '');
+    }).join('');
+
+    var hours = p.checked_at ? (Date.now() - new Date(p.checked_at).getTime()) / 3600000 : 0;
+    body.innerHTML =
+      '<div class="snap-sum">' +
+        '<span class="chip">' + esc(mmddhhmm(p.checked_at)) + ' 점검</span>' +
+        '<span class="chip ok">통과 ' + (p.green || 0) + '곳</span>' +
+        (red ? '<span class="chip ng">실패 ' + red + '곳</span>' : '') +
+        '<span class="chip">항목 ' + (p.total || 0) + '개</span>' +
+      '</div>' +
+      '<ul class="snap-list">' + list + '</ul>' +
+      '<p class="snap-note" style="margin-top:10px">' + esc(p.note || '') + '</p>' +
+      (hours > 36 ? '<div class="stale">⏰ ' + Math.round(hours) + '시간 지난 기록 — 오늘 06:00 로봇이 돌지 않았습니다</div>' : '');
+  }
+
+  /* ── 🐛 사용자 오류 · 버그 제보 카드 ─────────── */
+  function renderIssues() {
+    var it = state.issues, pill = $('issuePill'), body = $('issueBody');
+    if (!pill || !body) return;
+    if (!it.loaded) {
+      pill.setAttribute('data-state', 'gray');
+      pill.textContent = '불러오지 못함';
+      body.innerHTML = '<p class="snap-note">오류 수집함(Firestore)을 읽지 못했습니다. ' + esc(it.error || '') + '</p>';
+      return;
+    }
+    var all = (it.runtime || []).map(function (x) { x.kind = 'runtime'; return x; })
+      .concat((it.reports || []).map(function (x) { x.kind = 'report'; return x; }))
+      .sort(function (a, b) { return b.ts - a.ts; });
+    var fresh = all.filter(function (x) { return x.ts > state.issueAck; });
+    pill.setAttribute('data-state', fresh.length ? 'red' : 'green');
+    pill.textContent = fresh.length ? ('새 ' + fresh.length + '건') : '새 건 없음';
+
+    var rows = all.slice(0, 10).map(function (x) {
+      var icon = x.kind === 'report' ? '📮' : '⚠️';
+      return '<li><span class="dot" data-state="' + (x.ts > state.issueAck ? 'red' : 'gray') + '"></span>' +
+        '<span style="min-width:0"><b>' + esc(icon + ' ' + (x.site_label || x.site)) + '</b> ' +
+        esc(String(x.message || '').slice(0, 70)) +
+        '<span style="color:#94a3b8"> · ' + esc(mmddhhmm(new Date(x.ts).toISOString())) + '</span></span></li>';
+    }).join('');
+
+    body.innerHTML =
+      '<div class="snap-sum">' +
+        '<span class="chip' + (fresh.length ? ' ng' : ' ok') + '">신규 ' + fresh.length + '건</span>' +
+        '<span class="chip">자동 오류 ' + (it.runtime || []).length + '</span>' +
+        '<span class="chip">사용자 신고 ' + (it.reports || []).length + '</span>' +
+        (state.issueAck ? '<span class="chip">확인 시각 ' + esc(mmddhhmm(new Date(state.issueAck).toISOString())) + '</span>' : '') +
+      '</div>' +
+      (rows ? '<ul class="snap-list">' + rows + '</ul>' : '<p class="snap-note">최근 7일 새 오류·신고가 없습니다.</p>') +
+      '<button type="button" id="issueAckBtn" style="margin-top:10px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:9px 12px;cursor:pointer">✅ 이 기기에서 확인 처리</button>' +
+      '<p class="snap-note" style="margin-top:8px">4개 사이트가 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다. 확인 처리하면 그 뒤에 들어온 건만 빨간불이 됩니다.</p>';
+
+    var btn = $('issueAckBtn');
+    if (btn) btn.addEventListener('click', function () {
+      state.issueAck = Date.now();
+      try { localStorage.setItem('bmn-issue-ack', String(state.issueAck)); } catch (e) {}
+      renderIssues();
+      refreshDerivedChecks();
+      toast('✅ 이 기기에서 확인 처리했습니다.');
+    });
+  }
+
   /* ── 모의 고장 ────────────────────────── */
   function hideToast() { var t = $('toast'); if (t) t.classList.add('hidden'); clearTimeout(toastTimer); }
   function openFaultSheet() {
@@ -993,6 +1160,71 @@
   }
 
   /* ── 스냅샷 ───────────────────────────── */
+  function loadPlayRobot() {
+    return req('./play-robot.json?_cb=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.res || !r.res.ok) return null;
+      return r.res.json().catch(function () { return null; });
+    }, function () { return null; }).then(function (j) {
+      if (j && j.sites) state.playRobot = j;
+      renderPlayRobot();
+      refreshDerivedChecks();
+      return j;
+    });
+  }
+
+  /* 사용자 오류·버그 제보 — Firestore(playon-academy) 공개 읽기 */
+  var ISSUE_BASE = 'https://firestore.googleapis.com/v1/projects/playon-academy/databases/(default)/documents';
+  function fetchCollection(name) {
+    var body = {
+      structuredQuery: {
+        from: [{ collectionId: name }],
+        orderBy: [{ field: { fieldPath: 'ts' }, direction: 'DESCENDING' }],
+        limit: 20
+      }
+    };
+    return req(ISSUE_BASE + ':runQuery?key=' + FB.playon.key, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      if (!r.res || !r.res.ok) return [];
+      return r.res.json().catch(function () { return []; }).then(function (rows) {
+        if (!Array.isArray(rows)) return [];
+        return rows.map(function (row) { return row.document; }).filter(Boolean).map(function (doc) {
+          var f = doc.fields || {};
+          var get = function (k) { return (f[k] && (f[k].stringValue || f[k].timestampValue)) || ''; };
+          return {
+            id: String(doc.name || '').split('/').pop(),
+            site: get('site'), site_label: get('site_label'), route: get('route'),
+            message: get('message'), contact: get('contact'), status: get('status') || 'new',
+            ts: Date.parse(get('ts')) || 0
+          };
+        });
+      });
+    }, function () { return []; });
+  }
+  function loadIssues() {
+    return Promise.all([fetchCollection('runtime_errors'), fetchCollection('bug_reports')]).then(function (arr) {
+      state.issues = { loaded: true, runtime: arr[0] || [], reports: arr[1] || [], error: '' };
+      renderIssues();
+      refreshDerivedChecks();
+      return state.issues;
+    }, function (e) {
+      state.issues = { loaded: false, runtime: [], reports: [], error: String((e && e.message) || e) };
+      renderIssues();
+      return state.issues;
+    });
+  }
+
+  /** JSON·Firestore 를 읽은 뒤 해당 카드 항목만 다시 계산해 화면에 반영한다 */
+  function refreshDerivedChecks() {
+    allChecks().forEach(function (c) {
+      if (c.type === 'robot') state.results[c.id] = robotResult(c.site);
+      else if (c.type === 'issues') state.results[c.id] = issueResult(c.kind);
+    });
+    renderCards();
+    renderAlerts();
+    renderBanner();
+  }
+
   function loadSnapshot() {
     return req('./snapshot.json?_cb=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       if (!r.res || !r.res.ok) return null;
@@ -1051,12 +1283,25 @@
   });
 
   refreshInstallBtn();
-  // 자동 점검 기록(스냅샷)을 먼저 읽어 두고 점검한다. (라우트 항목이 '기록 없음'으로 남지 않게)
-  loadSnapshot().then(function () {
+  // 이 기기에서 마지막으로 '확인'한 시각 — 그 뒤에 들어온 오류만 빨간불
+  try {
+    var ack = Number(localStorage.getItem('bmn-issue-ack') || 0);
+    if (ack > 0) state.issueAck = ack;
+  } catch (e) {}
+  // 로봇 결과·사용자 오류를 먼저 읽어 두고, 스냅샷 → 실시간 점검 순서로 진행한다.
+  Promise.all([loadPlayRobot(), loadIssues()]).then(function () {
+    return loadSnapshot();
+  }).then(function () {
     return runAll();
   }).then(function () {
     try { localStorage.setItem('bmn-monitor-last', JSON.stringify(state.lastAt.toISOString())); } catch (e) {}
   });
+
+  // 사용자 오류는 90초마다 새로 읽어 온다(관제탑을 계속 보고 있어도 최신 상태 유지)
+  setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    loadIssues();
+  }, 90 * 1000);
 
   // 5분마다 자동 점검 (화면을 보고 있을 때만)
   setInterval(function () {
