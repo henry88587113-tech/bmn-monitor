@@ -10,6 +10,8 @@
  *
  * 무엇을 실제로 하는가 (사람이 하던 플레이를 그대로)
  *   1) 방 만들기 — 코스를 고르고 시작 버튼을 누른다
+ *      (첫 화면이 25초 안에 안 뜨면 한 번 더 열어 본다 — 일시적인 CDN·빈 화면으로
+ *       관제탑이 빨개지지 않게. 두 번 다 안 뜨면 문서 HTTP 코드·#root 상태·번들 실패를 함께 남긴다)
  *   2) 시작 확인 — HUD 가 0/문개수 로 뜨고 미로가 그려진다
  *   3) 이동 — 실제 키(←↑→↓)로 걷는다. 걷는 동안 미로가 다시 만들어지지 않는지(0깜박임) 서명 비교
  *   4) 문제 풀이 — 잠긴 문에 닿아 열린 문제를 정답으로 풀고, 문이 실제로 열리는지(HUD 증가) 확인
@@ -123,6 +125,51 @@ async function nextStepDir(page, hook) {
   }, hook).catch(() => null);
 }
 
+/** 화면이 안 떴을 때 보고에 쓸 단서 — 문서 HTTP 코드·앱 루트 내용·번들 실패·콘솔 오류 */
+async function screenDiagnostics(page, docStatus, netFails, errors) {
+  const info = await page.evaluate(() => {
+    const root = document.querySelector('#root');
+    return {
+      rootChildren: root ? root.children.length : -1,
+      hash: location.hash || '-',
+      bodyText: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+    };
+  }).catch(() => null);
+  const bits = [];
+  if (docStatus.length) bits.push(`문서 HTTP ${docStatus.slice(-2).join(' → ')}`);
+  if (netFails.length) bits.push(`번들 실패 ${netFails.slice(0, 2).join(', ')}`);
+  if (info) {
+    bits.push(info.rootChildren === 0
+      ? '앱이 그려지지 않음(#root 비어 있음)'
+      : `#root ${info.rootChildren}개 노드 · ${info.hash}${info.bodyText ? ` · "${info.bodyText}"` : ''}`);
+  }
+  if (errors.length) bits.push(`콘솔 ${errors[0]}`);
+  return bits.join(' · ') || '단서 없음';
+}
+
+/**
+ * 방탈출 화면을 연다. 한 번 안 뜨면 새로 이동해 한 번 더 시도한다.
+ * (GitHub Pages CDN 이 첫 요청에 빈 화면·5xx 를 돌려주는 일시 오류로 관제탑이 빨개진 적이 있다)
+ * 두 번 다 안 뜨면 그때만 실패로 보고하고, 원인 단서를 detail 에 담는다.
+ */
+async function openScreen(page, cfg, docStatus, netFails, errors) {
+  const t0 = Date.now();
+  let detail = '';
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await page.goto(cfg.url, { waitUntil: 'domcontentloaded', timeout: 40000 });
+      await page.addStyleTag({ content: '*,*::before,*::after{animation-duration:0.001s !important;transition-duration:0.001s !important}' }).catch(() => {});
+      const ok = await page.locator(`[data-testid="${cfg.requirePage}"]`).waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
+      if (ok) return { ok: true, ms: Date.now() - t0, attempt };
+      detail = await screenDiagnostics(page, docStatus, netFails, errors);
+    } catch (e) {
+      detail = `이동 실패(${String(e.message || e).split('\n')[0].slice(0, 80)})`;
+    }
+    if (attempt === 1) console.log(`   ↻ 화면 열림 재시도 — ${detail}`);
+  }
+  return { ok: false, ms: Date.now() - t0, attempt: 2, detail };
+}
+
 function nowKst() {
   const d = new Date(Date.now() + 9 * 3600 * 1000);
   return d.toISOString().replace('Z', '+09:00');
@@ -148,6 +195,23 @@ async function playEscape(browser, id, cfg) {
   }
   const page = await ctx.newPage();
   const errors = [];
+  // 화면이 안 뜰 때 원인을 남기기 위한 기록 — 문서 응답 코드와 번들(.js/.css) 실패
+  const docStatus = [];
+  const netFails = [];
+  page.on('response', (r) => {
+    try {
+      const req = r.request();
+      if (req.resourceType() === 'document' && req.frame() === page.mainFrame()) {
+        docStatus.push(`${r.status()} ${new URL(r.url()).pathname}`);
+      }
+    } catch { /* 주소를 못 읽으면 건너뛴다 */ }
+  });
+  page.on('requestfailed', (r) => {
+    try {
+      const u = new URL(r.url());
+      if (/\.(m?js|css)(\?|$)/.test(u.pathname)) netFails.push(`${u.pathname} ${r.failure()?.errorText || ''}`.trim());
+    } catch { /* 주소를 못 읽으면 건너뛴다 */ }
+  });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
@@ -167,12 +231,14 @@ async function playEscape(browser, id, cfg) {
   });
 
   const t0 = Date.now();
+  let screenOpened = false;
   try {
-    await page.goto(cfg.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.addStyleTag({ content: '*,*::before,*::after{animation-duration:0.001s !important;transition-duration:0.001s !important}' }).catch(() => {});
-    const hasPage = await page.locator(`[data-testid="${cfg.requirePage}"]`).waitFor({ timeout: 60000 }).then(() => true).catch(() => false);
-    add('화면 열림', hasPage, hasPage ? `${Date.now() - t0}ms` : '방탈출 화면이 뜨지 않음');
-    if (!hasPage) throw new Error('escape screen missing');
+    const screen = await openScreen(page, cfg, docStatus, netFails, errors);
+    screenOpened = screen.ok;
+    add('화면 열림', screen.ok, screen.ok
+      ? `${screen.ms}ms${screen.attempt > 1 ? ' (2번째 시도에 성공 — 첫 시도는 화면이 안 떴음)' : ''}`
+      : `방탈출 화면이 뜨지 않음 — ${screen.detail}`);
+    if (!screen.ok) throw new Error(`escape screen missing — ${screen.detail}`);
 
     // 1) 방 만들기
     await page.click(`[data-testid="${cfg.courseTestId}"]`, { timeout: 10000 }).catch(() => {});
@@ -347,7 +413,8 @@ async function playEscape(browser, id, cfg) {
     }
     add('콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
   } catch (e) {
-    add('플레이 진행', false, String(e.message || e).slice(0, 140));
+    // 화면 자체가 안 떴으면 '화면 열림' 실패 하나로 충분하다(같은 원인을 두 줄로 세지 않는다).
+    if (screenOpened) add('플레이 진행', false, String(e.message || e).slice(0, 140));
   }
   await ctx.close();
   // 공개 화면(홈·battlelingo.com·/1219)·버그 신고 버튼은 방탈출과 별개로 확인한다.
