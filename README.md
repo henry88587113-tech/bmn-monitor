@@ -60,6 +60,10 @@ bash scripts/deploy-bmn-monitor.sh
    `playon-academy` 의 `runtime_errors`(자동 수집) · `bug_reports`(사용자 신고)에서 읽어 보여 줍니다.
    새 건이 있으면 관제탑 상단에 🔴 가 뜨고, `✅ 이 기기에서 확인 처리` 를 누르면 그 뒤에 들어온 건만 다시 빨간불이 됩니다.
    수집 코드는 각 사이트의 `src/lib/errorReporter.js` 입니다(4개 저장소 공용 복사본).
+   단, 고장이 아닌 환경 경고는 빨간불로 세지 않습니다(회색 `무해` 표시).
+   - 푸시(FCM) 미지원 브라우저의 `Messaging: This browser doesn't support…` 같은 메시지
+     (카톡·인스타 인앱, 헤드리스, 일부 웹뷰 — 사이트 사양이지 고장이 아님)
+   - `status` 를 `resolved`·`ignored` 로 정리한 건(해결 처리한 기록)
 
 ## 구성
 
