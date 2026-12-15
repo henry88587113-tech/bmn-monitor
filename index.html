@@ -711,16 +711,32 @@
   }
 
   /* ── 사용자 오류 · 버그 제보(Firestore playon-academy) ──── */
+  /*
+   * 고장이 아닌 '환경 미지원' 경고 — 빨간불로 만들지 않는다.
+   *  · 카카오톡·인스타그램 인앱 브라우저, 헤드리스(봇·링크 미리보기), 사생활 보호 모드에서는
+   *    Service Worker·푸시(FCM)를 쓸 수 없다. 그건 그 브라우저의 사양이지 사이트 고장이 아니다.
+   *  · 이미 status 를 resolved/ignored 로 정리한 건도 새 오류로 세지 않는다.
+   */
+  var HARMLESS_MSG = /Messaging:\s*This browser doesn't support the API's required|messaging\/unsupported-browser|messaging\/indexeddb-unsupported|Service workers are not supported|Notification is not defined|push service error/i;
+  function isNoiseIssue(x) {
+    if (!x) return false;
+    var st = String(x.status || 'new').toLowerCase();
+    if (st === 'resolved' || st === 'ignored' || st === 'done') return true;
+    return HARMLESS_MSG.test(String(x.message || ''));
+  }
+
   function issueResult(kind) {
     var it = state.issues;
     if (!it.loaded) return unknown('오류 수집 기록을 불러오지 못했습니다' + (it.error ? ' — ' + it.error : ''), null);
     var list = kind === 'report' ? it.reports : it.runtime;
-    var fresh = list.filter(function (x) { return x.ts > state.issueAck; });
+    var live = list.filter(function (x) { return !isNoiseIssue(x); });
+    var fresh = live.filter(function (x) { return x.ts > state.issueAck; });
     if (fresh.length) {
       var head = fresh[0];
       return bad('새 ' + fresh.length + '건 — ' + (head.site_label || head.site) + ' · ' + String(head.message || '').slice(0, 40), null);
     }
-    return ok((kind === 'report' ? '신고' : '오류') + ' 신규 없음(전체 ' + list.length + '건)', null);
+    var muted = list.length - live.length;
+    return ok((kind === 'report' ? '신고' : '오류') + ' 신규 없음(전체 ' + list.length + '건' + (muted ? ' · 무해·해결 ' + muted + '건 제외' : '') + ')', null);
   }
 
   function allChecks() {
@@ -1019,15 +1035,18 @@
     var all = (it.runtime || []).map(function (x) { x.kind = 'runtime'; return x; })
       .concat((it.reports || []).map(function (x) { x.kind = 'report'; return x; }))
       .sort(function (a, b) { return b.ts - a.ts; });
-    var fresh = all.filter(function (x) { return x.ts > state.issueAck; });
+    var fresh = all.filter(function (x) { return x.ts > state.issueAck && !isNoiseIssue(x); });
     pill.setAttribute('data-state', fresh.length ? 'red' : 'green');
     pill.textContent = fresh.length ? ('새 ' + fresh.length + '건') : '새 건 없음';
 
     var rows = all.slice(0, 10).map(function (x) {
       var icon = x.kind === 'report' ? '📮' : '⚠️';
-      return '<li><span class="dot" data-state="' + (x.ts > state.issueAck ? 'red' : 'gray') + '"></span>' +
+      var noise = isNoiseIssue(x);
+      var dot = (!noise && x.ts > state.issueAck) ? 'red' : 'gray';
+      return '<li><span class="dot" data-state="' + dot + '"></span>' +
         '<span style="min-width:0"><b>' + esc(icon + ' ' + (x.site_label || x.site)) + '</b> ' +
         esc(String(x.message || '').slice(0, 70)) +
+        (noise ? ' <span class="chip" style="font-size:10px;padding:1px 6px">무해</span>' : '') +
         '<span style="color:#94a3b8"> · ' + esc(mmddhhmm(new Date(x.ts).toISOString())) + '</span></span></li>';
     }).join('');
 
@@ -1040,7 +1059,7 @@
       '</div>' +
       (rows ? '<ul class="snap-list">' + rows + '</ul>' : '<p class="snap-note">최근 7일 새 오류·신고가 없습니다.</p>') +
       '<button type="button" id="issueAckBtn" style="margin-top:10px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:9px 12px;cursor:pointer">✅ 이 기기에서 확인 처리</button>' +
-      '<p class="snap-note" style="margin-top:8px">4개 사이트가 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다. 확인 처리하면 그 뒤에 들어온 건만 빨간불이 됩니다.</p>';
+      '<p class="snap-note" style="margin-top:8px">4개 사이트가 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다. 확인 처리하면 그 뒤에 들어온 건만 빨간불이 됩니다. 푸시 미지원(카톡 인앱·헤드리스) 같은 무해한 경고와 해결 처리한 건은 빨간불로 세지 않습니다(무해 표시).</p>';
 
     var btn = $('issueAckBtn');
     if (btn) btn.addEventListener('click', function () {
