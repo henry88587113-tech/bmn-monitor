@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-15T08:34:36.207+09:00",
-  "checked_at_label": "12-15 08:34",
+  "checked_at": "2026-12-15T09:41:56.835+09:00",
+  "checked_at_label": "12-15 09:41",
   "total": 61,
   "sites_total": 4,
   "failed": 0,
@@ -307,7 +307,7 @@
       "label": "배틀링고 방탈출",
       "url": "https://henry88587113-tech.github.io/battlelingo-app/escape/practice?e2e=1",
       "state": "green",
-      "ms": 70301,
+      "ms": 119009,
       "total": 19,
       "passed": 19,
       "failed": 0,
@@ -317,7 +317,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "3465ms",
+          "detail": "2820ms",
           "state": "pass"
         },
         {
@@ -335,7 +335,7 @@
         {
           "name": "미로 생성",
           "ok": true,
-          "detail": "미로 서명 1833자",
+          "detail": "미로 서명 1831자",
           "state": "pass"
         },
         {
@@ -377,7 +377,7 @@
         {
           "name": "정답 → 문 열림",
           "ok": true,
-          "detail": "열린 문 1/25",
+          "detail": "열린 문 4/25",
           "state": "pass"
         },
         {
