@@ -1,108 +1,45 @@
 {
-  "checked_at": "2026-12-15T09:41:56.835+09:00",
-  "checked_at_label": "12-15 09:41",
-  "total": 61,
+  "checked_at": "2026-12-16T06:10:10.058+09:00",
+  "checked_at_label": "12-16 06:10",
+  "total": 49,
   "sites_total": 4,
-  "failed": 0,
-  "red": 0,
+  "failed": 2,
+  "red": 1,
   "amber": 0,
-  "green": 4,
+  "green": 3,
   "sites": [
     {
       "id": "younggo",
       "label": "영고 방탈출",
       "url": "https://henry88587113-tech.github.io/speak-young-go/#/escape",
-      "state": "green",
-      "ms": 42560,
-      "total": 14,
-      "passed": 14,
-      "failed": 0,
+      "state": "red",
+      "ms": 61277,
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
       "skipped": 0,
-      "failures": [],
+      "failures": [
+        {
+          "name": "화면 열림",
+          "detail": "방탈출 화면이 뜨지 않음"
+        },
+        {
+          "name": "플레이 진행",
+          "detail": "escape screen missing"
+        }
+      ],
       "cases": [
         {
           "name": "화면 열림",
-          "ok": true,
-          "detail": "793ms",
-          "state": "pass"
+          "ok": false,
+          "detail": "방탈출 화면이 뜨지 않음",
+          "state": "fail"
         },
         {
-          "name": "방 만들기·시작",
-          "ok": true,
-          "detail": "초등 코스",
-          "state": "pass"
-        },
-        {
-          "name": "시작 HUD 0/N",
-          "ok": true,
-          "detail": "문 3개 · HUD 0/3",
-          "state": "pass"
-        },
-        {
-          "name": "미로 생성",
-          "ok": true,
-          "detail": "미로 서명 340자",
-          "state": "pass"
-        },
-        {
-          "name": "이동",
-          "ok": true,
-          "detail": "6칸 이동 · 위치 (3, 1)",
-          "state": "pass"
-        },
-        {
-          "name": "이동 중 미로 0깜박임",
-          "ok": true,
-          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
-          "state": "pass"
-        },
-        {
-          "name": "잠긴 문 문제 표시",
-          "ok": true,
-          "detail": "문에 닿아 문제가 열림",
-          "state": "pass"
-        },
-        {
-          "name": "오답 처리 표시",
-          "ok": true,
-          "detail": "wrong",
-          "state": "pass"
-        },
-        {
-          "name": "오답 5초 잠금",
-          "ok": true,
-          "detail": "틀린 직후(0.4초) 다시 밀어도 문이 열리지 않음",
-          "state": "pass"
-        },
-        {
-          "name": "오답 시 문 안 열림",
-          "ok": true,
-          "detail": "오답 뒤 열린 문 0개",
-          "state": "pass"
-        },
-        {
-          "name": "정답 → 문 열림",
-          "ok": true,
-          "detail": "열린 문 1/3",
-          "state": "pass"
-        },
-        {
-          "name": "새로고침 복원(앱 기동)",
-          "ok": true,
-          "detail": "새로고침 뒤 화면 정상",
-          "state": "pass"
-        },
-        {
-          "name": "새로고침 뒤 새 판 0/N",
-          "ok": true,
-          "detail": "HUD 0/3",
-          "state": "pass"
-        },
-        {
-          "name": "콘솔 에러 0건",
-          "ok": true,
-          "detail": "",
-          "state": "pass"
+          "name": "플레이 진행",
+          "ok": false,
+          "detail": "escape screen missing",
+          "state": "fail"
         }
       ]
     },
@@ -111,7 +48,7 @@
       "label": "말문클릭 방탈출",
       "url": "https://henry88587113-tech.github.io/korean-click-flow/#/escape",
       "state": "green",
-      "ms": 43686,
+      "ms": 41843,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -121,7 +58,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "978ms",
+          "detail": "1304ms",
           "state": "pass"
         },
         {
@@ -145,7 +82,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (3, 3)",
+          "detail": "2칸 이동 · 위치 (1, 0)",
           "state": "pass"
         },
         {
@@ -209,7 +146,7 @@
       "label": "플레이온 방탈출",
       "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
       "state": "green",
-      "ms": 43734,
+      "ms": 43928,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -219,7 +156,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1091ms",
+          "detail": "986ms",
           "state": "pass"
         },
         {
@@ -243,7 +180,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (0, 2)",
+          "detail": "6칸 이동 · 위치 (0, 4)",
           "state": "pass"
         },
         {
@@ -307,7 +244,7 @@
       "label": "배틀링고 방탈출",
       "url": "https://henry88587113-tech.github.io/battlelingo-app/escape/practice?e2e=1",
       "state": "green",
-      "ms": 119009,
+      "ms": 119388,
       "total": 19,
       "passed": 19,
       "failed": 0,
@@ -317,7 +254,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "2820ms",
+          "detail": "3432ms",
           "state": "pass"
         },
         {
@@ -335,13 +272,13 @@
         {
           "name": "미로 생성",
           "ok": true,
-          "detail": "미로 서명 1831자",
+          "detail": "미로 서명 1829자",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (5, 3)",
+          "detail": "1칸 이동 · 위치 (1, 1)",
           "state": "pass"
         },
         {
