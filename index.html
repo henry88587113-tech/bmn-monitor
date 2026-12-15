@@ -1050,11 +1050,14 @@
         '<span style="color:#94a3b8"> · ' + esc(mmddhhmm(new Date(x.ts).toISOString())) + '</span></span></li>';
     }).join('');
 
+    var rtNoise = (it.runtime || []).filter(isNoiseIssue).length;
+    var rpNoise = (it.reports || []).filter(isNoiseIssue).length;
+
     body.innerHTML =
       '<div class="snap-sum">' +
         '<span class="chip' + (fresh.length ? ' ng' : ' ok') + '">신규 ' + fresh.length + '건</span>' +
-        '<span class="chip">자동 오류 ' + (it.runtime || []).length + '</span>' +
-        '<span class="chip">사용자 신고 ' + (it.reports || []).length + '</span>' +
+        '<span class="chip">자동 오류 ' + (it.runtime || []).length + (rtNoise ? ' · 무해 ' + rtNoise : '') + '</span>' +
+        '<span class="chip">사용자 신고 ' + (it.reports || []).length + (rpNoise ? ' · 무해 ' + rpNoise : '') + '</span>' +
         (state.issueAck ? '<span class="chip">확인 시각 ' + esc(mmddhhmm(new Date(state.issueAck).toISOString())) + '</span>' : '') +
       '</div>' +
       (rows ? '<ul class="snap-list">' + rows + '</ul>' : '<p class="snap-note">최근 7일 새 오류·신고가 없습니다.</p>') +
