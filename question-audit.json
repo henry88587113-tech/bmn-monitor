@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-17T01:31:38.622+09:00",
-  "checked_at_label": "12-17 01:31",
+  "checked_at": "2026-12-17T01:41:25.446+09:00",
+  "checked_at_label": "12-17 01:41",
   "version": 1,
   "ai": {
     "enabled": true,
@@ -15,12 +15,12 @@
   },
   "totals": {
     "total": 2358,
-    "flagged": 15,
+    "flagged": 18,
     "rule_fail": 0,
     "rule_warn": 2,
-    "ai_multi": 12,
-    "ai_answer_suspect": 1,
-    "ai_checked": 944,
+    "ai_multi": 14,
+    "ai_answer_suspect": 2,
+    "ai_checked": 1001,
     "ai_targets": 1057,
     "pass_rate": 99.9
   },
@@ -29,17 +29,17 @@
       "id": "battlelingo",
       "label": "배틀링고",
       "repo": "battlelingo-app",
-      "commit": "b2db537",
+      "commit": "107f2af",
       "total": 447,
       "choice_total": 447,
-      "flagged": 3,
+      "flagged": 4,
       "rule_fail": 0,
       "rule_warn": 0,
-      "ai_checked": 162,
+      "ai_checked": 163,
       "ai_multi": 3,
-      "ai_answer_suspect": 0,
+      "ai_answer_suspect": 1,
       "pass_rate": 100,
-      "ai_pending": 5,
+      "ai_pending": 4,
       "error": "",
       "by_bank": [
         {
@@ -141,6 +141,32 @@
             }
           ],
           "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
+          "id": "QUESTION_BANK#187",
+          "bank": "QUESTION_BANK",
+          "game": "fill-blank",
+          "prompt": "내일은 비가 오___ 우산을 준비하세요.",
+          "passage": "",
+          "choices": [
+            "ㄹ 텐데",
+            "을 텐데",
+            "으ㄴ데",
+            "을 거예요"
+          ],
+          "answer": "ㄹ 텐데",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 정답 의심",
+              "severity": "warn",
+              "reason": "AI가 표시된 정답 대신 “을 텐데” 이(가) 자연스럽다고 봤습니다. 추측과 당부의 연결어미입니다.",
+              "fix": "표시된 정답이 맞는지 확인하고, 맞다면 보기·문장을 다듬으세요."
+            }
+          ],
+          "fix": "표시된 정답이 맞는지 확인하고, 맞다면 보기·문장을 다듬으세요."
         }
       ],
       "items_truncated": 0
@@ -149,17 +175,17 @@
       "id": "younggo",
       "label": "영고",
       "repo": "speak-young-go",
-      "commit": "641d717",
+      "commit": "fca8e95",
       "total": 429,
       "choice_total": 429,
       "flagged": 2,
       "rule_fail": 0,
       "rule_warn": 0,
-      "ai_checked": 135,
+      "ai_checked": 153,
       "ai_multi": 2,
       "ai_answer_suspect": 0,
       "pass_rate": 100,
-      "ai_pending": 27,
+      "ai_pending": 9,
       "error": "",
       "by_bank": [
         {
@@ -258,17 +284,17 @@
       "id": "malmun",
       "label": "말문클릭",
       "repo": "korean-click-flow",
-      "commit": "dca026b",
+      "commit": "8baeeeb",
       "total": 722,
       "choice_total": 722,
-      "flagged": 7,
+      "flagged": 8,
       "rule_fail": 0,
       "rule_warn": 2,
-      "ai_checked": 443,
-      "ai_multi": 4,
+      "ai_checked": 456,
+      "ai_multi": 5,
       "ai_answer_suspect": 1,
       "pass_rate": 99.7,
-      "ai_pending": 42,
+      "ai_pending": 29,
       "error": "",
       "by_bank": [
         {
@@ -434,6 +460,32 @@
           "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
         },
         {
+          "id": "방탈출 t035",
+          "bank": "방탈출",
+          "game": "escape",
+          "prompt": "비가 ___ 해서 우산을 챙겼어요.",
+          "passage": "",
+          "choices": [
+            "온다고",
+            "와서",
+            "오면",
+            "왔는데"
+          ],
+          "answer": "온다고",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 복수정답 의심",
+              "severity": "warn",
+              "reason": "이유를 나타내는 연결어미 '와서'가 적절합니다. — 함께 성립: 와서",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
           "id": "문장 kcf_beginner_s23",
           "bank": "문장(빈칸)",
           "game": "sentence-blank",
@@ -495,14 +547,14 @@
       "commit": "b408762",
       "total": 760,
       "choice_total": 760,
-      "flagged": 3,
+      "flagged": 4,
       "rule_fail": 0,
       "rule_warn": 0,
-      "ai_checked": 204,
-      "ai_multi": 3,
+      "ai_checked": 229,
+      "ai_multi": 4,
       "ai_answer_suspect": 0,
       "pass_rate": 100,
-      "ai_pending": 39,
+      "ai_pending": 14,
       "error": "",
       "by_bank": [
         {
@@ -547,6 +599,32 @@
         }
       ],
       "items": [
+        {
+          "id": "문항 qb_middle_003_07",
+          "bank": "GAME-003",
+          "game": "GAME-003",
+          "prompt": "Either of the answers ___ correct.",
+          "passage": "",
+          "choices": [
+            "are",
+            "is",
+            "were",
+            "be"
+          ],
+          "answer": "is",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 복수정답 의심",
+              "severity": "warn",
+              "reason": "문법적 논란이 있으나 복수/단수 혼용됨 — 함께 성립: are, were",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
         {
           "id": "문항 qb_high_003_10",
           "bank": "GAME-003",
@@ -630,5 +708,5 @@
     }
   ],
   "note": "규칙 검사는 4개 사이트 전 문항을 100% 검사합니다(보기 중복·정답 불일치·빈 보기·반의어/유의어 동시 등장·같은 조사/어미 보기 등). AI 의미 검사는 복수 정답·모호한 보기를 찾는 참고 판정입니다.",
-  "ms": 3282
+  "ms": 3044
 }

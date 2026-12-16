@@ -722,10 +722,11 @@ async function main() {
             fix: '문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요.',
           });
         } else if (it.ai && it.ai.answerSuspect) {
+          const fitsInChoices = (it.ai.fits || []).filter((f) => (it.q.choices || []).some((c) => norm(c) === norm(f)));
           aiReasons.push({
             rule: 'AI 정답 의심',
             severity: 'warn',
-            reason: `AI가 표시된 정답 대신 “${(it.ai.fits || []).join(', ')}” 이(가) 자연스럽다고 봤습니다. ${it.ai.why || ''}`.trim(),
+            reason: `AI가 표시된 정답 대신 “${(fitsInChoices.length ? fitsInChoices : it.ai.fits || []).join(', ')}” 이(가) 자연스럽다고 봤습니다. ${it.ai.why || ''}`.trim(),
             fix: '표시된 정답이 맞는지 확인하고, 맞다면 보기·문장을 다듬으세요.',
           });
         }
