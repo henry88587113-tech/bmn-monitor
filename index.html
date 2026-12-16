@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v1" />
+<meta name="monitor-version" content="bmn-monitor-v2" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
 <!-- 폰 홈 화면 설치(PWA) — 영업센터 앱과 별개로 설치된다 -->
@@ -22,7 +22,7 @@
   // 서비스워커 등록 — 설치형 앱 요건. 외부 점검 요청은 서비스워커가 건드리지 않는다.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {});
     });
   }
 </script>
@@ -512,7 +512,8 @@
     playRobot: null,  // play-robot.json (실전 플레이 로봇 결과)
     fullQa: null,     // full-qa.json (매일 전 문항 · 1:1·2:2·3:3 자동 검수 결과)
     issues: { loaded: false, runtime: [], reports: [], error: '' },
-    issueAck: 0       // 이 기기에서 '확인'한 시각(ms) — 이후 들어온 오류만 빨간불
+    issueAck: 0,      // 이 기기에서 '전체 확인 처리'한 시각(ms) — 이후 들어온 오류만 빨간불
+    deployAt: {}      // site -> 지금 라이브에 올라가 있는 배포 시각(ms) — 그 이전 오류는 이미 고친 것
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -577,6 +578,16 @@
     return req(c.url, { cache: 'no-store', mode: 'cors', credentials: 'omit' }).then(function (r) {
       if (!r.res) return bad(errText(r), r.ms);
       if (!r.res.ok) return bad('HTTP ' + r.res.status + ' — 화면이 열리지 않음', r.ms);
+      /* 이 사이트에 지금 라이브로 올라가 있는 배포 시각.
+         점검할 때마다 자동으로 새로 읽으므로, 앞으로 배포만 하면 옛 오류는 저절로 '이전배포'가 된다. */
+      try {
+        var lm = r.res.headers.get('last-modified');
+        var lmMs = lm ? Date.parse(lm) : NaN;
+        if (lmMs > 0) {
+          var key = c.siteKey || c.id;
+          if (!(state.deployAt[key] > lmMs)) state.deployAt[key] = lmMs;
+        }
+      } catch (e) {}
       return r.res.text().then(function (html) {
         if (c.marker && html.indexOf(c.marker) < 0) {
           return bad('페이지는 응답했지만 예상 화면이 아님(내용 확인 필요)', r.ms);
@@ -774,12 +785,46 @@
    *  · 이미 status 를 resolved/ignored 로 정리한 건도 새 오류로 세지 않는다.
    */
   var HARMLESS_MSG = /Messaging:\s*This browser doesn't support the API's required|messaging\/unsupported-browser|messaging\/indexeddb-unsupported|Service workers are not supported|Notification is not defined|push service error/i;
-  function isNoiseIssue(x) {
-    if (!x) return false;
-    var st = String(x.status || 'new').toLowerCase();
-    if (st === 'resolved' || st === 'ignored' || st === 'done') return true;
-    return HARMLESS_MSG.test(String(x.message || ''));
+
+  /*
+   * 어떤 오류까지 빨간불로 볼 것인가 — 3가지를 뺀다.
+   *  1) resolved/ignored/done : 이미 정리한 건
+   *  2) 무해 경고 : 카톡 인앱·헤드리스·사생활 보호 모드의 푸시(SW·FCM) 미지원
+   *  3) 이전 배포에서 이미 해결 : 오류가 난 시각이 그 사이트의 '지금 라이브 배포 시각'보다 이전이면,
+   *     그 오류는 이미 사라진 옛 버전의 것이다. 버그를 고쳐 배포해도 Firestore 의 runtime_errors 는
+   *     status:'new' 로 남아 관제탑이 계속 빨간불을 띄우던 문제를 여기서 끊는다.
+   *     반대로 배포 이후에 새로 난 진짜 오류는 반드시 빨간불로 잡힌다.
+   *
+   * 배포 시각은 각 사이트 index.html 응답의 Last-Modified 를 그대로 쓴다(점검할 때마다 자동 갱신).
+   * 헤더를 못 읽은 경우에만 아래 표를 쓴다. 새로 배포하면 표도 그 시각으로 올려 둔다.
+   */
+  var FIXED_BEFORE = {
+    younggo: '2026-12-16T10:39:00Z',    // 게임 타이머 TDZ 3종 수정 배포 (19:39 KST)
+    malmun: '2026-12-16T10:06:00Z',     // 19:06 KST 배포
+    playon: '2026-12-16T10:12:00Z',     // 19:12 KST 배포
+    battlelingo: '2026-12-16T03:45:00Z' // battlelingo-learn 배포
+  };
+
+  function deployBaseline(site) {
+    var t = state.deployAt[site];
+    if (t > 0) return t;
+    var f = FIXED_BEFORE[site];
+    var p = f ? Date.parse(f) : 0;
+    return p > 0 ? p : 0;
   }
+
+  /* '' = 아직 살아 있는 오류 / 그 밖의 값 = 빨간불에서 빼는 이유 */
+  function issueSkipReason(x) {
+    if (!x) return 'noise';
+    var st = String(x.status || 'new').toLowerCase();
+    if (st === 'resolved' || st === 'ignored' || st === 'done') return 'resolved';
+    if (HARMLESS_MSG.test(String(x.message || ''))) return 'noise';
+    var b = deployBaseline(x.site);
+    if (b > 0 && x.ts > 0 && x.ts < b) return 'deploy';
+    return '';
+  }
+  function isNoiseIssue(x) { return issueSkipReason(x) !== ''; }
+  var SKIP_LABEL = { noise: '무해', resolved: '해결', deploy: '이전배포' };
 
   function issueResult(kind) {
     var it = state.issues;
@@ -792,7 +837,7 @@
       return bad('새 ' + fresh.length + '건 — ' + (head.site_label || head.site) + ' · ' + String(head.message || '').slice(0, 40), null);
     }
     var muted = list.length - live.length;
-    return ok((kind === 'report' ? '신고' : '오류') + ' 신규 없음(전체 ' + list.length + '건' + (muted ? ' · 무해·해결 ' + muted + '건 제외' : '') + ')', null);
+    return ok((kind === 'report' ? '신고' : '오류') + ' 신규 없음(전체 ' + list.length + '건' + (muted ? ' · 이전배포·무해·해결 ' + muted + '건 제외' : '') + ')', null);
   }
 
   function allChecks() {
@@ -843,6 +888,10 @@
               if (done === list.length) {
                 state.running = false;
                 state.lastAt = new Date();
+                /* 배포 시각(Last-Modified)을 이번 점검에서 새로 읽었으므로,
+                   그 기준으로 오류 카드를 다시 분류한다(이전 배포 오류 → 초록불). */
+                refreshDerivedChecks();
+                renderIssues();
                 render();
                 resolve();
               } else {
@@ -1144,28 +1193,50 @@
 
     var rows = all.slice(0, 10).map(function (x) {
       var icon = x.kind === 'report' ? '📮' : '⚠️';
-      var noise = isNoiseIssue(x);
-      var dot = (!noise && x.ts > state.issueAck) ? 'red' : 'gray';
+      var skip = issueSkipReason(x);
+      var dot = (!skip && x.ts > state.issueAck) ? 'red' : 'gray';
       return '<li><span class="dot" data-state="' + dot + '"></span>' +
         '<span style="min-width:0"><b>' + esc(icon + ' ' + (x.site_label || x.site)) + '</b> ' +
         esc(String(x.message || '').slice(0, 70)) +
-        (noise ? ' <span class="chip" style="font-size:10px;padding:1px 6px">무해</span>' : '') +
+        (skip ? ' <span class="chip" style="font-size:10px;padding:1px 6px">' + esc(SKIP_LABEL[skip] || '제외') + '</span>' : '') +
         '<span style="color:#94a3b8"> · ' + esc(mmddhhmm(new Date(x.ts).toISOString())) + '</span></span></li>';
     }).join('');
 
-    var rtNoise = (it.runtime || []).filter(isNoiseIssue).length;
-    var rpNoise = (it.reports || []).filter(isNoiseIssue).length;
+    var byReason = { noise: 0, resolved: 0, deploy: 0 };
+    all.forEach(function (x) { var r = issueSkipReason(x); if (r) byReason[r]++; });
+
+    /* 지금 빨간불로 볼 수 있는 것(배포 기준 이후 · 미해결 · 무해 아님) */
+    var liveCount = all.filter(function (x) { return !isNoiseIssue(x); }).length;
+
+    var basis = [];
+    ['younggo', 'malmun', 'playon', 'battlelingo'].forEach(function (s) {
+      var t = deployBaseline(s);
+      if (!t) return;
+      var lb = { younggo: '영고', malmun: '말문클릭', playon: '플레이온', battlelingo: '배틀링고' }[s];
+      basis.push(lb + ' ' + hhmmss(new Date(t)));
+    });
 
     body.innerHTML =
       '<div class="snap-sum">' +
         '<span class="chip' + (fresh.length ? ' ng' : ' ok') + '">신규 ' + fresh.length + '건</span>' +
-        '<span class="chip">자동 오류 ' + (it.runtime || []).length + (rtNoise ? ' · 무해 ' + rtNoise : '') + '</span>' +
-        '<span class="chip">사용자 신고 ' + (it.reports || []).length + (rpNoise ? ' · 무해 ' + rpNoise : '') + '</span>' +
+        '<span class="chip">자동 오류 ' + (it.runtime || []).length +
+          (byReason.deploy ? ' · 이전배포 ' + byReason.deploy : '') +
+          (byReason.noise ? ' · 무해 ' + byReason.noise : '') +
+          (byReason.resolved ? ' · 해결 ' + byReason.resolved : '') + '</span>' +
+        '<span class="chip">사용자 신고 ' + (it.reports || []).length + '</span>' +
         (state.issueAck ? '<span class="chip">확인 시각 ' + esc(mmddhhmm(new Date(state.issueAck).toISOString())) + '</span>' : '') +
       '</div>' +
       (rows ? '<ul class="snap-list">' + rows + '</ul>' : '<p class="snap-note">최근 7일 새 오류·신고가 없습니다.</p>') +
-      '<button type="button" id="issueAckBtn" style="margin-top:10px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:9px 12px;cursor:pointer">✅ 이 기기에서 확인 처리</button>' +
-      '<p class="snap-note" style="margin-top:8px">4개 사이트가 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다. 확인 처리하면 그 뒤에 들어온 건만 빨간불이 됩니다. 푸시 미지원(카톡 인앱·헤드리스) 같은 무해한 경고와 해결 처리한 건은 빨간불로 세지 않습니다(무해 표시).</p>';
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' +
+        '<button type="button" id="issueAckBtn" style="border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:900;font-size:12.5px;padding:10px 13px;cursor:pointer">🧹 전체 확인 처리</button>' +
+        (state.issueAck ? '<button type="button" id="issueAckUndo" style="border:1.5px solid #dbe3ec;border-radius:10px;background:#fff;color:#5a6b82;font-weight:800;font-size:11.5px;padding:9px 11px;cursor:pointer">확인 취소</button>' : '') +
+        '<span style="font-size:11px;color:#94a3b8;font-weight:700">살아 있는 오류 ' + liveCount + '건</span>' +
+      '</div>' +
+      '<p class="snap-note" style="margin-top:8px">4개 사이트가 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다.' +
+        ' <b>지금 라이브 배포 시각보다 먼저 난 오류는 이미 고친 버전의 것으로 보고 자동으로 초록불 처리</b>합니다(이전배포 표시).' +
+        ' 배포 뒤에 새로 난 진짜 오류는 그대로 빨간불로 잡힙니다. 푸시 미지원(카톡 인앱·헤드리스) 같은 무해 경고와 해결 처리한 건도 빨간불로 세지 않습니다.' +
+        (basis.length ? '<br/>배포 기준 — ' + esc(basis.join(' · ')) : '') +
+      '</p>';
 
     var btn = $('issueAckBtn');
     if (btn) btn.addEventListener('click', function () {
@@ -1173,7 +1244,15 @@
       try { localStorage.setItem('bmn-issue-ack', String(state.issueAck)); } catch (e) {}
       renderIssues();
       refreshDerivedChecks();
-      toast('✅ 이 기기에서 확인 처리했습니다.');
+      toast('🧹 지금까지 쌓인 오류를 모두 확인 처리했습니다. 이 뒤에 새로 나는 것만 빨간불입니다.');
+    });
+    var undo = $('issueAckUndo');
+    if (undo) undo.addEventListener('click', function () {
+      state.issueAck = 0;
+      try { localStorage.removeItem('bmn-issue-ack'); } catch (e) {}
+      renderIssues();
+      refreshDerivedChecks();
+      toast('확인 처리를 되돌렸습니다.');
     });
   }
 
@@ -1409,7 +1488,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeInstallHelp(); closeFaultSheet(); }
   });
-  $('verNote').textContent = 'v1 · ' + (document.querySelector('meta[name="monitor-version"]') || {}).content;
+  $('verNote').textContent = 'v2 · ' + (document.querySelector('meta[name="monitor-version"]') || {}).content;
 
   window.addEventListener('online', function () {
     state.offline = false;

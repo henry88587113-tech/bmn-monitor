@@ -4,10 +4,15 @@
    · 껍데기(HTML·manifest·아이콘·스냅샷)만 캐시하고, HTML 은 "네트워크 먼저"라 새 배포가 바로 반영된다.
    · 점검 대상(다른 사이트 주소, Firebase, Gemini)은 절대 가로채지 않는다.
      관제탑은 항상 실시간 응답을 봐야 하므로 캐시가 끼면 안 된다.
+   · 실시간 상태 JSON(play-robot.json · full-qa.json · snapshot.json 등 *.json)은
+     캐시에 저장하지도, 캐시에서 내보내지도 않는다(v2).
+     v1 은 이 파일들을 networkFirst 캐시에 담아 두었다가 느리거나 끊긴 순간에 옛 결과를 돌려줘서,
+     이미 고쳐 배포한 사이트가 계속 빨간불로 보였다. 상태 JSON 은 언제나 서버의 현재 값이어야 한다.
    · 이 파일은 /monitor/ 아래에 있으므로 적용 범위(scope)도 /monitor/ 다.
      메인 플레이온 앱의 /sw.js, 영업센터 /sales/sw.js 와는 별개로 동작한다. */
 
-const VERSION = 'bmn-monitor-v1';
+/* v2 — 상태 JSON 캐시 금지 + 오래된 껍데기 캐시 정리. 버전을 올리면 폰의 앱이 즉시 새 SW 로 교체된다. */
+const VERSION = 'bmn-monitor-v2';
 const CACHE = 'bmn-monitor-shell-' + VERSION;
 const CACHE_PREFIX = 'bmn-monitor-shell-';
 const NAV_TIMEOUT = 5000;
@@ -16,10 +21,10 @@ const SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './snapshot.json',
   './icon-192.png',
   './icon-512.png',
 ];
+/* snapshot.json 은 일부러 넣지 않는다 — 점검 결과 JSON 은 캐시하지 않는다(아래 mustPassThrough). */
 
 /* 인터넷이 완전히 끊겼을 때 보여 줄 최소 화면 (캐시가 지워져도 살아남는다) */
 const OFFLINE_HTML =
@@ -65,12 +70,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* 점검 요청(다른 사이트·Google API)은 서비스워커가 관여하지 않는다 */
+/* 점검 요청(다른 사이트·Google API)과 실시간 상태 JSON 은 서비스워커가 관여하지 않는다 */
 function mustPassThrough(req, url) {
   if (req.method !== 'GET') return true;
   if (url.origin !== self.location.origin) return true;
   if (url.pathname.includes('/__/')) return true;
   if (req.headers.has('range')) return true;
+  /* 실시간 점검 결과(play-robot.json · full-qa.json · snapshot.json …)는 캐시 금지.
+     캐시가 끼면 이미 고친 사이트가 옛 빨간불로 계속 보인다. */
+  if (/\.json$/i.test(url.pathname)) return true;
   return false;
 }
 
