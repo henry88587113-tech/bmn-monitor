@@ -386,6 +386,70 @@ async function testEscapeRoomMode(browser, cfg, stamp) {
 }
 
 /* ── B) 일반 학습 게임 1회 실전 풀이 ─────────────────────────── */
+/* 12/16 밤 A/B/C 테마·GameRunner 전면 교체로 학습 게임 화면의 보기·피드백·다음 버튼이
+   클래스 이름 대신 data-testid 로 바뀌었다. 새 화면(data-testid)을 먼저 찾고 옛 화면(클래스 이름)도
+   함께 지원한다 — 실제 사람이 보는 화면 그대로 클릭해 검사한다.
+   사이트가 실제로 안 눌리는 경우에는 로봇을 풀지 않고 사이트를 고친다. */
+const YG_STAGE = '[data-testid="fillblank-stage"], .game-stage';
+const YG_OPTIONS = ['[data-testid^="fillblank-option-"]', 'button.gopt', 'button.rounded-2xl.p-5'];
+const MC_STAGE = '.game-stage';
+const MC_OPTIONS = ['button.min-h-\\[56px\\]', 'button.gopt'];
+const PA_OPTIONS = '[data-testid^="game-option-"]';
+
+/** 진행률 표기("1 / 10", "Q1 / 10") 파싱 */
+function parseProgress(text) {
+  const t = String(text || '').replace(/\s+/g, ' ');
+  const m = t.match(/Q?\s*(\d+)\s*\/\s*(\d+)/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  const total = Number(m[2]);
+  if (!total || n < 1 || n > total) return null;
+  return { n, total, label: `${n} / ${total}` };
+}
+
+/** 보기 버튼이 실제로 그려질 때까지 기다린다(첫 로딩이 느리면 새로고침 1회 후 다시 — 사람도 그럴 땐 새로고침한다) */
+async function waitOptions(page, selectors, timeoutMs = 30000) {
+  const probe = async () => {
+    for (const sel of selectors) {
+      const n = await page.locator(sel).count().catch(() => 0);
+      if (n >= 2) return { sel, n };
+    }
+    return null;
+  };
+  let hit = await waitUntil(probe, timeoutMs, 400);
+  if (!hit) {
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+    hit = await waitUntil(probe, timeoutMs, 400);
+  }
+  return hit;
+}
+
+/** 게임창(없으면 본문) 글자 — 진행률·피드백 판정에 쓴다 */
+async function stageText(page, selectors) {
+  for (const sel of selectors) {
+    const el = page.locator(sel).first();
+    if (await el.count().catch(() => 0)) {
+      const t = await el.innerText().catch(() => '');
+      if (t && t.trim()) return t;
+    }
+  }
+  return (await page.locator('body').innerText().catch(() => '')) || '';
+}
+
+/** 실패했을 때 원인을 빨리 알 수 있게 화면 구조를 짧게 남긴다 */
+async function domHint(page, rootSel) {
+  return page.evaluate((sel) => {
+    const root = sel ? document.querySelector(sel) : document.body;
+    if (!root) return 'root 없음';
+    const bs = [...root.querySelectorAll('button')].slice(0, 12).map((b) => {
+      const id = b.getAttribute('data-testid');
+      const cls = (b.className || '').toString().split(/\s+/).slice(0, 3).join('.');
+      return `${id ? `[${id}]` : ''}${cls}`.slice(0, 46);
+    }).filter(Boolean);
+    return `버튼 ${root.querySelectorAll('button').length}개: ${bs.join(' / ')}`.slice(0, 240);
+  }, rootSel).catch(() => '');
+}
+
 async function testYounggoGame(browser) {
   const t0 = Date.now();
   const { cases, add } = makeCases();
@@ -393,27 +457,24 @@ async function testYounggoGame(browser) {
   try {
     await page.goto(`${GH}/speak-young-go/#/game/fill-blank?level=beginner&mode=study`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.evaluate(() => { try { localStorage.setItem('younggo_lang', 'ko'); } catch { /* 무시 */ } }).catch(() => {});
-    const opts = page.locator('button.rounded-2xl.p-5');
-    const shown = await waitUntil(async () => (await opts.count()) >= 2, 25000, 500);
-    const before = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-    const p0 = before.match(/진행률\s*(\d+)\s*\/\s*(\d+)/) || before.match(/\b(\d+)\s*\/\s*10\b/);
-    add('영고 빈칸 채우기 화면', Boolean(shown) && Boolean(p0), shown ? `보기 ${await opts.count()}개 · 진행 ${p0 ? p0[0] : '?'}` : '보기 버튼이 뜨지 않음');
-    if (!shown) throw new Error('younggo game options missing');
-    await opts.first().click({ timeout: 6000 });
+    const opts = await waitOptions(page, YG_OPTIONS);
+    const p0 = opts ? parseProgress(await stageText(page, [YG_STAGE])) : null;
+    add('영고 빈칸 채우기 화면', Boolean(opts) && Boolean(p0), opts ? `보기 ${opts.n}개 · 진행 ${p0 ? p0.label : '?'}` : `보기 버튼이 뜨지 않음 — ${await domHint(page, '.game-stage')}`);
+    if (!opts) throw new Error('younggo game options missing');
+    await page.locator(opts.sel).first().click({ timeout: 6000 });
     const feedback = await waitUntil(async () => {
-      const cls = await page.evaluate(() => [...document.querySelectorAll('button.rounded-2xl.p-5')].map((b) => b.className).join(' '));
-      return /bg-green-50|bg-red-50|border-green-500|border-red-400/.test(cls);
+      const banner = (await page.locator('[data-testid="game-feedback"]').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+      if (/정답|아쉬워요|오답/.test(banner)) return banner;
+      // 옛 화면은 보기 버튼 색/상태로 판정
+      const cls = await page.evaluate(() => [...document.querySelectorAll('[data-testid^="fillblank-option-"], button.gopt, button.rounded-2xl.p-5')].map((b) => `${b.getAttribute('data-state') || ''} ${b.className || ''}`).join(' '));
+      return /correct|wrong|bg-green-50|bg-red-50|border-green-500|border-red-400/.test(cls) ? '보기 색/상태 표시' : null;
     }, 3000, 200);
-    add('정답/오답 피드백 표시', Boolean(feedback), feedback ? '선택 후 정답(초록)/오답(빨강) 표시' : '선택 후 피드백 색상 없음');
+    add('정답/오답 피드백 표시', Boolean(feedback), feedback ? `선택 후 피드백: ${feedback.slice(0, 48)}` : `선택 후 피드백 없음 — ${await domHint(page, '.game-stage')}`);
     const advanced = await waitUntil(async () => {
-      const t = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-      const m = t.match(/진행률\s*(\d+)\s*\/\s*(\d+)/) || t.match(/\b(\d+)\s*\/\s*10\b/);
-      if (!m) return null;
-      const beforeN = p0 ? Number(p0[1] || p0[0]) : 1;
-      const nowN = Number(m[1] || m[0]);
-      return nowN > beforeN ? m[0] : null;
-    }, 4000, 300);
-    add('다음 문제 진행', Boolean(advanced), advanced ? `${p0 ? p0[0] : '1/10'} → ${advanced}` : '풀이 후 다음 문제로 넘어가지 않음');
+      const p = parseProgress(await stageText(page, [YG_STAGE]));
+      return p && p0 && p.n > p0.n ? p.label : null;
+    }, 5000, 300);
+    add('다음 문제 진행', Boolean(advanced), advanced ? `${p0 ? p0.label : '1 / 10'} → ${advanced}` : '풀이 후 다음 문제로 넘어가지 않음');
     add('콘솔 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
   } catch (e) {
     if (!cases.some((c) => c.state === 'fail')) add('영고 게임 풀이', false, String(e && e.message ? e.message : e).slice(0, 140));
@@ -428,31 +489,26 @@ async function testMalmunGame(browser) {
   const { ctx, page, errors } = await newPage(browser);
   try {
     await page.goto(`${GH}/korean-click-flow/#/games/fill-blank/beginner`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    const optSel = 'button.min-h-\\[56px\\]';
-    const shown = await waitUntil(async () => (await page.locator(optSel).count()) >= 2, 25000, 500);
-    const before = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-    const p0 = before.match(/(\d+)\s*\/\s*(\d+)/);
-    add('말문클릭 빈칸 채우기 화면', Boolean(shown) && Boolean(p0), shown ? `보기 ${await page.locator(optSel).count()}개 · 진행 ${p0 ? p0[0] : '?'}` : '보기 버튼이 뜨지 않음');
-    if (!shown) throw new Error('malmun game options missing');
-    await page.locator(optSel).first().click({ timeout: 6000 });
+    const opts = await waitOptions(page, MC_OPTIONS);
+    const p0 = opts ? parseProgress(await stageText(page, [MC_STAGE])) : null;
+    add('말문클릭 빈칸 채우기 화면', Boolean(opts) && Boolean(p0), opts ? `보기 ${opts.n}개 · 진행 ${p0 ? p0.label : '?'}` : `보기 버튼이 뜨지 않음 — ${await domHint(page, '.game-stage')}`);
+    if (!opts) throw new Error('malmun game options missing');
+    await page.locator(opts.sel).first().click({ timeout: 6000 });
     const feedback = await waitUntil(async () => {
-      const t = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const t = (await stageText(page, [MC_STAGE])).replace(/\s+/g, ' ');
       return /정답입니다|정답이에요|틀렸|오답입니다|아쉬워요|정답이 아니/.test(t) ? t : null;
     }, 5000, 300);
     add('정답/오답 피드백 표시', Boolean(feedback), feedback ? (feedback.match(/(정답입니다|정답이에요|틀렸[^\s]*|오답입니다|아쉬워요|정답이 아니[^\s]*)/) || [''])[0] : '채점 응답이 없음');
-    // 오답이면 '다음 문제' 버튼이 있을 수 있다
+    // 오답이면 '다음 문제' 버튼을 눌러야 넘어간다(정답은 자동 이동)
     if (feedback && !/정답입니다|정답이에요/.test(feedback)) {
       const nextBtn = page.locator('button:has-text("다음 문제")').first();
       if (await nextBtn.count()) await nextBtn.click({ timeout: 4000 }).catch(() => {});
     }
     const advanced = await waitUntil(async () => {
-      const t = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-      const m = t.match(/(\d+)\s*\/\s*(\d+)/);
-      if (!m) return null;
-      const beforeN = p0 ? Number(p0[1]) : 1;
-      return Number(m[1]) > beforeN ? m[0] : null;
+      const p = parseProgress(await stageText(page, [MC_STAGE]));
+      return p && p0 && p.n > p0.n ? p.label : null;
     }, 6000, 350);
-    add('다음 문제 진행', Boolean(advanced), advanced ? `${p0 ? p0[0] : '1/10'} → ${advanced}` : '풀이 후 다음 문제로 넘어가지 않음');
+    add('다음 문제 진행', Boolean(advanced), advanced ? `${p0 ? p0.label : '1 / 10'} → ${advanced}` : '풀이 후 다음 문제로 넘어가지 않음');
     add('콘솔 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
   } catch (e) {
     if (!cases.some((c) => c.state === 'fail')) add('말문클릭 게임 풀이', false, String(e && e.message ? e.message : e).slice(0, 140));
@@ -475,41 +531,33 @@ async function testPlayonGame(browser) {
     add('공개 체험 창 열림(GAME-003)', dlgSeen, dlgSeen ? '문법 빈칸 채우기 체험 창' : '체험 창이 열리지 않음');
     if (!dlgSeen) throw new Error('demo dialog missing');
     await dlg.locator('[data-testid="demo-start"]').click({ timeout: 6000 });
-    const q1 = await waitUntil(async () => {
-      const t = (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
-      return /\b1\s*\/\s*5\b/.test(t) ? t : null;
-    }, 8000, 300);
-    add('첫 문제 표시', Boolean(q1), q1 ? q1.slice(q1.indexOf('1 / 5'), q1.indexOf('1 / 5') + 60) : '문제가 나타나지 않음');
-    if (!q1) throw new Error('demo question missing');
-    const picked = await page.evaluate(() => {
-      const d = document.querySelector('[data-testid="demo-trial-dialog"]');
-      if (!d) return null;
-      const bs = [...d.querySelectorAll('button')].filter((b) => {
-        const c = b.className || '';
-        return c.includes('rounded-xl') && c.includes('border-2') && !b.disabled && (b.innerText || '').trim() && !/Close|닫기/.test(b.innerText || '');
-      });
-      if (!bs.length) return null;
-      bs[0].click();
-      return bs[0].innerText.trim().slice(0, 30);
-    });
+    const dlgText = async () => (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const optN = await waitUntil(async () => {
+      const n = await dlg.locator(PA_OPTIONS).count().catch(() => 0);
+      return n >= 2 ? n : null;
+    }, 12000, 250);
+    const t1 = optN ? await dlgText() : '';
+    const q1 = optN ? parseProgress(t1) : null;
+    const q1Tail = q1 ? t1.slice(t1.indexOf(q1.label) + q1.label.length, t1.indexOf(q1.label) + q1.label.length + 50).trim() : '';
+    add('첫 문제 표시', Boolean(optN) && Boolean(q1), q1 ? `${q1.label} · 보기 ${optN}개 · ${q1Tail}` : `문제가 나타나지 않음 — ${await domHint(page, '[data-testid="demo-trial-dialog"]')}`);
+    if (!optN) throw new Error('demo question options missing');
+    const picked = (await dlg.locator(PA_OPTIONS).first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 24);
+    await dlg.locator(PA_OPTIONS).first().click({ timeout: 6000 });
     const answered = await waitUntil(async () => {
-      const t = (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
-      return /정답|오답|내 답/.test(t) ? t : null;
-    }, 3000, 200);
-    add('정답/오답 피드백 표시', Boolean(answered), answered ? `선택 "${picked || ''}" → ${/오답/.test(answered) ? '오답' : '정답'} 피드백` : '선택 후 피드백이 없음');
-    const nextClicked = await page.evaluate(() => {
-      const d = document.querySelector('[data-testid="demo-trial-dialog"]');
-      if (!d) return null;
-      const b = [...d.querySelectorAll('button')].find((x) => /다음 문제|결과 보기/.test(x.innerText || '') && !x.disabled);
-      if (!b) return null;
-      b.click();
-      return b.innerText.trim().slice(0, 20);
-    });
+      const fb = dlg.locator('[data-testid="game-feedback-banner"]').first();
+      const t = (await fb.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+      if (/정답|오답/.test(t)) return t;
+      const all = await dlgText();
+      return /정답|오답/.test(all) ? all : null;
+    }, 4000, 200);
+    add('정답/오답 피드백 표시', Boolean(answered), answered ? `선택 "${picked}" → ${/오답/.test(answered) ? '오답' : '정답'} 피드백` : `선택 후 피드백이 없음 — ${await domHint(page, '[data-testid="demo-trial-dialog"]')}`);
+    const nextBtn = dlg.locator('[data-testid="game-next"]').first();
+    const nextClicked = await nextBtn.click({ timeout: 5000 }).then(() => (nextBtn.innerText().catch(() => '') || '')).then((t) => t.replace(/\s+/g, ' ').trim() || '다음 문제').catch(() => null);
     const q2 = await waitUntil(async () => {
-      const t = (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
-      return /\b2\s*\/\s*5\b/.test(t) ? t : null;
-    }, 4000, 300);
-    add('다음 문제 진행', Boolean(nextClicked) && Boolean(q2), q2 ? `${nextClicked} → 2 / 5` : '다음 문제로 넘어가지 않음');
+      const p = parseProgress(await dlgText());
+      return p && q1 && p.n > q1.n ? p.label : null;
+    }, 5000, 250);
+    add('다음 문제 진행', Boolean(nextClicked) && Boolean(q2), q2 ? `"${nextClicked}" → ${q2}` : '다음 문제로 넘어가지 않음');
     add('콘솔 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
   } catch (e) {
     if (!cases.some((c) => c.state === 'fail')) add('플레이온 게임 풀이', false, String(e && e.message ? e.message : e).slice(0, 140));

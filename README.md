@@ -108,6 +108,10 @@ git -C bmn-monitor push origin main
 2. **실전 모드 (`robot/modes-robot.mjs`)** — 배틀링고 방탈출 개인전(1:1)·2:2·3:3 방을 게스트로
    실제로 만들고 정원·팀 분배·시작 가드·정원 초과 차단·시작·중계 연결을 확인한 뒤 **테스트 방을 즉시 삭제**합니다.
    영고·말문클릭·플레이온은 일반 학습 게임을 1문제씩 실제로 풀어 봅니다.
+   화면 요소는 `data-testid`(영고·플레이온 `fillblank-option-*`·`game-option-*`·`game-feedback`·`game-next`,
+   말문클릭 보기 버튼 클래스)를 먼저 찾고, 옛 화면 클래스도 함께 지원합니다.
+   12/16 밤 A/B/C 테마·GameRunner 교체로 클래스 이름이 바뀌었을 때 로봇이 옛 초록불을 잃지 않도록
+   **실제 화면 구조를 먼저 확인하고** 셀렉터를 맞춥니다(사이트가 진짜로 안 눌리면 사이트를 고칩니다).
 
 ```bash
 node robot/qa-questions-robot.mjs          # 4개 사이트 전 문항 (약 5~15초)
