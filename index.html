@@ -1708,7 +1708,7 @@
           return '<li' + (isAns ? ' class="ans"' : '') + '><span class="n">' + (i + 1) + '</span><span>' + esc(c) + '</span>' + (isAns ? '<span class="k">정답</span>' : '') + '</li>';
         }).join('');
         return '<article class="aq" data-sev="' + esc(it.severity || 'warn') + '">' +
-          '<div class="aq-head"><span class="site">' + esc(it.siteLabel) + '</span>' + srcBadge(it.source) +
+          '<div class="aq-head"><span class="site">' + esc(it.siteLabel) + '</span>' + srcBadge(it.source) + (it.weak ? '<span class="src ai">표기 참고</span>' : '') +
             '<span style="font-size:10.5px;font-weight:800;color:#7b8aa0">' + esc(it.bank || '') + '</span>' +
             '<span class="id">' + esc(it.id || '') + '</span></div>' +
           '<p class="aq-q">' + esc(it.prompt || '') + '</p>' +

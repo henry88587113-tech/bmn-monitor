@@ -30,8 +30,9 @@ const AI_ON = process.env.AUDIT_AI !== '0';
 const AI_ALL = process.env.AUDIT_AI_ALL === '1';
 const AI_MAX = Number(process.env.AUDIT_AI_MAX || 900);
 const AI_BATCH = Number(process.env.AUDIT_AI_BATCH || 20);
-const AI_CONC = Number(process.env.AUDIT_AI_CONC || 1);
-const AI_PACE_MS = Number(process.env.AUDIT_AI_PACE_MS || 7000);
+const AI_CONC = Number(process.env.AUDIT_AI_CONC || 2);
+const AI_PACE_MS = Number(process.env.AUDIT_AI_PACE_MS || 4000);
+const SPLIT = process.env.AUDIT_AI_SPLIT !== '0';
 const AI_BUDGET_MS = Number(process.env.AUDIT_AI_BUDGET_MS || 4 * 60 * 1000);
 const MAX_ITEMS_PER_SITE = Number(process.env.AUDIT_MAX_ITEMS || 160);
 
@@ -85,7 +86,7 @@ const SYNONYM_EN = [
   ['end', 'finish'], ['buy', 'purchase'],
 ];
 
-const KO_PARTICLE = /(을|를|이|가|은|는|도|만)$/;
+const KO_PARTICLE = /(을|를|이|가)$/;
 
 /* 조사 짝 — 앞 글자의 받침으로 하나만 정답이 된다 (을/를, 이/가, 은/는, 와/과, 으로/로) */
 const PARTICLE_FAMILIES = [['을', '를'], ['이', '가'], ['은', '는'], ['과', '와'], ['으로', '로']];
@@ -299,6 +300,16 @@ function uniqChoices(q) {
   return (q.choices || []).map(norm).filter(Boolean);
 }
 
+/** 한글 음절 편집거리(문자 단위) — 표기가 비슷한 보기(맞춤법 변형)를 가려낼 때 쓴다 */
+function syllableDistance(a, b) {
+  const A = Array.from(String(a || '').replace(/\s/g, ''));
+  const B = Array.from(String(b || '').replace(/\s/g, ''));
+  if (A.length !== B.length) return 99;
+  let d = 0;
+  for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) d += 1;
+  return d;
+}
+
 function sameParticleFamily(a, b) {
   for (const [x, y] of PARTICLE_FAMILIES) if ((a === x && b === y) || (a === y && b === x)) return true;
   return false;
@@ -387,10 +398,11 @@ async function callTutor(batch) {
   }
 }
 
-async function callAi(batch) {
+async function callAi(batch, model) {
+  const useModel = model || GROQ_MODEL;
   if (GROQ_KEY) {
     for (let attempt = 0; attempt < 3; attempt++) {
-      try { return await callGroq(batch, GROQ_MODEL); } catch (e) {
+      try { return await callGroq(batch, useModel); } catch (e) {
         const status = e && e.status;
         if (status === 429) {
           const wait = Math.min(30000, Number(e.retryAfterMs || 8000));
@@ -484,10 +496,21 @@ async function aiAudit(questions) {
   const cache = loadCache();
   const todo = [];
   const verdict = new Map();
+  const cleanVerdict = (q, v) => {
+    const answer = norm(q.answer);
+    const ak = flat(answer);
+    const extra = (v.fits || []).filter((f) => {
+      const k = flat(f);
+      if (!k || k === ak || (ak && k.includes(ak)) || (ak && ak.includes(k))) return false;
+      if (sameParticleFamily(norm(f), answer) || hangulVariant(norm(f), answer)) return false;
+      return (q.choices || []).some((c) => norm(c) === norm(f));
+    });
+    return { ...v, multi: !!v.multi && extra.length > 0, answerSuspect: !!v.answerSuspect && !extra.length };
+  };
   for (const q of questions) {
     const h = hashOf(q);
     if (cache[h]) {
-      const v = { ...cache[h] };
+      let v = cleanVerdict(q, cache[h]);
       if (cache['v' + h] && cache['v' + h].rejected) v.multi = false;
       verdict.set(q.__key, v);
       continue;
@@ -504,10 +527,13 @@ async function aiAudit(questions) {
   const worker = async () => {
     while (idx < batches.length) {
       if (Date.now() - started > AI_BUDGET_MS) { aiCount.degraded = true; return; }
+      const bIndex = idx;
       const b = batches[idx++];
+      // 두 모델을 번갈아 쓰면 무료 한도(모델별 분당 토큰)를 나눠 쓸 수 있다
+      const useModel = (SPLIT && bIndex % 2 === 1 && GROQ_MODEL_FALLBACK) ? GROQ_MODEL_FALLBACK : GROQ_MODEL;
       let data = null;
       for (let attempt = 0; attempt < 2 && !data; attempt++) {
-        try { data = await callAi(b); } catch (e) { if (attempt) out(`   ⚠️ AI 배치 실패 — ${String(e.message || e).slice(0, 90)}`); }
+        try { data = await callAi(b, useModel); } catch (e) { if (attempt) out(`   ⚠️ AI 배치 실패 — ${String(e.message || e).slice(0, 90)}`); }
       }
       if (!data || !Array.isArray(data.results)) { aiCount.failed += 1; aiCount.degraded = true; continue; }
       const byI = new Map();
@@ -541,6 +567,8 @@ async function aiAudit(questions) {
         if (v.multi) aiCount.multi += 1;
         if (v.answerSuspect) aiCount.answerSuspect += 1;
       });
+      // 중간에 끊겨도 여기까지의 판정은 남긴다
+      saveCache(cache);
       // 무료 티어 TPM(분당 토큰) 한도 안에서 천천히 — 한도에 걸리면 callAi가 기다렸다 재시도한다
       if (AI_PACE_MS > 0 && idx < batches.length) await sleep(AI_PACE_MS);
     }
@@ -634,7 +662,7 @@ async function main() {
       const v = verdict.get(q.__key);
       if (v && v.multi) rawHits.push({ q, v });
     }
-    if (rawHits.length) {
+    if (rawHits.length && aiCount.checked > 0) {
       const c2 = loadCache();
       const kept = await verifyHits(rawHits, c2);
       saveCache(c2);
@@ -677,16 +705,18 @@ async function main() {
     const items = s.items
       .slice()
       .sort((a, b) => {
-        const sev = (x) => (x.flags.some((f) => f.severity === 'fail') ? 0 : x.ai && x.flags.length ? 1 : x.ai && x.ai.multi ? 2 : 3);
-        return sev(a) - sev(b);
+        const sev = (x) => (x.flags.some((f) => f.severity === 'fail') ? 0 : x.flags.length ? 1 : x.ai && x.ai.multi ? 2 : 3);
+        return sev(a) - sev(b) || (Number(!!a.weak) - Number(!!b.weak));
       })
       .slice(0, MAX_ITEMS_PER_SITE)
       .map((it) => {
         const aiReasons = [];
+        let weak = false;
         if (it.ai && it.ai.multi) {
           const extra = (it.ai.fits || []).filter((f) => flat(f) !== flat(norm(it.q.answer)));
+          weak = extra.length > 0 && extra.every((f) => syllableDistance(norm(f), norm(it.q.answer)) <= 2);
           aiReasons.push({
-            rule: 'AI 복수정답 의심',
+            rule: weak ? 'AI 표기·표현 차이(참고)' : 'AI 복수정답 의심',
             severity: 'warn',
             reason: `${it.ai.why || 'AI 판정'}${extra.length ? ` — 함께 성립: ${extra.join(', ')}` : ''}`,
             fix: '문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요.',
@@ -708,6 +738,7 @@ async function main() {
           choices: (it.q.choices || []).map((c) => norm(c).slice(0, 160)),
           answer: norm(it.q.answer).slice(0, 160),
           source: it.flags.length && it.ai ? 'both' : it.flags.length ? 'rule' : 'ai',
+          weak,
           severity: it.flags.some((f) => f.severity === 'fail') ? 'fail' : 'warn',
           reasons: [
             ...it.flags.map((f) => ({ rule: f.rule, severity: f.severity, reason: f.reason, fix: f.fix })),

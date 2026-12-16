@@ -1,43 +1,45 @@
 {
-  "checked_at": "2026-12-17T00:57:30.406+09:00",
-  "checked_at_label": "12-17 00:57",
+  "checked_at": "2026-12-17T01:31:38.622+09:00",
+  "checked_at_label": "12-17 01:31",
   "version": 1,
   "ai": {
     "enabled": true,
-    "checked": 74,
-    "multi": 3,
+    "checked": 0,
+    "multi": 0,
     "answer_suspect": 0,
     "failed_batches": 0,
-    "degraded": true,
-    "provider": "groq",
-    "model": "openai/gpt-oss-120b",
+    "degraded": false,
+    "provider": "",
+    "model": "",
     "note": "AI가 정답 외 보기도 자연스러운지 판정했습니다. 빈칸·대화·문법 유형은 전부, 나머지는 10% 표본 + 규칙 적발 문항을 검사합니다."
   },
   "totals": {
-    "total": 2351,
-    "flagged": 13,
+    "total": 2358,
+    "flagged": 15,
     "rule_fail": 0,
-    "rule_warn": 4,
-    "ai_multi": 9,
-    "ai_answer_suspect": 0,
-    "ai_checked": 257,
-    "pass_rate": 99.8
+    "rule_warn": 2,
+    "ai_multi": 12,
+    "ai_answer_suspect": 1,
+    "ai_checked": 944,
+    "ai_targets": 1057,
+    "pass_rate": 99.9
   },
   "sites": [
     {
       "id": "battlelingo",
       "label": "배틀링고",
       "repo": "battlelingo-app",
-      "commit": "0a13235",
+      "commit": "b2db537",
       "total": 447,
       "choice_total": 447,
-      "flagged": 5,
+      "flagged": 3,
       "rule_fail": 0,
       "rule_warn": 0,
-      "ai_checked": 145,
-      "ai_multi": 5,
+      "ai_checked": 162,
+      "ai_multi": 3,
       "ai_answer_suspect": 0,
       "pass_rate": 100,
+      "ai_pending": 5,
       "error": "",
       "by_bank": [
         {
@@ -63,31 +65,6 @@
       ],
       "items": [
         {
-          "id": "QUESTION_BANK#37",
-          "bank": "QUESTION_BANK",
-          "game": "fill-blank",
-          "prompt": "저는 아침에 빵___ 먹어요.",
-          "passage": "",
-          "choices": [
-            "을",
-            "를",
-            "이",
-            "가"
-          ],
-          "answer": "을",
-          "source": "ai",
-          "severity": "warn",
-          "reasons": [
-            {
-              "rule": "AI 복수정답 의심",
-              "severity": "warn",
-              "reason": "목적격 조사 을/를 모두 자연스럽습니다. — 함께 성립: 를",
-              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-            }
-          ],
-          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-        },
-        {
           "id": "QUESTION_BANK#39",
           "bank": "QUESTION_BANK",
           "game": "fill-blank",
@@ -101,37 +78,13 @@
           ],
           "answer": "예요",
           "source": "ai",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
               "rule": "AI 복수정답 의심",
               "severity": "warn",
               "reason": "입말에서 명사 뒤 서술격 조사로 둘 다 쓰입니다. — 함께 성립: 이에요",
-              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-            }
-          ],
-          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-        },
-        {
-          "id": "QUESTION_BANK#46",
-          "bank": "QUESTION_BANK",
-          "game": "fill-blank",
-          "prompt": "주말에 집에서 푹 ___.",
-          "passage": "",
-          "choices": [
-            "쉬어요",
-            "쉬었어요",
-            "쉴 거예요",
-            "쉬지 마세요"
-          ],
-          "answer": "쉬었어요",
-          "source": "ai",
-          "severity": "warn",
-          "reasons": [
-            {
-              "rule": "AI 복수정답 의심",
-              "severity": "warn",
-              "reason": "시제 제약이 명시되지 않아 모두 문법적으로 가능합니다. — 함께 성립: 쉬어요, 쉴 거예요, 쉬지 마세요",
               "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
             }
           ],
@@ -151,6 +104,7 @@
           ],
           "answer": "will",
           "source": "ai",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
@@ -176,6 +130,7 @@
           ],
           "answer": "did",
           "source": "ai",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
@@ -194,16 +149,17 @@
       "id": "younggo",
       "label": "영고",
       "repo": "speak-young-go",
-      "commit": "3472c5e",
-      "total": 422,
-      "choice_total": 422,
-      "flagged": 1,
+      "commit": "641d717",
+      "total": 429,
+      "choice_total": 429,
+      "flagged": 2,
       "rule_fail": 0,
       "rule_warn": 0,
-      "ai_checked": 44,
-      "ai_multi": 1,
+      "ai_checked": 135,
+      "ai_multi": 2,
       "ai_answer_suspect": 0,
       "pass_rate": 100,
+      "ai_pending": 27,
       "error": "",
       "by_bank": [
         {
@@ -213,7 +169,7 @@
         },
         {
           "bank": "빈칸",
-          "total": 32,
+          "total": 39,
           "flagged": 0
         },
         {
@@ -257,12 +213,39 @@
           ],
           "answer": "did he pass",
           "source": "ai",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
               "rule": "AI 복수정답 의심",
               "severity": "warn",
               "reason": "문법적으로 맞고 자연스럽다 — 함께 성립: he passed",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
+          "id": "방탈출 h2-g07",
+          "bank": "방탈출",
+          "game": "escape",
+          "prompt": "___ from the top of the hill, the town looks small. 빈칸에 알맞은 것은?",
+          "passage": "",
+          "choices": [
+            "Seen",
+            "Seeing",
+            "To see",
+            "See"
+          ],
+          "answer": "Seen",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 복수정답 의심",
+              "severity": "warn",
+              "reason": "다른 선택은 문법·의미 부적합 — 함께 성립: Seeing",
               "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
             }
           ],
@@ -275,16 +258,17 @@
       "id": "malmun",
       "label": "말문클릭",
       "repo": "korean-click-flow",
-      "commit": "38267b2",
+      "commit": "dca026b",
       "total": 722,
       "choice_total": 722,
       "flagged": 7,
       "rule_fail": 0,
-      "rule_warn": 4,
-      "ai_checked": 66,
-      "ai_multi": 3,
-      "ai_answer_suspect": 0,
-      "pass_rate": 99.4,
+      "rule_warn": 2,
+      "ai_checked": 443,
+      "ai_multi": 4,
+      "ai_answer_suspect": 1,
+      "pass_rate": 99.7,
+      "ai_pending": 42,
       "error": "",
       "by_bank": [
         {
@@ -295,7 +279,7 @@
         {
           "bank": "문장(빈칸)",
           "total": 81,
-          "flagged": 2
+          "flagged": 0
         },
         {
           "bank": "대화 응답",
@@ -320,81 +304,6 @@
       ],
       "items": [
         {
-          "id": "방탈출 s002",
-          "bank": "방탈출",
-          "game": "escape",
-          "prompt": "빈칸에 알맞은 것은? “가지 ___.”",
-          "passage": "",
-          "choices": [
-            "안 돼요",
-            "안 되요",
-            "안 되여요",
-            "안 됌"
-          ],
-          "answer": "안 돼요",
-          "source": "ai",
-          "severity": "warn",
-          "reasons": [
-            {
-              "rule": "AI 복수정답 의심",
-              "severity": "warn",
-              "reason": "두 표현 모두 자연스러움 — 함께 성립: 안 되요",
-              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-            }
-          ],
-          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-        },
-        {
-          "id": "방탈출 s012",
-          "bank": "방탈출",
-          "game": "escape",
-          "prompt": "빈칸에 알맞은 것은? “내일 ___?”",
-          "passage": "",
-          "choices": [
-            "몇 시예요",
-            "몇 시에요",
-            "몇 시이에요",
-            "몇 시어요"
-          ],
-          "answer": "몇 시예요",
-          "source": "ai",
-          "severity": "warn",
-          "reasons": [
-            {
-              "rule": "AI 복수정답 의심",
-              "severity": "warn",
-              "reason": "둘 다 자연스럽게 사용 가능 — 함께 성립: 몇 시에요",
-              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-            }
-          ],
-          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-        },
-        {
-          "id": "문장 kcf_beginner_s23",
-          "bank": "문장(빈칸)",
-          "game": "sentence-blank",
-          "prompt": "오늘은 날씨가 추워요.",
-          "passage": "뜻: The weather is cold today.",
-          "choices": [
-            "추워요",
-            "춥어요",
-            "추어요",
-            "추워여"
-          ],
-          "answer": "추워요",
-          "source": "ai",
-          "severity": "warn",
-          "reasons": [
-            {
-              "rule": "AI 복수정답 의심",
-              "severity": "warn",
-              "reason": "두 표현 모두 자연스럽게 사용됨 — 함께 성립: 춥어요",
-              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-            }
-          ],
-          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
-        },
-        {
           "id": "방탈출 g050",
           "bank": "방탈출",
           "game": "escape",
@@ -408,6 +317,7 @@
           ],
           "answer": "와요",
           "source": "rule",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
@@ -433,6 +343,7 @@
           ],
           "answer": "빚을",
           "source": "rule",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
@@ -445,54 +356,134 @@
           "fix": "보기 중 하나만 어울리도록 문장에 단서를 넣거나, 조사·품사가 다른 보기로 바꾸세요."
         },
         {
-          "id": "문장 kcf_beginner_s07",
-          "bank": "문장(빈칸)",
-          "game": "sentence-blank",
-          "prompt": "지금 어디에 가요?",
-          "passage": "뜻: Where are you going now?",
+          "id": "방탈출 g010",
+          "bank": "방탈출",
+          "game": "escape",
+          "prompt": "제 취미는 음악을 ___.",
+          "passage": "",
           "choices": [
-            "가요",
-            "와요",
-            "서요",
-            "앉아요"
+            "듣는 것이에요",
+            "듣어요",
+            "들었어요",
+            "들을까요"
           ],
-          "answer": "가요",
-          "source": "rule",
+          "answer": "듣는 것이에요",
+          "source": "ai",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
-              "rule": "반의어 동시 등장",
+              "rule": "AI 복수정답 의심",
               "severity": "warn",
-              "reason": "빈칸 문항인데 정답(가요)의 반대말(와요)이 보기에 함께 있습니다. 문맥 단서가 없으면 둘 다 성립합니다.",
-              "fix": "문장에 한쪽만 가능한 단서(예: 시간·장소·대상)를 넣거나, 반대말을 다른 보기로 교체하세요."
+              "reason": "두 문장 모두 자연스럽게 사용 가능 — 함께 성립: 듣어요",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
             }
           ],
-          "fix": "문장에 한쪽만 가능한 단서(예: 시간·장소·대상)를 넣거나, 반대말을 다른 보기로 교체하세요."
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
         },
         {
-          "id": "문장 kcf_advanced_s09",
-          "bank": "문장(빈칸)",
-          "game": "sentence-blank",
-          "prompt": "이번 협상에서는 양측이 서로 조금씩 양보하는 것이 중요합니다.",
-          "passage": "뜻: In this negotiation, it is important that both sides yield a little to each other.",
+          "id": "방탈출 s011",
+          "bank": "방탈출",
+          "game": "escape",
+          "prompt": "빈칸에 알맞은 것은? “저는 ___.”",
+          "passage": "",
           "choices": [
-            "양보하는",
-            "주장하는",
-            "요구하는",
-            "포기하는"
+            "학생이에요",
+            "학생예요",
+            "학생이예요",
+            "학생에요"
           ],
-          "answer": "양보하는",
-          "source": "rule",
+          "answer": "학생이에요",
+          "source": "ai",
+          "weak": false,
           "severity": "warn",
           "reasons": [
             {
-              "rule": "같은 조사 명사 보기",
+              "rule": "AI 복수정답 의심",
               "severity": "warn",
-              "reason": "같은 조사(는)가 붙은 명사 보기 4개 — 빈칸 문맥이 좁지 않으면 모두 정답이 됩니다.",
-              "fix": "보기 중 하나만 어울리도록 문장에 단서를 넣거나, 조사·품사가 다른 보기로 바꾸세요."
+              "reason": "문법·의미 일치 — 함께 성립: 학생예요",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
             }
           ],
-          "fix": "보기 중 하나만 어울리도록 문장에 단서를 넣거나, 조사·품사가 다른 보기로 바꾸세요."
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
+          "id": "방탈출 s044",
+          "bank": "방탈출",
+          "game": "escape",
+          "prompt": "빈칸에 알맞은 것은? “이 김치가 정말 ___.”",
+          "passage": "",
+          "choices": [
+            "맛있어요",
+            "마싰어요",
+            "맛이써요",
+            "맛잇어요"
+          ],
+          "answer": "맛있어요",
+          "source": "ai",
+          "weak": true,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 표기·표현 차이(참고)",
+              "severity": "warn",
+              "reason": "맛있어요·마싰어요 둘 다 자연스럽고 문법적임 — 함께 성립: 마싰어요",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
+          "id": "문장 kcf_beginner_s23",
+          "bank": "문장(빈칸)",
+          "game": "sentence-blank",
+          "prompt": "오늘은 날씨가 추워요.",
+          "passage": "뜻: The weather is cold today.",
+          "choices": [
+            "추워요",
+            "춥어요",
+            "추어요",
+            "추워여"
+          ],
+          "answer": "추워요",
+          "source": "ai",
+          "weak": true,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 표기·표현 차이(참고)",
+              "severity": "warn",
+              "reason": "두 표현 모두 자연스럽게 사용됨 — 함께 성립: 춥어요",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
+          "id": "방탈출 s077",
+          "bank": "방탈출",
+          "game": "escape",
+          "prompt": "빈칸에 알맞은 것은? “___ 넣어 두었어요.” (안쪽 깊게)",
+          "passage": "",
+          "choices": [
+            "깊숙이",
+            "깊숙히",
+            "깊숙해",
+            "깊숙의"
+          ],
+          "answer": "깊숙이",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 정답 의심",
+              "severity": "warn",
+              "reason": "AI가 표시된 정답 대신 “깊숙히” 이(가) 자연스럽다고 봤습니다. 문법·의미 일치",
+              "fix": "표시된 정답이 맞는지 확인하고, 맞다면 보기·문장을 다듬으세요."
+            }
+          ],
+          "fix": "표시된 정답이 맞는지 확인하고, 맞다면 보기·문장을 다듬으세요."
         }
       ],
       "items_truncated": 0
@@ -501,16 +492,17 @@
       "id": "playon",
       "label": "플레이온",
       "repo": "younggo-academy",
-      "commit": "6879049",
+      "commit": "b408762",
       "total": 760,
       "choice_total": 760,
-      "flagged": 0,
+      "flagged": 3,
       "rule_fail": 0,
       "rule_warn": 0,
-      "ai_checked": 2,
-      "ai_multi": 0,
+      "ai_checked": 204,
+      "ai_multi": 3,
       "ai_answer_suspect": 0,
       "pass_rate": 100,
+      "ai_pending": 39,
       "error": "",
       "by_bank": [
         {
@@ -554,10 +546,89 @@
           "flagged": 0
         }
       ],
-      "items": [],
+      "items": [
+        {
+          "id": "문항 qb_high_003_10",
+          "bank": "GAME-003",
+          "game": "GAME-003",
+          "prompt": "It was not until midnight ___ he finished the report.",
+          "passage": "",
+          "choices": [
+            "that",
+            "when",
+            "which",
+            "what"
+          ],
+          "answer": "that",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 복수정답 의심",
+              "severity": "warn",
+              "reason": "두 단어 모두 문장에 맞음 — 함께 성립: when",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
+          "id": "문항 qb_high_012_03",
+          "bank": "GAME-012",
+          "game": "GAME-012",
+          "prompt": "The evidence seems to ___ his claim.",
+          "passage": "",
+          "choices": [
+            "contradict",
+            "support",
+            "confirm",
+            "approve"
+          ],
+          "answer": "contradict",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 복수정답 의심",
+              "severity": "warn",
+              "reason": "세 문장 모두 자연스럽다 — 함께 성립: support, confirm",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        },
+        {
+          "id": "문항 qb_textbookSuneung_003_02",
+          "bank": "GAME-003",
+          "game": "GAME-003",
+          "prompt": "___ the criticism, the author defended his position.",
+          "passage": "",
+          "choices": [
+            "Despite",
+            "Although",
+            "Because",
+            "However"
+          ],
+          "answer": "Despite",
+          "source": "ai",
+          "weak": false,
+          "severity": "warn",
+          "reasons": [
+            {
+              "rule": "AI 복수정답 의심",
+              "severity": "warn",
+              "reason": "두 단어 모두 문장에 맞음 — 함께 성립: Although",
+              "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+            }
+          ],
+          "fix": "문맥 단서를 넣거나, 정답 외에 성립하는 보기를 다른 보기로 교체하세요."
+        }
+      ],
       "items_truncated": 0
     }
   ],
   "note": "규칙 검사는 4개 사이트 전 문항을 100% 검사합니다(보기 중복·정답 불일치·빈 보기·반의어/유의어 동시 등장·같은 조사/어미 보기 등). AI 의미 검사는 복수 정답·모호한 보기를 찾는 참고 판정입니다.",
-  "ms": 261134
+  "ms": 3282
 }
