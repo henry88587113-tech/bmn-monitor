@@ -24,6 +24,17 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {});
     });
+    // 이미 앱으로 설치해 둔 폰에서 새 서비스워커로 교체되면 한 번만 새로 그린다.
+    // (이게 없으면 예전에 설치한 앱이 새 화면으로 바뀌기 전에 옛 화면을 한 번 더 보여 줄 수 있다)
+    (function () {
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || reloaded) return;
+        reloaded = true;
+        try { location.reload(); } catch (e) {}
+      });
+    })();
   }
 </script>
 <style>
