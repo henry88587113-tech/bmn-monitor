@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-16T08:32:01.117+09:00",
-  "checked_at_label": "12-16 08:32",
+  "checked_at": "2026-12-16T09:11:37.024+09:00",
+  "checked_at_label": "12-16 09:11",
   "total": 61,
   "sites_total": 4,
   "failed": 0,
@@ -13,7 +13,7 @@
       "label": "영고 방탈출",
       "url": "https://henry88587113-tech.github.io/speak-young-go/#/escape",
       "state": "green",
-      "ms": 41418,
+      "ms": 42595,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -23,7 +23,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "830ms",
+          "detail": "1069ms",
           "state": "pass"
         },
         {
@@ -47,7 +47,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "3칸 이동 · 위치 (0, 2)",
+          "detail": "6칸 이동 · 위치 (0, 3)",
           "state": "pass"
         },
         {
@@ -111,7 +111,7 @@
       "label": "말문클릭 방탈출",
       "url": "https://henry88587113-tech.github.io/korean-click-flow/#/escape",
       "state": "green",
-      "ms": 42370,
+      "ms": 43304,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -121,7 +121,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1217ms",
+          "detail": "1082ms",
           "state": "pass"
         },
         {
@@ -145,7 +145,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "5칸 이동 · 위치 (3, 1)",
+          "detail": "6칸 이동 · 위치 (0, 4)",
           "state": "pass"
         },
         {
@@ -209,7 +209,7 @@
       "label": "플레이온 방탈출",
       "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
       "state": "green",
-      "ms": 42804,
+      "ms": 41763,
       "total": 14,
       "passed": 14,
       "failed": 0,
@@ -219,7 +219,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "968ms",
+          "detail": "992ms",
           "state": "pass"
         },
         {
@@ -243,7 +243,7 @@
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (4, 2)",
+          "detail": "2칸 이동 · 위치 (0, 1)",
           "state": "pass"
         },
         {
