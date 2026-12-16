@@ -1788,8 +1788,8 @@
       renderAudit();
     }
   });
-  if (location.hash === '#audit') showTab('audit');
-  window.addEventListener('hashchange', function () { showTab(location.hash === '#audit' ? 'audit' : 'main'); });
+  if (location.hash.indexOf('#audit') === 0) showTab('audit');
+  window.addEventListener('hashchange', function () { showTab(location.hash.indexOf('#audit') === 0 ? 'audit' : 'main'); });
 
   $('checkBtn').addEventListener('click', function () {
     runAll().then(function () {
