@@ -461,6 +461,7 @@
       </div>
     </section>
 
+    <div class="stale hidden" id="auditStale">⏰ 기록이 오래되었습니다 — 검수를 다시 돌려 주세요</div>
     <div class="aq-sum" id="auditSum"></div>
     <div class="filters" id="auditFilters"></div>
     <div class="aq-sites" id="auditSites"></div>
@@ -1673,6 +1674,12 @@
       return;
     }
     var t = p.totals;
+    var hours = p.checked_at ? (Date.now() - new Date(p.checked_at).getTime()) / 3600000 : 0;
+    var staleEl = $('auditStale');
+    if (staleEl) {
+      staleEl.classList.toggle('hidden', !(hours > 36));
+      staleEl.textContent = '⏰ ' + Math.round(hours) + '시간 지난 검수 기록입니다 — robot/audit-questions.mjs 를 다시 돌려 주세요';
+    }
     var fails = t.rule_fail || 0, flagged = t.flagged || 0;
     banner.setAttribute('data-state', fails ? 'red' : (flagged ? 'amber' : 'green'));
     $('auditBannerIco').textContent = fails ? '🔴' : (flagged ? '🟡' : '🟢');
