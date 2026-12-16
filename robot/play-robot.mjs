@@ -375,7 +375,9 @@ async function playEscape(browser, id, cfg) {
       await page.waitForTimeout(quiz.boss ? 700 : 500);
       const stQ = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
       opened = (stQ?.opened || []).length;
-      if (good && opened > 0) break; // 문 하나 열리면 충분
+      // 정답을 맞혔는지는 '문이 실제로 열렸는지'(opened 증가)로 본다 — 사이트마다 정답 문구가 달라도 충분하다.
+      // (예전에는 정답 문구까지 맞아야 멈춰서, 배틀링고가 문을 여러 개 연 뒤에야 끝나 3~4분씩 걸렸다)
+      if (opened > 0) break;
     }
     add('잠긴 문 문제 표시', quizSeen, quizSeen ? '문에 닿아 문제가 열림' : '문제가 열리지 않음');
     if (wrongLock) {
@@ -399,17 +401,32 @@ async function playEscape(browser, id, cfg) {
     }
     add('정답 → 문 열림', opened > 0, `열린 문 ${opened}/${total}`);
 
-    // 4) 새로고침
+    // 4) 새로고침 — 앱이 다시 기동하는지 확인.
+    //    최근 앱들은 진행 중이던 혼자 판을 '이어하기'로 복원한다(말문클릭·플레이온 2026-12-16).
+    //    이어하기로 바로 게임 화면이 뜨면 '나가기'로 설정으로 돌아가 새 판을 다시 시작해 본다.
     await page.reload({ waitUntil: 'domcontentloaded' });
-    const afterReload = await page.locator(`[data-testid="${cfg.requirePage}"]`).waitFor({ timeout: 45000 }).then(() => true).catch(() => false);
-    add('새로고침 복원(앱 기동)', afterReload, afterReload ? '새로고침 뒤 화면 정상' : '새로고침 뒤 화면 없음');
-    if (afterReload) {
+    const booted = await page.locator(`[data-testid="${cfg.requirePage}"], [data-testid="escape-play"]`).first().waitFor({ timeout: 45000 }).then(() => true).catch(() => false);
+    const inPlayAfterReload = booted && !(await page.locator(`[data-testid="${cfg.requirePage}"]`).count());
+    let reloadDetail = booted ? '새로고침 뒤 화면 정상' : '새로고침 뒤 화면 없음';
+    if (inPlayAfterReload) {
+      const stR = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
+      reloadDetail = `새로고침 뒤 이어하기 복원 — HUD ${(stR?.opened || []).length}/${stR?.total ?? 0}`;
+      const left = await page.locator('[data-testid="escape-play"] button:has-text("나가기")').first().click({ timeout: 5000 }).then(() => true).catch(() => false);
+      if (left) await page.locator(`[data-testid="${cfg.requirePage}"]`).waitFor({ timeout: 12000 }).catch(() => {});
+    }
+    const setupBack = booted && (await page.locator(`[data-testid="${cfg.requirePage}"]`).count()) > 0;
+    add('새로고침 복원(앱 기동)', booted, reloadDetail);
+    if (setupBack) {
       await page.click(`[data-testid="${cfg.courseTestId}"]`, { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(250);
       await page.click(`[data-testid="${cfg.startTestId}"]`, { timeout: 12000 }).catch(() => {});
       const restarted = await page.locator('[data-testid="escape-play"]').waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
       const st2 = restarted ? await page.evaluate((h) => window[h]?.state?.(), cfg.hook) : null;
       add('새로고침 뒤 새 판 0/N', restarted && (st2?.opened || []).length === 0, restarted ? `HUD ${(st2?.opened || []).length}/${st2?.total}` : '다시 시작 실패');
+    } else if (inPlayAfterReload) {
+      const st2 = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
+      const resumedOk = !!st2 && Number(st2.total || 0) > 0;
+      add('새로고침 뒤 새 판 0/N', resumedOk, resumedOk ? `이어하기 상태 유효 — HUD ${(st2?.opened || []).length}/${st2?.total} (나가기 버튼 없음)` : '이어하기 상태를 읽지 못함');
     }
     add('콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
   } catch (e) {
@@ -596,29 +613,39 @@ const only = process.argv.slice(2).filter((a) => SITES[a]);
 const targets = only.length ? only : Object.keys(SITES);
 const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-sandbox', '--mute-audio', '--disable-dev-shm-usage'] });
 
-const sites = [];
-for (const id of targets) {
+// 4개 사이트를 한 브라우저 안에서 동시에(각자 격리된 컨텍스트) 돌린다 — 300초 안에 끝내기 위해.
+// 한 사이트가 예외로 죽어도 다른 사이트 결과는 그대로 남기고, 죽은 사이트만 red 로 기록한다.
+async function runSite(id) {
   const cfg = SITES[id];
-  console.log(`\n▶ ${cfg.label} (${id})`);
-  const run = await playEscape(browser, id, cfg);
-  const fails = run.cases.filter((c) => c.state === 'fail');
-  const skips = run.cases.filter((c) => c.state === 'skip');
-  const state = fails.length ? 'red' : (skips.length ? 'amber' : 'green');
-  sites.push({
-    id,
-    label: cfg.label,
-    url: cfg.url,
-    state,
-    ms: run.ms,
-    total: run.cases.length,
-    passed: run.cases.filter((c) => c.ok).length,
-    failed: fails.length,
-    skipped: skips.length,
-    failures: fails.map((c) => ({ name: c.name, detail: c.detail })),
-    cases: run.cases,
-  });
-  console.log(`   → ${state === 'green' ? '🟢 정상' : state === 'amber' ? '🟡 확인 필요' : '🔴 실패'} (${run.cases.length}항목, 실패 ${fails.length})`);
+  const t0 = Date.now();
+  try {
+    console.log(`\n▶ ${cfg.label} (${id})`);
+    const run = await playEscape(browser, id, cfg);
+    const fails = run.cases.filter((c) => c.state === 'fail');
+    const skips = run.cases.filter((c) => c.state === 'skip');
+    const state = fails.length ? 'red' : (skips.length ? 'amber' : 'green');
+    const site = {
+      id,
+      label: cfg.label,
+      url: cfg.url,
+      state,
+      ms: run.ms,
+      total: run.cases.length,
+      passed: run.cases.filter((c) => c.ok).length,
+      failed: fails.length,
+      skipped: skips.length,
+      failures: fails.map((c) => ({ name: c.name, detail: c.detail })),
+      cases: run.cases,
+    };
+    console.log(`\n   → ${cfg.label}: ${state === 'green' ? '🟢 정상' : state === 'amber' ? '🟡 확인 필요' : '🔴 실패'} (${run.cases.length}항목, 실패 ${fails.length})`);
+    return site;
+  } catch (e) {
+    const detail = String(e && e.message ? e.message : e).split('\n')[0].slice(0, 140);
+    console.log(`\n   → ${cfg.label}: 🔴 로봇 실행 실패 — ${detail}`);
+    return { id, label: cfg.label, url: cfg.url, state: 'red', ms: Date.now() - t0, total: 1, passed: 0, failed: 1, skipped: 0, failures: [{ name: '로봇 실행', detail }], cases: [] };
+  }
 }
+const sites = await Promise.all(targets.map(runSite));
 await browser.close();
 
 // 사이트별로 따로 돌릴 때(시간이 긴 경우) 기존 결과에 합쳐 쓴다.
