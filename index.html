@@ -362,7 +362,7 @@
     <footer>
       <b>배움누리 통합 시스템 관제탑</b><br/>
       서버비 0원 · 브라우저에서 직접 확인 · 영고 YoungGoClick / PLAYON<br/>
-      <span id="verNote">v1</span>
+      <span id="verNote">v2</span>
     </footer>
   </main>
 </div>
@@ -930,7 +930,7 @@
       sub.textContent = GROUPS.length + '개 영역을 브라우저에서 직접 확인하고 있어요';
       return;
     }
-    var reds = [], ambers = [], grays = 0, total = 0;
+    var reds = [], ambers = [], grays = 0, pending = 0, total = 0;
     GROUPS.forEach(function (g) {
       g.checks.forEach(function (c) {
         total++;
@@ -938,6 +938,7 @@
         if (r.state === 'red') reds.push({ g: g, c: c, r: r });
         else if (r.state === 'amber') ambers.push({ g: g, c: c, r: r });
         else if (r.state === 'gray') grays++;
+        else if (r.state === 'pending') pending++;
       });
     });
 
@@ -960,6 +961,14 @@
       ico.textContent = '🔄';
       title.textContent = '다시 점검하는 중…';
       sub.textContent = '잠시만 기다려 주세요';
+      return;
+    }
+    /* 한 항목도 아직 안 끝났는데 초록불을 띄우면 거짓 안심이다 — 점검 전이면 점검 전이라고 말한다 */
+    if (pending) {
+      b.setAttribute('data-state', 'pending');
+      ico.textContent = '⏳';
+      title.textContent = '점검 준비 중…';
+      sub.textContent = total + '개 항목 중 ' + (total - pending) + '개 확인함 — 곧 전체 점검을 시작합니다';
       return;
     }
     if (reds.length) {
