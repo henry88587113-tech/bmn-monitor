@@ -312,9 +312,15 @@ async function playEscape(browser, id, cfg) {
       // 첫 문제는 일부러 틀려 5초 잠금을 확인한다
       if (wrongLock === null) {
         await answerQuiz(page, quiz, { wrong: true });
-        await page.waitForTimeout(400);
-        const quizW = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
-        const res = String(quizW?.result || '') || (await page.textContent('[data-testid="escape-quiz-result"]').catch(() => '')).replace(/\s+/g, ' ').trim();
+        // 결과 표시가 뜰 때까지 잠깐 기다린다(4개 사이트 병렬 실행으로 CPU 가 밀리면 400ms 로는 화면이 늦다 — 최대 3초)
+        let quizW = null;
+        let res = '';
+        for (let i = 0; i < 12; i += 1) {
+          await page.waitForTimeout(250);
+          quizW = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
+          res = String(quizW?.result || '') || (await page.textContent('[data-testid="escape-quiz-result"]').catch(() => '')).replace(/\s+/g, ' ').trim();
+          if (res) break;
+        }
         const notice = (await page.textContent('[data-testid="escape-notice"]').catch(() => '')).trim();
         const stW = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
         const answeredAt = Date.now();
