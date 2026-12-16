@@ -417,12 +417,25 @@ async function playEscape(browser, id, cfg) {
     const setupBack = booted && (await page.locator(`[data-testid="${cfg.requirePage}"]`).count()) > 0;
     add('새로고침 복원(앱 기동)', booted, reloadDetail);
     if (setupBack) {
+      // 이어하기 화면이 사라진 것을 확인한 뒤에 새 판을 시작한다
+      // (겉괴기만 남은 게임 화면을 '새 판'으로 착각하면 이어하기 HUD 를 새 판 점수로 읽어 실패로 새는 일이 있었다).
+      await page.locator('[data-testid="escape-play"]').first().waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
       await page.click(`[data-testid="${cfg.courseTestId}"]`, { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(250);
       await page.click(`[data-testid="${cfg.startTestId}"]`, { timeout: 12000 }).catch(() => {});
       const restarted = await page.locator('[data-testid="escape-play"]').waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
-      const st2 = restarted ? await page.evaluate((h) => window[h]?.state?.(), cfg.hook) : null;
-      add('새로고침 뒤 새 판 0/N', restarted && (st2?.opened || []).length === 0, restarted ? `HUD ${(st2?.opened || []).length}/${st2?.total}` : '다시 시작 실패');
+      // 새 판이 0/문개수 로 서는지 — 화면이 막 뜬 순간엔 아직 이전 판 ref 가 남을 수 있어 잠시 기다린다.
+      const fresh = restarted ? await (async () => {
+        const t0 = Date.now();
+        let last = null;
+        while (Date.now() - t0 < 8000) {
+          last = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
+          if (last && Number(last.total || 0) > 0 && (last.opened || []).length === 0) return last;
+          await page.waitForTimeout(250);
+        }
+        return last;
+      })() : null;
+      add('새로고침 뒤 새 판 0/N', restarted && !!fresh && (fresh.opened || []).length === 0, restarted ? `HUD ${(fresh?.opened || []).length}/${fresh?.total}` : '다시 시작 실패');
     } else if (inPlayAfterReload) {
       const st2 = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
       const resumedOk = !!st2 && Number(st2.total || 0) > 0;
