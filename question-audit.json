@@ -1,16 +1,17 @@
 {
-  "checked_at": "2026-12-17T01:41:25.446+09:00",
-  "checked_at_label": "12-17 01:41",
+  "checked_at": "2026-12-17T01:45:48.038+09:00",
+  "checked_at_label": "12-17 01:45",
   "version": 1,
   "ai": {
     "enabled": true,
-    "checked": 0,
+    "checked": 1001,
+    "new_this_run": 0,
     "multi": 0,
     "answer_suspect": 0,
     "failed_batches": 0,
     "degraded": false,
-    "provider": "",
-    "model": "",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
     "note": "AI가 정답 외 보기도 자연스러운지 판정했습니다. 빈칸·대화·문법 유형은 전부, 나머지는 10% 표본 + 규칙 적발 문항을 검사합니다."
   },
   "totals": {
@@ -284,7 +285,7 @@
       "id": "malmun",
       "label": "말문클릭",
       "repo": "korean-click-flow",
-      "commit": "8baeeeb",
+      "commit": "66072dc",
       "total": 722,
       "choice_total": 722,
       "flagged": 8,
@@ -544,7 +545,7 @@
       "id": "playon",
       "label": "플레이온",
       "repo": "younggo-academy",
-      "commit": "b408762",
+      "commit": "afa638e",
       "total": 760,
       "choice_total": 760,
       "flagged": 4,
@@ -708,5 +709,5 @@
     }
   ],
   "note": "규칙 검사는 4개 사이트 전 문항을 100% 검사합니다(보기 중복·정답 불일치·빈 보기·반의어/유의어 동시 등장·같은 조사/어미 보기 등). AI 의미 검사는 복수 정답·모호한 보기를 찾는 참고 판정입니다.",
-  "ms": 3044
+  "ms": 3111
 }

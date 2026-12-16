@@ -780,13 +780,14 @@ async function main() {
     version: 1,
     ai: {
       enabled: AI_ON,
-      checked: aiCount.checked,
+      checked: totals.ai_checked,
+      new_this_run: aiCount.checked,
       multi: aiCount.multi,
       answer_suspect: aiCount.answerSuspect,
       failed_batches: aiCount.failed,
       degraded: aiCount.degraded,
-      provider: aiCount.provider || '',
-      model: aiCount.model || '',
+      provider: aiCount.provider || (GROQ_KEY ? 'groq' : 'younggo-voice-api'),
+      model: aiCount.model || (GROQ_KEY ? GROQ_MODEL : ''),
       note: AI_ON
         ? 'AI가 정답 외 보기도 자연스러운지 판정했습니다. 빈칸·대화·문법 유형은 전부, 나머지는 10% 표본 + 규칙 적발 문항을 검사합니다.'
         : 'AI 의미 검사는 꺼져 있고 규칙 검사만 했습니다.',
