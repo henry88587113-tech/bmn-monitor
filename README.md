@@ -65,14 +65,41 @@ bash scripts/deploy-bmn-monitor.sh
      (카톡·인스타 인앱, 헤드리스, 일부 웹뷰 — 사이트 사양이지 고장이 아님)
    - `status` 를 `resolved`·`ignored` 로 정리한 건(해결 처리한 기록)
 
+## 매일 전 문항 · 1:1·2:2·3:3 자동 검수 (2026-12-16 추가)
+
+같은 새벽 6시 예약 작업에서 두 가지를 더 돌려 `full-qa.json` 에 남기고, 관제탑에
+**🧪 매일 전 문항 · 1:1·2:2·3:3 자동 검수** 카드와 점검 영역으로 보여 줍니다.
+
+1. **전 문항 검수 (`robot/qa-questions-robot.mjs`)** — 4개 사이트 공개 저장소의 문제은행을 얇게 받아 와
+   모든 문항을 검사합니다(빈 보기/빈 정답·보기 중복·정답-보기 일치·id/문장 중복·게임별 규칙·반말/존댓말 혼용).
+   브라우저가 필요 없어 몇 초면 끝나고, 사이트별 검수 문항 수와 PASS/FAIL·문제 예시를 남깁니다.
+2. **실전 모드 (`robot/modes-robot.mjs`)** — 배틀링고 방탈출 개인전(1:1)·2:2·3:3 방을 게스트로
+   실제로 만들고 정원·팀 분배·시작 가드·정원 초과 차단·시작·중계 연결을 확인한 뒤 **테스트 방을 즉시 삭제**합니다.
+   영고·말문클릭·플레이온은 일반 학습 게임을 1문제씩 실제로 풀어 봅니다.
+
+```bash
+node robot/qa-questions-robot.mjs          # 4개 사이트 전 문항 (약 5~15초)
+node robot/modes-robot.mjs                 # 방 3모드 + 일반게임 3종 동시 실행 (약 45초)
+node robot/modes-robot.mjs bl-2v2 mc-game  # 일부만 돌 수 있음(기존 full-qa.json 에 합침)
+node robot/merge-play-robot.mjs <폴더>      # 사이트별 play-robot 결과를 play-robot.json 으로 합침
+```
+
+- `full-qa.json` — `{ checked_at, state, questions:{sites[], total_questions, problems}, modes:{items[]} }`.
+  한 사이트·모드라도 실패면 관제탑이 🔴 로 바뀝니다.
+- 테스트 방 말고는 DB를 건드리지 않습니다. 12/19 본 대회 문서(`6b1656b5a577e5fc7dee2f4e`)는 읽지도 쓰지도 않습니다.
+
 ## 구성
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 관제탑 화면 (5개 영역 · 18개 항목 실시간 점검, 모의 고장 테스트) |
+| `index.html` | 관제탑 화면 (6개 영역 · 28개 항목 실시간 점검, 모의 고장 테스트) |
 | `manifest.json` | PWA 설치 정보 (이름·아이콘·`start_url`·`scope`) |
 | `sw.js` | 서비스워커 — 껍데기만 캐시, 점검 대상 요청은 가로채지 않음 |
 | `snapshot.json` | 마지막 자동 브라우저 점검 기록 |
 | `play-robot.json` | 실전 플레이 로봇(4개 사이트 실플레이) 마지막 결과 |
+| `full-qa.json` | 매일 전 문항 검수 + 1:1·2:2·3:3 실전 모드 + 일반 학습 게임 결과 |
 | `robot/play-robot.mjs` | 실전 플레이 로봇 — 코스 선택 → 시작 → 이동 → 문제 풀이 → 오답 잠금 → 새로고침 |
+| `robot/qa-questions-robot.mjs` | 4개 사이트 문제은행 전수 검수 로봇(브라우저 없음) |
+| `robot/modes-robot.mjs` | 배틀링고 방탈출 1:1·2:2·3:3 실전 방 + 일반 학습 게임 3종 실전 풀이 |
+| `robot/merge-play-robot.mjs` | 사이트별로 병렬 실행한 play-robot 결과 합치기 |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 (192·512·maskable) |

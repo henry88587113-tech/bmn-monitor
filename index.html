@@ -329,6 +329,21 @@
       </div>
     </section>
 
+    <!-- 🧪 매일 전 문항 · 1:1·2:2·3:3 자동 검수 -->
+    <section class="card snap" id="fullQaCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">🧪</span>
+        <div class="c-name">
+          <b>매일 전 문항 · 1:1·2:2·3:3 자동 검수</b>
+          <small>매일 06:00 · 4개 사이트 전 문항 검수 + 배틀링고 1:1/2:2/3:3 실전 방 + 일반 게임 1회 풀이</small>
+        </div>
+        <span class="pill" data-state="gray" id="fullQaPill">불러오는 중</span>
+      </div>
+      <div class="snap-body" id="fullQaBody">
+        <p class="snap-note">전 문항·모드 검수 기록을 불러오고 있어요…</p>
+      </div>
+    </section>
+
     <!-- 자동 브라우저 점검(정적 스냅샷) -->
     <section class="card snap" id="snapCard">
       <div class="c-head">
@@ -451,6 +466,21 @@
       ]
     },
     {
+      id: 'fullqa', icon: '🧪', name: '매일 전 문항 · 1:1·2:2·3:3 자동 검수', sub: '매일 06:00 · 4개 사이트 전 문항 + 실전 모드',
+      checks: [
+        { id: 'fq-battlelingo', label: '배틀링고 전 문항 검수', type: 'fullqa', kind: 'questions', site: 'battlelingo' },
+        { id: 'fq-younggo', label: '영고 전 문항 검수', type: 'fullqa', kind: 'questions', site: 'younggo' },
+        { id: 'fq-malmun', label: '말문클릭 전 문항 검수', type: 'fullqa', kind: 'questions', site: 'malmun' },
+        { id: 'fq-playon', label: '플레이온 전 문항 검수', type: 'fullqa', kind: 'questions', site: 'playon' },
+        { id: 'fq-mode-solo', label: '배틀링고 방탈출 1:1(개인전)', type: 'fullqa', kind: 'mode', item: 'bl-solo' },
+        { id: 'fq-mode-2v2', label: '배틀링고 방탈출 2:2 팀전', type: 'fullqa', kind: 'mode', item: 'bl-2v2' },
+        { id: 'fq-mode-3v3', label: '배틀링고 방탈출 3:3 팀전', type: 'fullqa', kind: 'mode', item: 'bl-3v3' },
+        { id: 'fq-game-yg', label: '영고 일반 학습 게임', type: 'fullqa', kind: 'mode', item: 'yg-game' },
+        { id: 'fq-game-mc', label: '말문클릭 일반 학습 게임', type: 'fullqa', kind: 'mode', item: 'mc-game' },
+        { id: 'fq-game-pa', label: '플레이온 일반 학습 게임', type: 'fullqa', kind: 'mode', item: 'pa-game' }
+      ]
+    },
+    {
       id: 'issues', icon: '🐛', name: '사용자 오류 · 버그 제보', sub: '4개 사이트 자동 수집 · 미해결 신규',
       checks: [
         { id: 'issue-runtime', label: '자동 수집된 실행 오류 (신규)', type: 'issues', kind: 'runtime' },
@@ -480,6 +510,7 @@
     bundles: {},     // site -> entry js url (실시간 배포 판정용)
     snapshot: null,
     playRobot: null,  // play-robot.json (실전 플레이 로봇 결과)
+    fullQa: null,     // full-qa.json (매일 전 문항 · 1:1·2:2·3:3 자동 검수 결과)
     issues: { loaded: false, runtime: [], reports: [], error: '' },
     issueAck: 0       // 이 기기에서 '확인'한 시각(ms) — 이후 들어온 오류만 빨간불
   };
@@ -685,6 +716,7 @@
       return Promise.resolve(warn(r.detail || '자동 점검에서 확인 필요', r.ms));
     }
     if (c.type === 'robot') return Promise.resolve(robotResult(c.site));
+    if (c.type === 'fullqa') return Promise.resolve(fullQaResult(c));
     if (c.type === 'issues') return Promise.resolve(issueResult(c.kind));
     return Promise.resolve(unknown('알 수 없는 항목', null));
   }
@@ -708,6 +740,30 @@
     }
     var skip = (s.cases || []).filter(function (x) { return x.state === 'skip'; })[0];
     return warn(skip ? (skip.name + ' — ' + skip.detail) : '확인 필요한 항목이 있음', s.ms);
+  }
+
+  /* ── 매일 전 문항 · 1:1·2:2·3:3 자동 검수(full-qa.json) ─────────── */
+  function fullQaResult(c) {
+    var p = state.fullQa;
+    if (!p) return unknown('전 문항·모드 검수 기록 없음(full-qa.json)', null);
+    if (c.kind === 'questions') {
+      var s = ((p.questions && p.questions.sites) || []).filter(function (x) { return x.id === c.site; })[0];
+      if (!s) return unknown('이 사이트의 전 문항 기록이 아직 없음', null);
+      if (s.state === 'green') return ok((s.questions || 0) + '문항 검수 통과', s.ms);
+      if (s.state === 'red') {
+        var first = (s.problem_samples && s.problem_samples[0]) ? s.problem_samples[0] : ('문항 문제 ' + (s.problems || 0) + '건');
+        return bad('전 문항 문제 ' + (s.problems || 1) + '건 — ' + first, s.ms);
+      }
+      return warn('확인 필요', s.ms);
+    }
+    var it = ((p.modes && p.modes.items) || []).filter(function (x) { return x.id === c.item; })[0];
+    if (!it) return unknown('이 모드의 기록이 아직 없음', null);
+    if (it.state === 'green') return ok('실전 점검 ' + (it.passed || 0) + '/' + (it.total || 0) + '항목 통과', it.ms);
+    if (it.state === 'red') {
+      var f = (it.failures && it.failures[0]) ? (it.failures[0].name + ': ' + it.failures[0].detail) : '실패';
+      return bad('실전 모드 실패 ' + (it.failed || 0) + '건 — ' + f, it.ms);
+    }
+    return warn('확인 필요', it.ms);
   }
 
   /* ── 사용자 오류 · 버그 제보(Firestore playon-academy) ──── */
@@ -822,7 +878,7 @@
       b.setAttribute('data-state', 'pending');
       ico.textContent = '⏳';
       title.textContent = '전체 점검 중…';
-      sub.textContent = '5개 영역을 브라우저에서 직접 확인하고 있어요';
+      sub.textContent = GROUPS.length + '개 영역을 브라우저에서 직접 확인하고 있어요';
       return;
     }
     var reds = [], ambers = [], grays = 0, total = 0;
@@ -874,7 +930,7 @@
     b.setAttribute('data-state', 'green');
     ico.textContent = '🟢';
     title.textContent = '전체 시스템 정상 작동 중';
-    sub.textContent = '5개 영역 · ' + (total - grays) + '개 항목 정상' +
+    sub.textContent = GROUPS.length + '개 영역 · ' + (total - grays) + '개 항목 정상' +
       (grays ? ' · 이 기기에서 확인 못한 ' + grays + '건' : '') +
       (state.lastAt ? ' · ' + hhmmss(state.lastAt) + ' 점검' : '');
   }
@@ -1020,6 +1076,53 @@
       '<ul class="snap-list">' + list + '</ul>' +
       '<p class="snap-note" style="margin-top:10px">' + esc(p.note || '') + '</p>' +
       (hours > 36 ? '<div class="stale">⏰ ' + Math.round(hours) + '시간 지난 기록 — 오늘 06:00 로봇이 돌지 않았습니다</div>' : '');
+  }
+
+  /* ── 🧪 매일 전 문항 · 1:1·2:2·3:3 자동 검수 카드 ────────────────── */
+  function renderFullQa() {
+    var p = state.fullQa, pill = $('fullQaPill'), body = $('fullQaBody');
+    if (!pill || !body) return;
+    if (!p) {
+      pill.setAttribute('data-state', 'gray');
+      pill.textContent = '기록 없음';
+      body.innerHTML = '<p class="snap-note">전 문항·모드 검수 기록(full-qa.json)이 아직 없습니다. 매일 06:00 에 자동으로 돌아 결과가 쌓입니다.</p>';
+      return;
+    }
+    var qSites = (p.questions && p.questions.sites) || [];
+    var mItems = (p.modes && p.modes.items) || [];
+    var redQ = qSites.filter(function (s) { return s.state === 'red'; }).length;
+    var redM = mItems.filter(function (s) { return s.state === 'red'; }).length;
+    var amberN = qSites.filter(function (s) { return s.state === 'amber'; }).length + mItems.filter(function (s) { return s.state === 'amber'; }).length;
+    var red = redQ + redM;
+    pill.setAttribute('data-state', red ? 'red' : (amberN ? 'amber' : 'green'));
+    pill.textContent = red ? ('실패 ' + red + '건') : (amberN ? ('확인 ' + amberN + '건') : '전 문항 정상');
+
+    var qRows = qSites.map(function (s) {
+      var bad = (s.problem_samples || []).slice(0, 2).join(' / ');
+      return '<li><span class="dot" data-state="' + s.state + '"></span><b>' + esc(s.label) + ' 전 문항</b>' +
+        '<span style="margin-left:auto;color:#94a3b8">' + (s.questions || 0) + '문항 · 문제 ' + (s.problems || 0) + '건</span></li>' +
+        (bad ? '<li style="padding-left:17px;color:#be123c">' + esc(bad.slice(0, 160)) + '</li>' : '');
+    }).join('');
+    var mRows = mItems.map(function (s) {
+      var bad = (s.failures || []).map(function (f) { return f.name + ': ' + f.detail; }).join(' / ');
+      return '<li><span class="dot" data-state="' + s.state + '"></span><b>' + esc(s.label) + '</b>' +
+        '<span style="margin-left:auto;color:#94a3b8">' + (s.passed || 0) + '/' + (s.total || 0) + '</span></li>' +
+        (bad ? '<li style="padding-left:17px;color:#be123c">' + esc(bad.slice(0, 160)) + '</li>' : '');
+    }).join('');
+    var hours = p.checked_at ? (Date.now() - new Date(p.checked_at).getTime()) / 3600000 : 0;
+    var blModes = mItems.filter(function (x) { return x.id.indexOf('bl-') === 0; });
+    var games = mItems.filter(function (x) { return x.id.indexOf('-game') > 0; });
+    body.innerHTML =
+      '<div class="snap-sum">' +
+        '<span class="chip">' + esc(mmddhhmm(p.checked_at)) + ' 점검</span>' +
+        '<span class="chip ok">전 문항 ' + (p.questions ? (p.questions.total_questions || 0) : 0) + '문항</span>' +
+        '<span class="chip ok">방탈출 모드 ' + blModes.filter(function (x) { return x.state === 'green'; }).length + '/' + blModes.length + '</span>' +
+        '<span class="chip ok">일반게임 ' + games.filter(function (x) { return x.state === 'green'; }).length + '/' + games.length + '</span>' +
+        (red ? '<span class="chip ng">실패 ' + red + '건</span>' : '') +
+      '</div>' +
+      '<ul class="snap-list">' + qRows + mRows + '</ul>' +
+      '<p class="snap-note" style="margin-top:10px">' + esc(p.note || '') + '</p>' +
+      (hours > 36 ? '<div class="stale">⏰ ' + Math.round(hours) + '시간 지난 기록 — 오늘 06:00 자동 검수가 돌지 않았습니다</div>' : '');
   }
 
   /* ── 🐛 사용자 오류 · 버그 제보 카드 ─────────── */
@@ -1194,6 +1297,19 @@
     });
   }
 
+  /* ── 매일 전 문항 · 1:1·2:2·3:3 자동 검수(full-qa.json) ── */
+  function loadFullQa() {
+    return req('./full-qa.json?_cb=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.res || !r.res.ok) return null;
+      return r.res.json().catch(function () { return null; });
+    }, function () { return null; }).then(function (j) {
+      if (j && (j.questions || j.modes)) state.fullQa = j;
+      renderFullQa();
+      refreshDerivedChecks();
+      return j;
+    });
+  }
+
   /* 사용자 오류·버그 제보 — Firestore(playon-academy) 공개 읽기 */
   var ISSUE_BASE = 'https://firestore.googleapis.com/v1/projects/playon-academy/databases/(default)/documents';
   function fetchCollection(name) {
@@ -1240,6 +1356,7 @@
   function refreshDerivedChecks() {
     allChecks().forEach(function (c) {
       if (c.type === 'robot') state.results[c.id] = robotResult(c.site);
+      else if (c.type === 'fullqa') state.results[c.id] = fullQaResult(c);
       else if (c.type === 'issues') state.results[c.id] = issueResult(c.kind);
     });
     renderCards();
@@ -1311,7 +1428,7 @@
     if (ack > 0) state.issueAck = ack;
   } catch (e) {}
   // 로봇 결과·사용자 오류를 먼저 읽어 두고, 스냅샷 → 실시간 점검 순서로 진행한다.
-  Promise.all([loadPlayRobot(), loadIssues()]).then(function () {
+  Promise.all([loadPlayRobot(), loadFullQa(), loadIssues()]).then(function () {
     return loadSnapshot();
   }).then(function () {
     return runAll();

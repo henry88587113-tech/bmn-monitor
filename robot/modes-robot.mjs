@@ -1,0 +1,595 @@
+/**
+ * modes-robot.mjs — 매일 1회 실전 모드 점검 (1:1/개인전 · 2:2 · 3:3 + 일반 학습 게임 3종)
+ *
+ *   A) 배틀링고 방탈출 — 개인전(1:1) · 2:2 팀전 · 3:3 팀전
+ *      · 로그인 없이(게스트) /escape 에서 '방 만들기' → 모드 선택 → 방 생성
+ *      · 정원·팀 배정(블루/레드) · 시작 가드(한 팀 비면 시작 막힘) · 정원 초과 입장 차단
+ *      · 시작 → 카운트다운 → 게임 화면 · 중계 화면(/broadcast?channel=escape&code=…) 연결
+ *      · 만든 테스트 방은 방 문서 + 로비 문서 + 하위 기록을 '반드시' 즉시 삭제하고 삭제 확인까지 한다.
+ *        (12/19 본 대회 문서 6b1656b5a577e5fc7dee2f4e 등 서비스 데이터는 읽지도 쓰지도 않는다 —
+ *         쓰는 경로는 방금 만든 arenaV5/escape/rooms|results/lobby/<코드> 뿐이다)
+ *   B) 일반 학습 게임 1회 실전 풀이 — 영고 빈칸 채우기 / 말문클릭 빈칸 채우기 / 플레이온 공개 체험 GAME-003
+ *
+ * 결과는 full-qa.json 의 modes 영역에 합쳐 쓴다(qa-questions-robot.mjs 와 같은 파일).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = process.env.FULL_QA_OUT || path.join(HERE, '..', 'full-qa.json');
+const PW_MODULE = process.env.PW_MODULE || '/workspace/tools/node_modules/playwright/index.mjs';
+const EXEC = process.env.PW_CHROME
+  || '/workspace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
+const GH = 'https://henry88587113-tech.github.io';
+const BL = `${GH}/battlelingo-app`;
+
+const pw = await import(PW_MODULE);
+const { chromium } = pw.default || pw;
+
+/* ── Firestore(_rt) REST — 공개 웹 키, GitHub 배포판의 실시간 트리 저장소 ── */
+const FS_KEY = 'AIzaSyC8pjfIjxip0xc-PY9Dl-HSU4YHv-raXGM';
+const FS_PROJECT = 'battlelingo-app-gh';
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/databases/(default)/documents`;
+const enc = (p) => encodeURIComponent(String(p).replace(/^\/+|\/+$/g, ''));
+const FORBIDDEN_TOURNAMENT = '6b1656b5a577e5fc7dee2f4e';
+
+function fromFs(field) {
+  if (!field) return null;
+  if (field.stringValue !== undefined) return field.stringValue;
+  if (field.integerValue !== undefined) return Number(field.integerValue);
+  if (field.doubleValue !== undefined) return Number(field.doubleValue);
+  if (field.booleanValue !== undefined) return field.booleanValue;
+  if (field.nullValue !== undefined) return null;
+  if (field.mapValue) return Object.fromEntries(Object.entries(field.mapValue.fields || {}).map(([k, v]) => [k, fromFs(v)]));
+  if (field.arrayValue) return (field.arrayValue.values || []).map(fromFs);
+  return null;
+}
+
+/** _rt/{경로} 문서 + 그 하위 문서를 앱과 같은 방식으로 합쳐 읽는다 */
+async function rtGetTree(p) {
+  const prefix = enc(p);
+  const q = {
+    structuredQuery: {
+      from: [{ collectionId: '_rt' }],
+      where: {
+        compositeFilter: {
+          op: 'AND',
+          filters: [
+            { fieldFilter: { field: { fieldPath: 'p' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: prefix } } },
+            { fieldFilter: { field: { fieldPath: 'p' }, op: 'LESS_THAN_OR_EQUAL', value: { stringValue: `${prefix}\uf8ff` } } },
+          ],
+        },
+      },
+      limit: 2000,
+    },
+  };
+  const r = await fetch(`${FS_BASE}:runQuery?key=${FS_KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q),
+  });
+  if (!r.ok) return null;
+  const rows = await r.json().catch(() => []);
+  if (!Array.isArray(rows)) return null;
+  const normPath = String(p).replace(/^\/+|\/+$/g, '');
+  let own = null;
+  const tree = {};
+  for (const row of rows) {
+    const doc = row.document;
+    if (!doc) continue;
+    const data = doc.fields || {};
+    const rel = String(fromFs(data.path) || '').slice(normPath.length).replace(/^\//, '');
+    const val = fromFs(data.v);
+    if (!rel) { own = val; continue; }
+    const parts = rel.split('/');
+    let node = tree;
+    for (let i = 0; i < parts.length - 1; i += 1) {
+      if (node[parts[i]] == null || typeof node[parts[i]] !== 'object') node[parts[i]] = {};
+      node = node[parts[i]];
+    }
+    if (val == null) delete node[parts[parts.length - 1]];
+    else node[parts[parts.length - 1]] = val;
+  }
+  if (own && typeof own === 'object' && !Array.isArray(own)) return { ...own, ...tree };
+  if (own !== null && Object.keys(tree).length === 0) return own;
+  if (Object.keys(tree).length === 0) return own;
+  if (own === null) return tree;
+  return tree;
+}
+
+async function rtDocsUnder(p) {
+  const prefix = enc(p);
+  const q = {
+    structuredQuery: {
+      from: [{ collectionId: '_rt' }],
+      where: {
+        compositeFilter: {
+          op: 'AND',
+          filters: [
+            { fieldFilter: { field: { fieldPath: 'p' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: prefix } } },
+            { fieldFilter: { field: { fieldPath: 'p' }, op: 'LESS_THAN_OR_EQUAL', value: { stringValue: `${prefix}\uf8ff` } } },
+          ],
+        },
+      },
+      limit: 3000,
+    },
+  };
+  const r = await fetch(`${FS_BASE}:runQuery?key=${FS_KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q),
+  });
+  if (!r.ok) return [];
+  const rows = await r.json().catch(() => []);
+  return Array.isArray(rows) ? rows.map((row) => row.document).filter(Boolean) : [];
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** 방금 만든 테스트 방만 지운다 — 경로를 두 개로 고정하고 대회 ID·다른 방은 절대 건드리지 않는다. */
+async function deleteTestRoom(code) {
+  const c = String(code || '').toUpperCase();
+  if (!/^[A-Z0-9]{4,8}$/.test(c) || c === FORBIDDEN_TOURNAMENT) return { ok: false, reason: `삭제 거부된 코드(${code})` };
+  const roots = [`arenaV5/escape/rooms/${c}`, `arenaV5/escape/lobby/${c}`];
+  let deleted = 0;
+  let failed = 0;
+  for (const root of roots) {
+    const docs = await rtDocsUnder(root);
+    for (const doc of docs) {
+      const r = await fetch(`https://firestore.googleapis.com/v1/${doc.name}?key=${FS_KEY}`, { method: 'DELETE' });
+      if (r.ok || r.status === 404) deleted += 1; else failed += 1;
+    }
+  }
+  await sleep(250);
+  const left = [];
+  for (const root of roots) left.push(...(await rtDocsUnder(root)));
+  return { ok: failed === 0 && left.length === 0, deleted, failed, left: left.length };
+}
+
+/** 만들다 만 테스트 방(같은 실행 표시가 붙은 로비)이 남았으면 같이 정리 — 이 모드 표시가 붙은 방만 */
+async function cleanupOrphanTestRooms(marker) {
+  try {
+    const docs = await rtDocsUnder('arenaV5/escape/lobby');
+    const codes = [];
+    for (const doc of docs) {
+      const v = fromFs(doc.fields?.v);
+      const title = String(v?.title || '');
+      if (title.includes(`QA 자동검수 ${marker}`)) codes.push(v?.code || String(doc.fields?.path?.stringValue || '').split('/').pop());
+    }
+    for (const code of codes) await deleteTestRoom(code);
+    return codes.length;
+  } catch { return 0; }
+}
+
+/* ── 공통 ───────────────────────────────────────────────────── */
+function nowKst() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.toISOString().replace('Z', '+09:00');
+}
+function nowLabel() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.toISOString().slice(5, 16).replace('T', ' ');
+}
+async function waitUntil(fn, timeoutMs = 8000, stepMs = 250) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    try { const v = await fn(); if (v) return v; } catch { /* 다음 폴링 */ }
+    await sleep(stepMs);
+  }
+  return null;
+}
+
+function makeCases() {
+  const cases = [];
+  const add = (name, ok, detail = '', state) => {
+    cases.push({ name, ok: !!ok, detail: String(detail || ''), state: state || (ok ? 'pass' : 'fail') });
+    console.log(`   ${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  };
+  return { cases, add };
+}
+
+async function newPage(browser, opts = {}) {
+  const ctx = await browser.newContext({
+    viewport: opts.viewport || { width: 1100, height: 850 },
+    locale: 'ko-KR', timezoneId: 'Asia/Seoul',
+    ...(opts.ctx || {}),
+  });
+  ctx.setDefaultTimeout(15000);
+  ctx.setDefaultNavigationTimeout(60000);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const t = m.text();
+    if (/ERR_FAILED|ERR_BLOCKED|net::|status of 404|favicon|manifest/i.test(t)) return;
+    errors.push(t.slice(0, 160));
+  });
+  return { ctx, page, errors };
+}
+
+/* ── A) 배틀링고 방탈출 실전 방 모드 ─────────────────────────── */
+async function testEscapeRoomMode(browser, cfg, stamp) {
+  const t0 = Date.now();
+  const { cases, add } = makeCases();
+  const contexts = [];
+  let code = '';
+  let cleaned = false;
+  let cleanupDetail = '';
+  const marker = `${stamp} ${cfg.key}`;
+  const title = `QA 자동검수 ${marker}`;
+  const roomPath = () => `arenaV5/escape/rooms/${code}`;
+
+  try {
+    /* 1) 방 만들기 (게스트, 로그인 없음) */
+    const host = await newPage(browser, { viewport: { width: 1200, height: 900 } });
+    contexts.push(host.ctx);
+    const hp = host.page;
+    let opened = false;
+    for (let attempt = 1; attempt <= 2 && !opened; attempt += 1) {
+      await hp.goto(`${BL}/escape`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      opened = await hp.getByRole('button', { name: /방 만들기/ }).first().waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
+      if (!opened && attempt === 1) await sleep(800);
+    }
+    add('방탈출 입구 화면 열림', opened, opened ? `${Date.now() - t0}ms` : '방 만들기 버튼이 뜨지 않음');
+    if (!opened) throw new Error('escape index screen missing');
+
+    await hp.getByRole('button', { name: /방 만들기/ }).first().click({ timeout: 8000 });
+    const modeBtn = hp.locator(`[data-testid="escape-teammode-${cfg.testId}"]`);
+    await modeBtn.waitFor({ state: 'visible', timeout: 8000 });
+    await modeBtn.click();
+    await sleep(250);
+    const nameInput = hp.locator('input[placeholder*="방탈출"]').first();
+    if (await nameInput.count()) await nameInput.fill(title);
+    await hp.getByRole('button', { name: /방 만들고 대기실 열기/ }).first().click({ timeout: 8000 });
+    const gotUrl = await waitUntil(() => /escape\/room\/[A-Z0-9]{4,8}/.test(hp.url()), 20000, 300);
+    code = (hp.url().match(/escape\/room\/([A-Z0-9]{4,8})/) || [])[1] || '';
+    add('방 만들기·대기실 입장', Boolean(gotUrl && code), code ? `방 코드 ${code}` : '대기실 주소로 이동하지 못함');
+    if (!code) throw new Error('room code missing');
+
+    /* 2) 방 기록(방 + 하위 문서 합침) 확인 — 방장 자동 입장까지 */
+    const tree1 = await waitUntil(async () => {
+      const r = await rtGetTree(roomPath());
+      return r && r.code && Object.keys(r.players || {}).length >= 1 ? r : null;
+    }, 12000, 400);
+    const room1 = tree1 || (await rtGetTree(roomPath())) || {};
+    const modeOk = room1.teamMode === cfg.teamMode
+      && Number(room1.teamSize || 0) === cfg.teamSize
+      && Number(room1.maxPlayers) === cfg.maxPlayers;
+    add('모드·정원 설정', modeOk, `teamMode=${room1.teamMode} teamSize=${room1.teamSize} maxPlayers=${room1.maxPlayers} (기대 ${cfg.teamMode}/${cfg.teamSize}/${cfg.maxPlayers})`);
+    add('25문항 구성', (room1.questionSet || []).length === 25, `문항 ${(room1.questionSet || []).length}개`);
+
+    const capText = await waitUntil(async () => {
+      const t = (await hp.locator('[data-testid="escape-room-capacity"]').innerText().catch(() => '')).trim();
+      return /^[1-9]\d*\/\d+명$/.test(t) ? t : null;
+    }, 6000, 250) || (await hp.locator('[data-testid="escape-room-capacity"]').innerText().catch(() => '')).trim();
+    add('대기실 화면 표시', /\d+\/\d+명/.test(capText), `정원 표시 "${capText}"`);
+
+    /* 3) 시작 가드 — 팀전은 한 팀에 선수가 없으면 시작 버튼이 막혀야 한다 */
+    if (cfg.teamSize > 0) {
+      const blockedText = await waitUntil(async () => {
+        const t = await hp.locator('[data-testid="escape-start-blocked"]').innerText().catch(() => '');
+        return /팀에 선수가 없/.test(t) ? t.trim() : null;
+      }, 8000, 300);
+      const startDisabled = await hp.locator('[data-testid="escape-start-cta"]').isDisabled().catch(() => false);
+      add('시작 가드(한 팀 빈 상태)', Boolean(blockedText) && startDisabled, blockedText ? `차단됨 — ${blockedText.slice(0, 60)}` : '한 팀이 비었는데도 시작이 열려 있음');
+    }
+
+    /* 4) 참가자 입장 — 한 명씩 차례로(팀 배정이 겹치지 않게) */
+    const joiner = await newPage(browser, { viewport: { width: 900, height: 750 } });
+    contexts.push(joiner.ctx);
+    const jp = joiner.page;
+    let joinedAll = true;
+    for (let i = 1; i <= cfg.joiners; i += 1) {
+      const uid = `guest-qa-${stamp}-${cfg.key}-${i}`;
+      const nick = `QA${cfg.key}${i}`;
+      if (i === 1) {
+        await jp.goto(`${BL}/escape/room/${code}`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+        await jp.evaluate(([u, n]) => {
+          try { localStorage.setItem('bl.escape.guest.v1', u); localStorage.setItem('bl.escape.name.v1', n); } catch { /* 무시 */ }
+        }, [uid, nick]).catch(() => {});
+        await jp.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+      } else {
+        await jp.evaluate(([u, n]) => {
+          try { localStorage.setItem('bl.escape.guest.v1', u); localStorage.setItem('bl.escape.name.v1', n); } catch { /* 무시 */ }
+        }, [uid, nick]).catch(() => {});
+        await jp.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+      }
+      const expected = 1 + i;
+      const okJoin = await waitUntil(async () => {
+        const r = await rtGetTree(roomPath());
+        return r && Object.keys(r.players || {}).length >= expected;
+      }, 15000, 400);
+      if (!okJoin) { joinedAll = false; add(`참가자 ${i} 입장`, 
+        false, `기대 ${expected}명 · 실제 ${Object.keys((await rtGetTree(roomPath()))?.players || {}).length}명`); break; }
+    }
+    const room2 = (await rtGetTree(roomPath())) || {};
+    const players = room2.players || {};
+    const names = Object.values(players).map((p) => p && p.name).filter(Boolean);
+    if (joinedAll) {
+      add('참가자 입장', Object.keys(players).length === 1 + cfg.joiners, `${Object.keys(players).length}명 (${names.join(', ')})`);
+    }
+    if (cfg.teamSize > 0) {
+      const counts = { blue: 0, red: 0 };
+      Object.values(players).forEach((p) => { const t = p && p.team; if (t === 'blue' || t === 'red') counts[t] += 1; });
+      add('팀 분배', counts.blue === cfg.teamSize && counts.red === cfg.teamSize, `블루 ${counts.blue}/${cfg.teamSize} · 레드 ${counts.red}/${cfg.teamSize}`);
+
+      /* 5) 정원 초과 입장 차단 */
+      const overflowUid = `guest-qa-${stamp}-${cfg.key}-over`;
+      await jp.evaluate(([u, n]) => {
+        try { localStorage.setItem('bl.escape.guest.v1', u); localStorage.setItem('bl.escape.name.v1', n); } catch { /* 무시 */ }
+      }, [overflowUid, `QA${cfg.key}초과`]).catch(() => {});
+      await jp.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+      const overflowMsg = await waitUntil(async () => {
+        const t = (await jp.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+        const m = t.match(/[^\s.]{0,20}가득[^.]{0,40}/);
+        return m ? m[0] : null;
+      }, 12000, 400);
+      const afterOver = Object.keys((await rtGetTree(roomPath()))?.players || {}).length;
+      add('정원 초과 입장 차단', Boolean(overflowMsg) && afterOver === cfg.maxPlayers, overflowMsg ? `"${overflowMsg.slice(0, 50)}" · 인원 ${afterOver}/${cfg.maxPlayers}` : `초과 입장 차단 안내가 없음(인원 ${afterOver})`);
+    } else {
+      const teamless = Object.values(players).every((p) => !p || p.team === '' || p.team == null);
+      add('개인전(팀 없음)', teamless && Object.keys(players).length === 1 + cfg.joiners, `${Object.keys(players).length}명 · 팀 배정 없음`);
+    }
+
+    /* 6) 시작 → 카운트다운 → 게임 화면 */
+    const startReady = await waitUntil(async () => {
+      const dis = await hp.locator('[data-testid="escape-start-cta"]').isDisabled().catch(() => true);
+      return dis ? null : true;
+    }, 8000, 300);
+    add('시작 버튼 활성', Boolean(startReady), startReady ? '모든 참가자 입장 후 시작 가능' : '시작 버튼이 열리지 않음');
+    if (!startReady) throw new Error('start button stayed disabled');
+    await hp.locator('[data-testid="escape-start-cta"]').click({ timeout: 6000 });
+    const started = await waitUntil(async () => {
+      const r = await rtGetTree(roomPath());
+      return r && r.startedAt > 0 && (r.status === 'countdown' || r.status === 'live') ? r : null;
+    }, 6000, 250);
+    add('시작 신호(카운트다운)', Boolean(started), started ? `status=${started.status} · 출발 ${Math.round((started.startedAt - Date.now()) / 100) / 10}초 후` : '시작 상태로 바뀌지 않음');
+    const live = await waitUntil(async () => {
+      const r = await rtGetTree(roomPath());
+      return r && r.status === 'live' ? r : null;
+    }, 9000, 300);
+    const playVisible = await hp.locator('[data-testid="escape-play"]').first().waitFor({ state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
+    add('게임 화면(출발)', Boolean(live) && playVisible, `status=${live ? live.status : '?'} · 게임 화면 ${playVisible ? '표시됨' : '없음'}`);
+
+    /* 7) 중계 화면 연결 */
+    const cast = await newPage(browser, { viewport: { width: 1280, height: 800 } });
+    contexts.push(cast.ctx);
+    const cp = cast.page;
+    await cp.goto(`${BL}/broadcast?channel=escape&code=${code}`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+    const castOk = await waitUntil(async () => {
+      const t = (await cp.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+      return t.includes(code) && (t.includes(title) || /ESCAPE CHAMPIONSHIP|25 DOORS|미로 탐색|달리는 중/i.test(t)) ? t : null;
+    }, 15000, 500);
+    add('중계 화면 연결', Boolean(castOk), castOk ? `중계 화면에 방 ${code}·선수 표시` : '중계 화면에 이 방이 뜨지 않음');
+    add('페이지 오류 0건', host.errors.length === 0 && joiner.errors.length === 0 && cast.errors.length === 0,
+      [...host.errors, ...joiner.errors, ...cast.errors].slice(0, 2).join(' | '));
+  } catch (e) {
+    if (!cases.some((c) => c.state === 'fail')) add('모드 점검 진행', false, String(e && e.message ? e.message : e).slice(0, 140));
+  } finally {
+    for (const c of contexts) { try { await c.close(); } catch { /* 무시 */ } }
+    if (code) {
+      const del = await deleteTestRoom(code);
+      cleaned = del.ok;
+      cleanupDetail = `방 ${code} · 문서 ${del.deleted}개 삭제${del.left ? ` · 남음 ${del.left}개` : ''}`;
+    } else {
+      const orphans = await cleanupOrphanTestRooms(marker);
+      cleaned = orphans >= 0;
+      cleanupDetail = orphans ? `만들다 만 테스트 방 ${orphans}개 정리` : '만들어진 방 없음';
+    }
+    add('테스트 방 즉시 삭제', cleaned, cleanupDetail);
+  }
+  const fails = cases.filter((c) => c.state === 'fail');
+  return {
+    id: cfg.id, label: cfg.label, kind: 'escape-mode', code, cleaned,
+    state: fails.length ? 'red' : 'green', ms: Date.now() - t0,
+    total: cases.length, passed: cases.filter((c) => c.ok).length, failed: fails.length,
+    failures: fails.map((c) => ({ name: c.name, detail: c.detail })), cases,
+  };
+}
+
+/* ── B) 일반 학습 게임 1회 실전 풀이 ─────────────────────────── */
+async function testYounggoGame(browser) {
+  const t0 = Date.now();
+  const { cases, add } = makeCases();
+  const { ctx, page, errors } = await newPage(browser);
+  try {
+    await page.goto(`${GH}/speak-young-go/#/game/fill-blank?level=beginner&mode=study`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.evaluate(() => { try { localStorage.setItem('younggo_lang', 'ko'); } catch { /* 무시 */ } }).catch(() => {});
+    const opts = page.locator('button.rounded-2xl.p-5');
+    const shown = await waitUntil(async () => (await opts.count()) >= 2, 25000, 500);
+    const before = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const p0 = before.match(/진행률\s*(\d+)\s*\/\s*(\d+)/) || before.match(/\b(\d+)\s*\/\s*10\b/);
+    add('영고 빈칸 채우기 화면', Boolean(shown) && Boolean(p0), shown ? `보기 ${await opts.count()}개 · 진행 ${p0 ? p0[0] : '?'}` : '보기 버튼이 뜨지 않음');
+    if (!shown) throw new Error('younggo game options missing');
+    await opts.first().click({ timeout: 6000 });
+    const feedback = await waitUntil(async () => {
+      const cls = await page.evaluate(() => [...document.querySelectorAll('button.rounded-2xl.p-5')].map((b) => b.className).join(' '));
+      return /bg-green-50|bg-red-50|border-green-500|border-red-400/.test(cls);
+    }, 3000, 200);
+    add('정답/오답 피드백 표시', Boolean(feedback), feedback ? '선택 후 정답(초록)/오답(빨강) 표시' : '선택 후 피드백 색상 없음');
+    const advanced = await waitUntil(async () => {
+      const t = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const m = t.match(/진행률\s*(\d+)\s*\/\s*(\d+)/) || t.match(/\b(\d+)\s*\/\s*10\b/);
+      if (!m) return null;
+      const beforeN = p0 ? Number(p0[1] || p0[0]) : 1;
+      const nowN = Number(m[1] || m[0]);
+      return nowN > beforeN ? m[0] : null;
+    }, 4000, 300);
+    add('다음 문제 진행', Boolean(advanced), advanced ? `${p0 ? p0[0] : '1/10'} → ${advanced}` : '풀이 후 다음 문제로 넘어가지 않음');
+    add('콘솔 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
+  } catch (e) {
+    if (!cases.some((c) => c.state === 'fail')) add('영고 게임 풀이', false, String(e && e.message ? e.message : e).slice(0, 140));
+  } finally { await ctx.close().catch(() => {}); }
+  const fails = cases.filter((c) => c.state === 'fail');
+  return { id: 'yg-game', label: '영고 일반 학습 게임(빈칸 채우기)', kind: 'game', state: fails.length ? 'red' : 'green', ms: Date.now() - t0, total: cases.length, passed: cases.filter((c) => c.ok).length, failed: fails.length, failures: fails.map((c) => ({ name: c.name, detail: c.detail })), cases };
+}
+
+async function testMalmunGame(browser) {
+  const t0 = Date.now();
+  const { cases, add } = makeCases();
+  const { ctx, page, errors } = await newPage(browser);
+  try {
+    await page.goto(`${GH}/korean-click-flow/#/games/fill-blank/beginner`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const optSel = 'button.min-h-\\[56px\\]';
+    const shown = await waitUntil(async () => (await page.locator(optSel).count()) >= 2, 25000, 500);
+    const before = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const p0 = before.match(/(\d+)\s*\/\s*(\d+)/);
+    add('말문클릭 빈칸 채우기 화면', Boolean(shown) && Boolean(p0), shown ? `보기 ${await page.locator(optSel).count()}개 · 진행 ${p0 ? p0[0] : '?'}` : '보기 버튼이 뜨지 않음');
+    if (!shown) throw new Error('malmun game options missing');
+    await page.locator(optSel).first().click({ timeout: 6000 });
+    const feedback = await waitUntil(async () => {
+      const t = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+      return /정답입니다|정답이에요|틀렸|오답입니다|아쉬워요|정답이 아니/.test(t) ? t : null;
+    }, 5000, 300);
+    add('정답/오답 피드백 표시', Boolean(feedback), feedback ? (feedback.match(/(정답입니다|정답이에요|틀렸[^\s]*|오답입니다|아쉬워요|정답이 아니[^\s]*)/) || [''])[0] : '채점 응답이 없음');
+    // 오답이면 '다음 문제' 버튼이 있을 수 있다
+    if (feedback && !/정답입니다|정답이에요/.test(feedback)) {
+      const nextBtn = page.locator('button:has-text("다음 문제")').first();
+      if (await nextBtn.count()) await nextBtn.click({ timeout: 4000 }).catch(() => {});
+    }
+    const advanced = await waitUntil(async () => {
+      const t = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const m = t.match(/(\d+)\s*\/\s*(\d+)/);
+      if (!m) return null;
+      const beforeN = p0 ? Number(p0[1]) : 1;
+      return Number(m[1]) > beforeN ? m[0] : null;
+    }, 6000, 350);
+    add('다음 문제 진행', Boolean(advanced), advanced ? `${p0 ? p0[0] : '1/10'} → ${advanced}` : '풀이 후 다음 문제로 넘어가지 않음');
+    add('콘솔 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
+  } catch (e) {
+    if (!cases.some((c) => c.state === 'fail')) add('말문클릭 게임 풀이', false, String(e && e.message ? e.message : e).slice(0, 140));
+  } finally { await ctx.close().catch(() => {}); }
+  const fails = cases.filter((c) => c.state === 'fail');
+  return { id: 'mc-game', label: '말문클릭 일반 학습 게임(빈칸 채우기)', kind: 'game', state: fails.length ? 'red' : 'green', ms: Date.now() - t0, total: cases.length, passed: cases.filter((c) => c.ok).length, failed: fails.length, failures: fails.map((c) => ({ name: c.name, detail: c.detail })), cases };
+}
+
+async function testPlayonGame(browser) {
+  const t0 = Date.now();
+  const { cases, add } = makeCases();
+  const { ctx, page, errors } = await newPage(browser, { viewport: { width: 1200, height: 900 } });
+  try {
+    await page.goto(`${GH}/younggo-academy/#/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const card = page.locator('[data-testid="public-demo-card-GAME-003"]').first();
+    const cardSeen = await card.waitFor({ state: 'visible', timeout: 25000 }).then(() => true).catch(() => false);
+    if (cardSeen) { await card.scrollIntoViewIfNeeded().catch(() => {}); await card.click({ force: true, timeout: 6000 }).catch(() => {}); }
+    const dlg = page.locator('[data-testid="demo-trial-dialog"]').first();
+    const dlgSeen = await dlg.waitFor({ state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
+    add('공개 체험 창 열림(GAME-003)', dlgSeen, dlgSeen ? '문법 빈칸 채우기 체험 창' : '체험 창이 열리지 않음');
+    if (!dlgSeen) throw new Error('demo dialog missing');
+    await dlg.locator('[data-testid="demo-start"]').click({ timeout: 6000 });
+    const q1 = await waitUntil(async () => {
+      const t = (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
+      return /\b1\s*\/\s*5\b/.test(t) ? t : null;
+    }, 8000, 300);
+    add('첫 문제 표시', Boolean(q1), q1 ? q1.slice(q1.indexOf('1 / 5'), q1.indexOf('1 / 5') + 60) : '문제가 나타나지 않음');
+    if (!q1) throw new Error('demo question missing');
+    const picked = await page.evaluate(() => {
+      const d = document.querySelector('[data-testid="demo-trial-dialog"]');
+      if (!d) return null;
+      const bs = [...d.querySelectorAll('button')].filter((b) => {
+        const c = b.className || '';
+        return c.includes('rounded-xl') && c.includes('border-2') && !b.disabled && (b.innerText || '').trim() && !/Close|닫기/.test(b.innerText || '');
+      });
+      if (!bs.length) return null;
+      bs[0].click();
+      return bs[0].innerText.trim().slice(0, 30);
+    });
+    const answered = await waitUntil(async () => {
+      const t = (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
+      return /정답|오답|내 답/.test(t) ? t : null;
+    }, 3000, 200);
+    add('정답/오답 피드백 표시', Boolean(answered), answered ? `선택 "${picked || ''}" → ${/오답/.test(answered) ? '오답' : '정답'} 피드백` : '선택 후 피드백이 없음');
+    const nextClicked = await page.evaluate(() => {
+      const d = document.querySelector('[data-testid="demo-trial-dialog"]');
+      if (!d) return null;
+      const b = [...d.querySelectorAll('button')].find((x) => /다음 문제|결과 보기/.test(x.innerText || '') && !x.disabled);
+      if (!b) return null;
+      b.click();
+      return b.innerText.trim().slice(0, 20);
+    });
+    const q2 = await waitUntil(async () => {
+      const t = (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
+      return /\b2\s*\/\s*5\b/.test(t) ? t : null;
+    }, 4000, 300);
+    add('다음 문제 진행', Boolean(nextClicked) && Boolean(q2), q2 ? `${nextClicked} → 2 / 5` : '다음 문제로 넘어가지 않음');
+    add('콘솔 오류 0건', errors.length === 0, errors.slice(0, 2).join(' | '));
+  } catch (e) {
+    if (!cases.some((c) => c.state === 'fail')) add('플레이온 게임 풀이', false, String(e && e.message ? e.message : e).slice(0, 140));
+  } finally { await ctx.close().catch(() => {}); }
+  const fails = cases.filter((c) => c.state === 'fail');
+  return { id: 'pa-game', label: '플레이온 일반 학습 게임(공개 체험 GAME-003)', kind: 'game', state: fails.length ? 'red' : 'green', ms: Date.now() - t0, total: cases.length, passed: cases.filter((c) => c.ok).length, failed: fails.length, failures: fails.map((c) => ({ name: c.name, detail: c.detail })), cases };
+}
+
+/* ── 실행 ───────────────────────────────────────────────────── */
+const ROOM_MODES = [
+  { id: 'bl-solo', key: 'solo', testId: 'solo', label: '배틀링고 방탈출 개인전(1:1)', teamMode: 'solo', teamSize: 0, maxPlayers: 8, joiners: 1 },
+  { id: 'bl-2v2', key: '2v2', testId: '2v2', label: '배틀링고 방탈출 2:2 팀전', teamMode: 'team2v2', teamSize: 2, maxPlayers: 4, joiners: 3 },
+  { id: 'bl-3v3', key: '3v3', testId: '3v3', label: '배틀링고 방탈출 3:3 팀전', teamMode: 'team3v3', teamSize: 3, maxPlayers: 6, joiners: 5 },
+];
+
+const onlyArg = process.argv.slice(2);
+const runMode = onlyArg.length ? onlyArg : null; // 예: node robot/modes-robot.mjs bl-2v2  (손으로 일부만 돌릴 때)
+
+async function main() {
+  const started = Date.now();
+  const stamp = `${nowLabel().replace(/[-: ]/g, '')}${Math.floor(Math.random() * 900 + 100)}`;
+  const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-sandbox', '--mute-audio', '--disable-dev-shm-usage'] });
+  let items = [];
+  try {
+    // 300초 안에 끝나도록 6종을 동시에 돌린다(방 3개는 서로 다른 방 코드라 겹치지 않는다).
+    const jobs = [];
+    for (const cfg of ROOM_MODES) {
+      if (runMode && !runMode.includes(cfg.id)) continue;
+      jobs.push(testEscapeRoomMode(browser, cfg, stamp).then((r) => { console.log(`\n▶ ${cfg.label} → ${r.state === 'green' ? '🟢' : '🔴'} (${r.passed}/${r.total}, ${Math.round(r.ms / 1000)}초)`); return r; }));
+    }
+    if (!runMode || runMode.includes('yg-game')) {
+      jobs.push(testYounggoGame(browser).then((r) => { console.log(`\n▶ 영고 일반 게임 → ${r.state === 'green' ? '🟢' : '🔴'} (${r.passed}/${r.total}, ${Math.round(r.ms / 1000)}초)`); return r; }));
+    }
+    if (!runMode || runMode.includes('mc-game')) {
+      jobs.push(testMalmunGame(browser).then((r) => { console.log(`\n▶ 말문클릭 일반 게임 → ${r.state === 'green' ? '🟢' : '🔴'} (${r.passed}/${r.total}, ${Math.round(r.ms / 1000)}초)`); return r; }));
+    }
+    if (!runMode || runMode.includes('pa-game')) {
+      jobs.push(testPlayonGame(browser).then((r) => { console.log(`\n▶ 플레이온 일반 게임 → ${r.state === 'green' ? '🟢' : '🔴'} (${r.passed}/${r.total}, ${Math.round(r.ms / 1000)}초)`); return r; }));
+    }
+    const order = ['bl-solo', 'bl-2v2', 'bl-3v3', 'yg-game', 'mc-game', 'pa-game'];
+    items = (await Promise.all(jobs)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  } finally {
+    await browser.close().catch(() => {});
+  }
+
+  // 손으로 일부만 돌렸을 때는 기존 full-qa.json 의 modes 를 유지하고 해당 항목만 바꾼다
+  let payload = {};
+  try { payload = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { payload = {}; }
+  let merged = items;
+  if (runMode && payload.modes && Array.isArray(payload.modes.items)) {
+    const byId = new Map(payload.modes.items.map((x) => [x.id, x]));
+    for (const it of items) byId.set(it.id, it);
+    const order = ['bl-solo', 'bl-2v2', 'bl-3v3', 'yg-game', 'mc-game', 'pa-game'];
+    merged = order.map((id) => byId.get(id)).filter(Boolean);
+  }
+  const red = merged.filter((x) => x.state === 'red').length;
+  const amber = merged.filter((x) => x.state === 'amber').length;
+  payload.checked_at = nowKst();
+  payload.checked_at_label = nowLabel();
+  payload.modes = {
+    state: red ? 'red' : (amber ? 'amber' : 'green'),
+    items_total: merged.length,
+    red, amber, green: merged.filter((x) => x.state === 'green').length,
+    items: merged,
+    ms: Date.now() - started,
+    note: '매일 1회 배틀링고 방탈출 1:1/2:2/3:3 실전 방(정원·팀 분배·시작 가드·중계, 테스트 방 즉시 삭제)과 영고·말문클릭·플레이온 일반 학습 게임 1회 풀이 결과입니다.',
+  };
+  const qState = payload.questions?.state || 'green';
+  const mState = payload.modes.state;
+  payload.state = qState === 'red' || mState === 'red' ? 'red' : (qState === 'amber' || mState === 'amber' ? 'amber' : 'green');
+  payload.red = (payload.questions?.red || 0) + red;
+  payload.amber = (payload.questions?.sites || []).filter((x) => x.state === 'amber').length + amber;
+  payload.note = '매일 1회 4개 사이트 전 문항 검수 + 방탈출 1:1/2:2/3:3 실전 모드 + 일반 학습 게임 1회 풀이 결과입니다. 실패가 1건이라도 있으면 관제탑이 🔴 로 바뀝니다.';
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
+  console.log(`\n실전 모드 ${merged.length}종 · 실패 ${red}종 · 저장 ${OUT}`);
+  process.exit(red ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error('modes-robot 실행 오류:', e);
+  process.exit(2);
+});
