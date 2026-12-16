@@ -120,6 +120,30 @@ node robot/merge-play-robot.mjs <폴더>      # 사이트별 play-robot 결과�
   한 사이트·모드라도 실패면 관제탑이 🔴 로 바뀝니다.
 - 테스트 방 말고는 DB를 건드리지 않습니다. 12/19 본 대회 문서(`6b1656b5a577e5fc7dee2f4e`)는 읽지도 쓰지도 않습니다.
 
+
+## 🔍 4대 사이트 문항 품질 검수 탭 (2026-12-17 추가)
+
+관제탑 위쪽 **탭**에서 `🚦 시스템 현황` / `🔍 4대 사이트 문항 검수` 를 오갑니다.
+문항 검수 탭은 `question-audit.json` 을 읽어 사이트별로 **총 문항 수 · 규칙 통과율 · 적발된 문항 카드**를 보여 줍니다.
+카드에는 질문 원문 · 보기 4개(정답 표시) · 적발 사유 · 권장 수정안이 들어가고, 사이트별 필터가 있습니다.
+
+```bash
+node robot/audit-questions.mjs          # ① 규칙 검사 100% + ② AI 의미 검사 → question-audit.json
+GROQ_FREE_API_KEY=$GROQ_FREE_API_KEY node robot/audit-questions.mjs   # AI까지 (Groq 무료 키, vault 명명 비밀)
+AUDIT_AI=0 node robot/audit-questions.mjs        # 규칙만
+AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
+```
+
+- **규칙 검사(전 문항)** — 보기 중복 · 정답이 보기에 없음/여러 개 · 빈 보기 · 정답 미표기 ·
+  반의어/유의어 동시 등장 · 같은 조사 명사 보기(밥을/빵을/물을) · 조사 불일치(을/를) ·
+  같은 문제 다른 정답 등. `fail` 은 고쳐야 할 오류, `warn` 은 복수정답 의심입니다.
+- **AI 의미 검사** — 빈칸·대화·문법 유형은 전부, 나머지는 10% 표본 + 규칙 적발 문항을
+  무료 Groq(`openai/gpt-oss-120b`)에게 "정답 말고도 자연스러운 보기"로 물어 판정합니다.
+  철자 변형(돼요/되요)과 조사 짝(을/를)은 규칙이 정하므로 AI가 '둘 다 된다'고 해도 제외합니다.
+  AI 판정은 참고용이고, 한도(분당 토큰)에 걸리면 그 실행에서 남은 문항은 다음 실행이 이어서 검사합니다(`tmp/audit-ai-cache.json` 캐시).
+- 결과 파일 `question-audit.json` — `{ checked_at, totals, ai, sites:[{ id, label, total, flagged, rule_fail, rule_warn, ai_checked, ai_pending, pass_rate, items[] }] }`.
+- 이 검수는 **읽기만** 합니다. 다른 사이트 저장소는 얕게 받아 읽기만 하고 수정·배포하지 않습니다.
+
 ## 구성
 
 | 파일 | 역할 |
@@ -130,6 +154,9 @@ node robot/merge-play-robot.mjs <폴더>      # 사이트별 play-robot 결과�
 | `snapshot.json` | 마지막 자동 브라우저 점검 기록 |
 | `play-robot.json` | 실전 플레이 로봇(4개 사이트 실플레이) 마지막 결과 |
 | `full-qa.json` | 매일 전 문항 검수 + 1:1·2:2·3:3 실전 모드 + 일반 학습 게임 결과 |
+| `question-audit.json` | 4대 사이트 문항 품질·복수정답 검수 결과 (🔍 문항 검수 탭) |
+| `robot/audit-questions.mjs` | 문항 품질 검수 — 규칙 100% + AI 의미 검사 |
+| `robot/dump-questions.mjs` | 4개 사이트 객관식 문항을 하나의 모양으로 뽑는 도구 |
 | `robot/play-robot.mjs` | 실전 플레이 로봇 — 코스 선택 → 시작 → 이동 → 문제 풀이 → 오답 잠금 → 새로고침 |
 | `robot/qa-questions-robot.mjs` | 4개 사이트 문제은행 전수 검수 로봇(브라우저 없음) |
 | `robot/modes-robot.mjs` | 배틀링고 방탈출 1:1·2:2·3:3 실전 방 + 일반 학습 게임 3종 실전 풀이 |
