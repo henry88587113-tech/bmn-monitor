@@ -148,13 +148,31 @@ AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
 - 결과 파일 `question-audit.json` — `{ checked_at, totals, ai, sites:[{ id, label, total, flagged, rule_fail, rule_warn, ai_checked, ai_pending, pass_rate, items[] }] }`.
 - 이 검수는 **읽기만** 합니다. 다른 사이트 저장소는 얕게 받아 읽기만 하고 수정·배포하지 않습니다.
 
+## 📲 앱 설치(다운로드) 현황 (2026-12-17 추가)
+
+메인 현황 화면 위쪽(빨간 알림 바로 아래)에 **4개 사이트 합계 + 사이트별 + 기기별(안드로이드·아이폰·PC)** 숫자를 큰 글씨로 보여 준다.
+문구: "2026-12-17 적용 이후 설치·실행 기기 수 (1기기 1회)".
+
+| 무엇 | 어디 | 방식 |
+| --- | --- | --- |
+| 세는 코드 | 4개 저장소 `src/lib/appInstallCounter.js` (같은 파일) | 앱 부팅 때 1번 + `appinstalled` 이벤트 |
+| 세는 기준 | 홈 화면 앱으로 열림(`display-mode: standalone` · iOS `navigator.standalone`) 또는 설치 직후(`appinstalled`) | 앱 부팅 때 1번 |
+| 기기 문서 | Firestore `playon-academy` → `app_installs/{site}_{device_id}` | `exists:false` 로만 생성 → 같은 기기면 409 |
+| 사이트 합계 | 같은 프로젝트 → `app_stats/{site}` (`count`·`android`·`ios`·`desktop`·`updated_at`) | 기기 문서 생성과 **한 커밋**에서 +1 (생성이 409면 합계도 안 오름) |
+| 관제탑 읽기 | `app_stats` 문서 4개만 | 설치 기기가 수천 대가 돼도 읽기 4건 |
+
+- 1기기 1회는 서버에서 보장된다: 문서 ID 가 `{site}_{device_id}` 이고 '없을 때만 만들기'라서, 브라우저 저장소를 지우고 다시 시도해도 두 번 세지 않는다.
+- 일반 브라우저 방문(설치 아님)과 `localhost` 에서는 아무 것도 보내지 않는다.
+- 검증 스크립트: `/workspace/work/shared/verify-installs.mjs`(실브라우저 4개 사이트) · `verify-installs-unit.mjs`(standalone 경로) · `cleanup-installs.mjs`(검증 데이터 삭제).
+- Firestore 규칙은 기존 그대로다(읽기 공개, 쓰기는 로그인 세션 — 방문자에게 보이지 않는 익명 세션 사용). 덕분에 `app_installs` 원본(device_id·UA)도 공개 읽기다. 규칙을 배포할 수 있게 되면 `app_installs` 읽기는 막고 `app_stats` 만 공개하는 게 좋다.
+
 ## 구성
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 관제탑 화면 (6개 영역 · 28개 항목 실시간 점검, 모의 고장 테스트) |
+| `index.html` | 관제탑 화면 (6개 영역 · 28개 항목 실시간 점검, 모의 고장 테스트, 📲 앱 설치 현황) |
 | `manifest.json` | PWA 설치 정보 (이름·아이콘·`start_url`·`scope`) |
-| `sw.js` | 서비스워커 — 껍데기만 캐시, 점검 대상 요청과 `*.json` 상태는 가로채지 않음(v2) |
+| `sw.js` | 서비스워커 — 껍데기만 캐시, 점검 대상 요청과 `*.json` 상태는 가로채지 않음(v3) |
 | `snapshot.json` | 마지막 자동 브라우저 점검 기록 |
 | `play-robot.json` | 실전 플레이 로봇(4개 사이트 실플레이) 마지막 결과 |
 | `full-qa.json` | 매일 전 문항 검수 + 1:1·2:2·3:3 실전 모드 + 일반 학습 게임 결과 |
