@@ -1627,49 +1627,37 @@
     { id: 'ios', label: '아이폰', ico: '🍎' },
     { id: 'desktop', label: 'PC', ico: '💻' }
   ];
-  var INST_PAGE = 300;
-  var INST_MAX = 1500;
+  var INST_STATS = 'app_stats';
 
   function instNum(n) {
     var v = Number(n) || 0;
     try { return v.toLocaleString('ko-KR'); } catch (e) { return String(v); }
   }
 
+  /* 합계는 app_stats/{site} 문서 4개(숫자만)만 읽는다 — 설치 기기가 늘어도 읽기 비용이 그대로다.
+     (기기별 원본은 app_installs 에 남아 있지만 관제탑은 매번 세지 않는다) */
   function loadInstalls() {
-    var acc = [];
-    var page = function (token) {
-      var url = ISSUE_BASE + '/app_installs?pageSize=' + INST_PAGE + '&key=' + FB.playon.key +
-        (token ? '&pageToken=' + encodeURIComponent(token) : '');
-      return req(url, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
-        if (!r.res) throw new Error(errText(r));
-        if (!r.res.ok) throw new Error('HTTP ' + r.res.status);
-        return r.res.json().catch(function () { return {}; });
-      }).then(function (j) {
-        var docs = (j && j.documents) || [];
-        for (var i = 0; i < docs.length; i++) {
-          var f = docs[i].fields || {};
-          acc.push({
-            site: (f.site && f.site.stringValue) || '',
-            platform: (f.platform && f.platform.stringValue) || 'desktop',
-            ts: Date.parse((f.created_at && f.created_at.timestampValue) || '') || 0
-          });
-        }
-        if (j && j.nextPageToken && acc.length < INST_MAX) return page(j.nextPageToken);
-        return acc;
-      });
-    };
-    return page('').then(function (docs) {
-      var bySite = {}, byPlat = { android: 0, ios: 0, desktop: 0 }, last = 0;
-      docs.forEach(function (d) {
-        if (!d.site) return;
-        bySite[d.site] = (bySite[d.site] || 0) + 1;
-        var p = byPlat[d.platform] == null ? 'desktop' : d.platform;
-        byPlat[p] = (byPlat[p] || 0) + 1;
-        if (d.ts > last) last = d.ts;
+    var url = ISSUE_BASE + '/' + INST_STATS + '?pageSize=20&key=' + FB.playon.key;
+    return req(url, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (!r.res) throw new Error(errText(r));
+      if (!r.res.ok) throw new Error('HTTP ' + r.res.status);
+      return r.res.json().catch(function () { return {}; });
+    }).then(function (j) {
+      var bySite = {}, byPlat = { android: 0, ios: 0, desktop: 0 }, total = 0, last = 0;
+      var num = function (f) { return Number((f && (f.integerValue || f.doubleValue)) || 0); };
+      ((j && j.documents) || []).forEach(function (d) {
+        var f = d.fields || {};
+        var id = String(d.name || '').split('/').pop();
+        var n = num(f.count);
+        bySite[id] = n;
+        total += n;
+        INST_PLATS.forEach(function (p) { byPlat[p.id] += num(f[p.id]); });
+        var t = Date.parse((f.updated_at && f.updated_at.timestampValue) || '') || 0;
+        if (t > last) last = t;
       });
       state.installs = {
-        loaded: true, total: docs.length, bySite: bySite, byPlat: byPlat,
-        last: last, at: Date.now(), error: '', capped: docs.length >= INST_MAX
+        loaded: true, total: total, bySite: bySite, byPlat: byPlat,
+        last: last, at: Date.now(), error: '', capped: false
       };
       renderInstalls();
       return state.installs;
@@ -1712,8 +1700,7 @@
     }
     if (whenEl) {
       whenEl.textContent = (st.at ? '마지막 집계 ' + hhmmss(new Date(st.at)) : '') +
-        (st.last ? ' · 최근 설치 ' + esc(mmddhhmm(new Date(st.last).toISOString())) : '') +
-        (st.capped ? ' · 최근 ' + instNum(INST_MAX) + '건까지만 집계' : '');
+        (st.last ? ' · 최근 설치 ' + esc(mmddhhmm(new Date(st.last).toISOString())) : '');
     }
   }
 
