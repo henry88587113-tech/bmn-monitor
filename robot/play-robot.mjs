@@ -527,10 +527,19 @@ async function answerQuiz(page, quiz, { wrong }) {
       }
       return await clickFirst(page, '[data-testid="escape-quiz-submit"]');
     }
-    const opts = page.locator('[data-testid="escape-quiz-option"]');
-    // 보기 버튼 안에 번호 배지(1·2·3)가 같이 들어 있는 사이트가 있어(배틀링고),
-    // 보기 글자가 그대로 들어 있는 data-choice 를 먼저 읽는다.
-    const texts = await opts.evaluateAll((els) => els.map((el) => el.getAttribute('data-choice') ?? el.textContent));
+    // 보기 버튼의 data-testid 는 사이트마다 다르다.
+    //  · 영고·말문클릭: escape-quiz-option (고정)
+    //  · 플레이온: escape-quiz-option-0·1·2… (2026-12-17 중계 개편 때 번호가 붙었다)
+    //  → 앞부분 일치(^=)로 모두 잡는다.
+    const opts = page.locator('[data-testid^="escape-quiz-option"]');
+    // 보기 버튼 안에 번호 배지(1·2·3)가 같이 들어 있는 사이트가 있어(배틀링고·플레이온),
+    // 보기 글자가 그대로 들어 있는 data-choice 를 먼저 읽고, 없으면 마지막 span(보기 글자)을 쓴다.
+    const texts = await opts.evaluateAll((els) => els.map((el) => {
+      const choice = el.getAttribute('data-choice');
+      if (choice != null) return choice;
+      const spans = [...el.querySelectorAll('span')];
+      return (spans.length ? spans[spans.length - 1].textContent : el.textContent) || '';
+    }));
     const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
     let idx;
     if (wrong) {
