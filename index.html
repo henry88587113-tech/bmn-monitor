@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v2" />
+<meta name="monitor-version" content="bmn-monitor-v3" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
 <!-- 폰 홈 화면 설치(PWA) — 영업센터 앱과 별개로 설치된다 -->
@@ -201,6 +201,29 @@
   .snap-list b{color:var(--ink);font-weight:800}
   .stale{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--amber-bg);border-left:3px solid var(--amber);font-size:11.5px;font-weight:800;color:#8a5300}
 
+  /* ── 📲 앱 설치(다운로드) 현황 ─────────── */
+  .inst-total{display:flex;flex-direction:column;align-items:center;padding:15px 14px 4px;background:linear-gradient(180deg,#f1fbf7,#fff)}
+  .inst-total .it-l{font-size:11.5px;font-weight:900;color:#0e6e54;letter-spacing:-.2px}
+  .inst-total b{font-size:46px;line-height:1.08;font-weight:900;letter-spacing:-2.4px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .inst-total .it-u{font-size:11.5px;font-weight:900;color:var(--ink2);margin-top:1px}
+  .inst-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px 12px 4px}
+  .it-cell{background:#fff;border:1.5px solid #eaf0f7;border-radius:13px;padding:9px 3px 8px;text-align:center;min-width:0}
+  .it-cell .ic{font-size:15px;line-height:1}
+  .it-cell b{display:block;font-size:23px;font-weight:900;letter-spacing:-1.1px;color:var(--ink);font-variant-numeric:tabular-nums;margin:1px 0 1px}
+  .it-cell small{display:block;font-size:9.5px;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inst-plat{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+  .inst-plat .chip{font-size:10.5px;font-weight:800}
+  .inst-note{font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.55;margin:9px 12px 0}
+  .inst-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px}
+  .inst-foot button{border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:900;font-size:11.5px;padding:8px 11px;cursor:pointer}
+  .inst-foot span{font-size:10.5px;color:#94a3b8;font-weight:700}
+  .inst[data-empty="1"] .inst-total b{color:#94a3b8;font-size:30px;letter-spacing:-1px}
+  @media(max-width:360px){
+    .it-cell b{font-size:19px}
+    .it-cell small{font-size:8.5px}
+    .inst-total b{font-size:38px}
+  }
+
   footer{text-align:center;font-size:10.5px;color:#8a99ad;font-weight:700;padding:16px 10px 6px;line-height:1.7}
   footer b{color:#5a6b82}
 
@@ -353,6 +376,35 @@
     </div>
 
     <div class="alerts hidden" id="alertList"></div>
+
+    <!-- 📲 앱 설치(다운로드) 현황 — 4개 사이트 홈 화면 설치·설치형 앱 실행 -->
+    <section class="card inst" id="instCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">📲</span>
+        <div class="c-name">
+          <b>앱 설치(다운로드) 현황</b>
+          <small>홈 화면에 깔아서 연 기기 수 · 4개 사이트</small>
+        </div>
+        <span class="pill" data-state="gray" id="instPill">불러오는 중</span>
+      </div>
+      <div class="inst-total">
+        <span class="it-l">4개 사이트 합계</span>
+        <b id="instTotal">—</b>
+        <span class="it-u">대 (기기)</span>
+      </div>
+      <div class="inst-grid" id="instGrid">
+        <div class="it-cell"><span class="ic">🥊</span><b id="inst-battlelingo">—</b><small>배틀링고</small></div>
+        <div class="it-cell"><span class="ic">🎓</span><b id="inst-younggo">—</b><small>영고</small></div>
+        <div class="it-cell"><span class="ic">👆</span><b id="inst-malmun">—</b><small>말문클릭</small></div>
+        <div class="it-cell"><span class="ic">🏫</span><b id="inst-playon">—</b><small>플레이온</small></div>
+      </div>
+      <div class="inst-plat" id="instPlat"><span class="chip">기기별 집계 준비 중…</span></div>
+      <p class="inst-note">"2026-12-17 적용 이후 설치·실행 기기 수 (1기기 1회)" — 같은 기기에서 여러 번 열어도 사이트마다 1번만 셉니다.</p>
+      <div class="inst-foot">
+        <button type="button" id="instRefresh">↻ 숫자 새로고침</button>
+        <span id="instWhen">—</span>
+      </div>
+    </section>
 
     <div class="actions">
       <button class="btn btn-primary" id="checkBtn" type="button">🔍 지금 전체 점검</button>
@@ -615,6 +667,7 @@
     playRobot: null,  // play-robot.json (실전 플레이 로봇 결과)
     fullQa: null,     // full-qa.json (매일 전 문항 · 1:1·2:2·3:3 자동 검수 결과)
     issues: { loaded: false, runtime: [], reports: [], error: '' },
+    installs: { loaded: false, total: 0, bySite: {}, byPlat: {}, last: 0, at: 0, error: '', capped: false },
     audit: null,      // question-audit.json (4대 사이트 문항 품질 검수)
     auditFilter: 'all',
     auditShown: 20,
@@ -1560,6 +1613,110 @@
     });
   }
 
+  /* ── 📲 앱 설치(다운로드) 현황 (Firestore playon-academy · app_installs) ──
+     4개 사이트가 설치 1건마다 남기는 문서를 읽어 사이트별·기기별로 센다.
+     문서 ID 가 `{site}_{device_id}` 라서 서버에서 1기기 1회가 이미 보장된다. */
+  var INST_SITES = [
+    { id: 'battlelingo', label: '배틀링고' },
+    { id: 'younggo', label: '영고' },
+    { id: 'malmun', label: '말문클릭' },
+    { id: 'playon', label: '플레이온' }
+  ];
+  var INST_PLATS = [
+    { id: 'android', label: '안드로이드', ico: '📱' },
+    { id: 'ios', label: '아이폰', ico: '🍎' },
+    { id: 'desktop', label: 'PC', ico: '💻' }
+  ];
+  var INST_PAGE = 300;
+  var INST_MAX = 1500;
+
+  function instNum(n) {
+    var v = Number(n) || 0;
+    try { return v.toLocaleString('ko-KR'); } catch (e) { return String(v); }
+  }
+
+  function loadInstalls() {
+    var acc = [];
+    var page = function (token) {
+      var url = ISSUE_BASE + '/app_installs?pageSize=' + INST_PAGE + '&key=' + FB.playon.key +
+        (token ? '&pageToken=' + encodeURIComponent(token) : '');
+      return req(url, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+        if (!r.res) throw new Error(errText(r));
+        if (!r.res.ok) throw new Error('HTTP ' + r.res.status);
+        return r.res.json().catch(function () { return {}; });
+      }).then(function (j) {
+        var docs = (j && j.documents) || [];
+        for (var i = 0; i < docs.length; i++) {
+          var f = docs[i].fields || {};
+          acc.push({
+            site: (f.site && f.site.stringValue) || '',
+            platform: (f.platform && f.platform.stringValue) || 'desktop',
+            ts: Date.parse((f.created_at && f.created_at.timestampValue) || '') || 0
+          });
+        }
+        if (j && j.nextPageToken && acc.length < INST_MAX) return page(j.nextPageToken);
+        return acc;
+      });
+    };
+    return page('').then(function (docs) {
+      var bySite = {}, byPlat = { android: 0, ios: 0, desktop: 0 }, last = 0;
+      docs.forEach(function (d) {
+        if (!d.site) return;
+        bySite[d.site] = (bySite[d.site] || 0) + 1;
+        var p = byPlat[d.platform] == null ? 'desktop' : d.platform;
+        byPlat[p] = (byPlat[p] || 0) + 1;
+        if (d.ts > last) last = d.ts;
+      });
+      state.installs = {
+        loaded: true, total: docs.length, bySite: bySite, byPlat: byPlat,
+        last: last, at: Date.now(), error: '', capped: docs.length >= INST_MAX
+      };
+      renderInstalls();
+      return state.installs;
+    }, function (e) {
+      state.installs = {
+        loaded: false, total: 0, bySite: {}, byPlat: {}, last: 0, at: 0,
+        error: String((e && e.message) || e), capped: false
+      };
+      renderInstalls();
+      return state.installs;
+    });
+  }
+
+  function renderInstalls() {
+    var st = state.installs;
+    var pill = $('instPill'), card = $('instCard'), totalEl = $('instTotal'), platEl = $('instPlat'), whenEl = $('instWhen');
+    if (!pill || !card) return;
+    if (!st.loaded) {
+      pill.setAttribute('data-state', st.error ? 'red' : 'gray');
+      pill.textContent = st.error ? '읽지 못함' : '불러오는 중';
+      if (totalEl) totalEl.textContent = '—';
+      INST_SITES.forEach(function (s) { var el = $('inst-' + s.id); if (el) el.textContent = '—'; });
+      if (platEl) platEl.innerHTML = '<span class="chip">' + (st.error ? '설치 기록을 읽지 못했습니다' : '기기별 집계 준비 중…') + '</span>';
+      if (whenEl) whenEl.textContent = st.error ? ('오류: ' + esc(st.error)) : '—';
+      return;
+    }
+    var total = st.total || 0;
+    card.setAttribute('data-empty', total ? '0' : '1');
+    if (totalEl) totalEl.textContent = instNum(total);
+    INST_SITES.forEach(function (s) {
+      var el = $('inst-' + s.id);
+      if (el) el.textContent = instNum(st.bySite[s.id] || 0);
+    });
+    pill.setAttribute('data-state', total ? 'green' : 'gray');
+    pill.textContent = total ? ('합계 ' + instNum(total) + '대') : '아직 0대';
+    if (platEl) {
+      platEl.innerHTML = INST_PLATS.map(function (p) {
+        return '<span class="chip">' + p.ico + ' ' + p.label + ' ' + instNum(st.byPlat[p.id] || 0) + '</span>';
+      }).join('');
+    }
+    if (whenEl) {
+      whenEl.textContent = (st.at ? '마지막 집계 ' + hhmmss(new Date(st.at)) : '') +
+        (st.last ? ' · 최근 설치 ' + esc(mmddhhmm(new Date(st.last).toISOString())) : '') +
+        (st.capped ? ' · 최근 ' + instNum(INST_MAX) + '건까지만 집계' : '');
+    }
+  }
+
   /** JSON·Firestore 를 읽은 뒤 해당 카드 항목만 다시 계산해 화면에 반영한다 */
   function refreshDerivedChecks() {
     allChecks().forEach(function (c) {
@@ -1806,12 +1963,13 @@
     if (btn) applyFault(btn.getAttribute('data-fault'));
   });
   $('installBtnTop').addEventListener('click', handleInstallClick);
+  if ($('instRefresh')) $('instRefresh').addEventListener('click', function () { loadInstalls().then(function () { toast('📲 설치 숫자를 새로 읽었습니다.'); }); });
   $('ihOk').addEventListener('click', closeInstallHelp);
   $('ihBack').addEventListener('click', closeInstallHelp);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeInstallHelp(); closeFaultSheet(); }
   });
-  $('verNote').textContent = 'v2 · ' + (document.querySelector('meta[name="monitor-version"]') || {}).content;
+  $('verNote').textContent = 'v3 · ' + (document.querySelector('meta[name="monitor-version"]') || {}).content;
 
   window.addEventListener('online', function () {
     state.offline = false;
@@ -1830,7 +1988,7 @@
     if (ack > 0) state.issueAck = ack;
   } catch (e) {}
   // 로봇 결과·사용자 오류를 먼저 읽어 두고, 스냅샷 → 실시간 점검 순서로 진행한다.
-  Promise.all([loadPlayRobot(), loadFullQa(), loadIssues(), loadAudit()]).then(function () {
+  Promise.all([loadPlayRobot(), loadFullQa(), loadIssues(), loadInstalls(), loadAudit()]).then(function () {
     return loadSnapshot();
   }).then(function () {
     return runAll();
@@ -1842,6 +2000,7 @@
   setInterval(function () {
     if (document.visibilityState !== 'visible') return;
     loadIssues();
+    loadInstalls();
   }, 90 * 1000);
 
   // 5분마다 자동 점검 (화면을 보고 있을 때만)
