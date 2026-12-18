@@ -517,11 +517,40 @@ async function playEscape(browser, id, cfg) {
         }
 
         // 영고·말문클릭·플레이온 — 오답 피드백 창이 스스로 닫히는 순간이 잠금 해제 시점이다(1.5초)
+        //  · 2026-12-18(#40086)부터 혼자 공부(솔로)에서는 오답 창이 저절로 닫히지 않고
+        //    [확인](escape-quiz-confirm)을 누를 때까지 정답·해설이 유지된다.
+        //    → [확인] 버튼이 보이면 1.3초 넘게 창이 유지되는지 본 뒤 [확인]을 눌러 닫고,
+        //      누른 뒤 1.5초 안에 창이 닫히는지(잠금 해제)를 잰다.
+        //  · [확인] 버튼이 아직 없는 사이트는 예전처럼 스스로 닫히는 시간을 잰다.
         let closedAt = null;
+        let confirmSeen = false;
+        let keptUntilConfirm = false;
+        let confirmCloseMs = null;
         while (Date.now() - wrongClickAt < 5500) {
           await page.waitForTimeout(100);
           if (!(await quizVisible(page))) { closedAt = Date.now(); break; }
+          const confirmEl = page.locator('[data-testid="escape-quiz-confirm"]').first();
+          const hasConfirm = (await confirmEl.count().catch(() => 0)) > 0;
+          if (hasConfirm && !confirmSeen) {
+            confirmSeen = true;
+            wrongLock.confirmShownMs = Date.now() - wrongClickAt;
+          }
+          if (confirmSeen && Date.now() - wrongClickAt >= 1300) {
+            keptUntilConfirm = await quizVisible(page); // [확인] 전까지 자동으로 닫히지 않았나
+            const confirmClickAt = Date.now();
+            await confirmEl.click({ timeout: 3000 }).catch(async () => {
+              await page.evaluate(() => document.querySelector('[data-testid="escape-quiz-confirm"]')?.click());
+            });
+            for (let i = 0; i < 25; i += 1) {
+              await page.waitForTimeout(60);
+              if (!(await quizVisible(page))) { closedAt = Date.now(); confirmCloseMs = closedAt - confirmClickAt; break; }
+            }
+            break;
+          }
         }
+        wrongLock.confirmSeen = confirmSeen;
+        wrongLock.keptUntilConfirm = keptUntilConfirm;
+        wrongLock.confirmCloseMs = confirmCloseMs;
         wrongLock.closeMs = closedAt ? closedAt - wrongClickAt : null;
         if (process.env.DEBUG_ROBOT) console.log('      · wrongLock(modalClose)', JSON.stringify(wrongLock));
         if (!closedAt) {
@@ -590,7 +619,12 @@ async function playEscape(browser, id, cfg) {
         }
         add('잠금 해제 후 재도전', !!wrongLock.retryOk, wrongLock.retryOk ? '잠금 해제 뒤 정답을 다시 눌러 진행됨' : '잠금 해제 뒤 정답을 다시 눌러도 진행되지 않음');
       } else {
-        if (wrongLock.closeMs == null) {
+        if (wrongLock.confirmSeen) {
+          add('오답 공부 모드: [확인] 전까지 해설 유지', wrongLock.keptUntilConfirm && wrongLock.confirmShownMs <= 2500,
+            wrongLock.keptUntilConfirm ? `오답 뒤 ${(wrongLock.confirmShownMs / 1000).toFixed(1)}초에 [확인] 표시 · 1.3초 넘게 해설 창 유지` : '오답 창이 [확인] 전에 닫힘');
+          add('오답 후 1.5초 잠금 해제', wrongLock.confirmCloseMs != null && wrongLock.confirmCloseMs <= 1500,
+            wrongLock.confirmCloseMs != null ? `[확인]을 누른 뒤 ${(wrongLock.confirmCloseMs / 1000).toFixed(2)}초 만에 창이 닫힘(잠금 해제)` : '[확인]을 눌러도 오답 창이 닫히지 않음');
+        } else if (wrongLock.closeMs == null) {
           add('오답 후 1.5초 잠금 해제', false, `오답 뒤 ${HARD_MS / 1000}초가 지나도 오답 창이 닫히지 않음(잠금 해제 안 됨)${clickNote}`);
         } else if (wrongLock.closeMs > LIMIT_MS) {
           add('오답 후 1.5초 잠금 해제', false, `오답 창이 ${(wrongLock.closeMs / 1000).toFixed(1)}초에야 닫힘 — 1.5초 기준 초과${wrongLock.closeMs >= HARD_MS ? ` (${HARD_MS / 1000}초 이상 갇힘)` : ''}${clickNote}`);
@@ -786,6 +820,13 @@ async function answerQuiz(page, quiz, { wrong }) {
  * 사이트마다 닫는 방식이 달라 순서대로 시도한다: 다음 문제 → 닫기 → 확인(submit) 재클릭.
  */
 async function closeQuiz(page) {
+  // 2026-12-18(#40086) 혼자 공부 오답 창은 [확인](escape-quiz-confirm)을 눌러야 닫힌다
+  const confirmEl = page.locator('[data-testid="escape-quiz-confirm"]').first();
+  if (await confirmEl.count()) {
+    await confirmEl.click({ timeout: 5000 }).catch(async () => { await page.evaluate(() => document.querySelector('[data-testid="escape-quiz-confirm"]')?.click()); });
+    await page.waitForTimeout(200);
+    if (!(await page.locator('[data-testid="escape-quiz"]').count())) return;
+  }
   for (const sel of ['[data-testid="escape-quiz-next"]', '[data-testid="escape-quiz-close"]']) {
     const el = page.locator(sel).first();
     if (await el.count()) {
