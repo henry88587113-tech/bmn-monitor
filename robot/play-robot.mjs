@@ -13,15 +13,22 @@
  *      (첫 화면이 25초 안에 안 뜨면 한 번 더 열어 본다 — 일시적인 CDN·빈 화면으로
  *       관제탑이 빨개지지 않게. 두 번 다 안 뜨면 문서 HTTP 코드·#root 상태·번들 실패를 함께 남긴다)
  *   2) 시작 확인 — HUD 가 0/문개수 로 뜨고 미로가 그려진다
+ *      · 첫 문이 출발 칸 바로 옆(실제 통로 1칸)에 붙어 있지 않은지 — 미로 벽을 따라 BFS 로 실제 칸수를 센다
+ *      · 문제 제한시간이 45초 이상인지(영고·말문클릭·플레이온) / 연습 모드는 무제한인지(배틀링고)
  *   3) 이동 — 실제 키(←↑→↓)로 걷는다. 걷는 동안 미로가 다시 만들어지지 않는지(0깜박임) 서명 비교
  *   4) 문제 풀이 — 잠긴 문에 닿아 열린 문제를 정답으로 풀고, 문이 실제로 열리는지(HUD 증가) 확인
- *   5) 오답 잠금 — 일부러 틀려 5초 잠금 안내가 뜨고 문이 열리지 않는지 확인
+ *   5) 오답 1회 — 첫 문에서 일부러 틀려(오답 피드백 표시·문 안 열림 확인)
+ *      **오답 피드백 뒤 1.5초 안에 잠금이 풀리고 다시 풀 수 있는지** 확인한다.
+ *      (5초 이상 갇히면 🔴 FAIL — 2026-12-18 사이트 수정: 5초 → 1.5초)
  *   6) 새로고침 — 페이지를 새로 열어 앱이 정상 기동하고 새 판이 0/N 로 시작하는지 확인
+ *   7) 로그인 안쪽 — 각 사이트 QA/데모 계정으로 로그인해 마이페이지·학습/게임 이력·
+ *      오답노트(망각곡선)·플레이온 학원 포털을 1회씩 방문하고 콘솔 에러 0건·주요 카드 렌더링을 확인
  *
- * 네 사이트 모두 같은 14개 항목으로 점검한다. 배틀링고는 로그인 없이 열리는
+ * 네 사이트 모두 같은 방탈출 항목으로 점검한다. 배틀링고는 로그인 없이 열리는
  * 연습 모드(`/battlelingo-app/escape/practice?e2e=1`)로 방탈출을 실제로 플레이하고,
  * 이어서 공개 화면(홈·battlelingo.com·/1219)과 🐛 버그 신고 버튼까지 확인한다.
- * (대회 방 만들기·참가는 로그인 필요 그대로 — 로봇은 연습 모드만 쓴다. DB 쓰기 없음)
+ * 로그인 안쪽 점검은 battlelingo-app(GitHub Pages)의 QA 계정만 쓴다 —
+ * 12/19 본 대회(battlelingo.com, 6b1656b5a577e5fc7dee2f4e)는 읽지도 쓰지도 않는다.)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,6 +54,7 @@ const SITES = {
     startTestId: 'escape-start',
     courseLabel: '초등',
     requirePage: 'escape-page',
+    insideCheck: checkInsideYounggo,
   },
   malmun: {
     label: '말문클릭 방탈출',
@@ -56,6 +64,7 @@ const SITES = {
     startTestId: 'escape-solo-start',
     courseLabel: '입문',
     requirePage: 'escape-setup',
+    insideCheck: checkInsideMalmun,
   },
   playon: {
     label: '플레이온 방탈출',
@@ -65,6 +74,7 @@ const SITES = {
     startTestId: 'escape-solo-start',
     courseLabel: '초등',
     requirePage: 'escape-setup',
+    insideCheck: checkInsidePlayon,
   },
   battlelingo: {
     label: '배틀링고 방탈출',
@@ -82,6 +92,11 @@ const SITES = {
     // Firebase 를 끊으면 배틀링고 앱이 화면을 못 그린다(로그인 상태 확인이 먼저다).
     // 연습 모드는 DB 읽기·쓰기가 없으므로 그대로 두고 연다.
     allowFirebase: true,
+    // 배틀링고 방탈출은 오답 뒤 피드백 창을 닫지 않고 같은 창에서 1.5초 잠금(보기 disabled)이 풀린다
+    wrongKeepsModalOpen: true,
+    // 연습 모드는 문제 제한시간이 없다(무제한)
+    unlimitedQuizTime: true,
+    insideCheck: checkInsideBattlelingo,
     publicChecks: {
       url: 'https://henry88587113-tech.github.io/battlelingo-app/',
       extra: ['https://battlelingo.com/', 'https://battlelingo.com/1219'],
@@ -102,7 +117,12 @@ async function quizVisible(page) {
   return page.locator('[data-testid="escape-quiz"]').first().isVisible().catch(() => false);
 }
 
-/** 문제 창이 닫힐 때까지 짧게 기다린다(잠금 시간 5초를 넘기지 않게 하기 위해) */
+/** 요소가 없으면 기다리지 않고 빈 문자열 — page.textContent 는 요소를 15초까지 기다리므로 안 된다 */
+async function textIfAny(page, selector) {
+  return (await page.evaluate((sel) => document.querySelector(sel)?.textContent || '', selector).catch(() => '')).replace(/\s+/g, ' ').trim();
+}
+
+/** 문제 창이 닫힐 때까지 짧게 기다린다 */
 async function waitQuizClosed(page, maxMs = 4000) {
   const t0 = Date.now();
   while (Date.now() - t0 < maxMs) {
@@ -110,6 +130,96 @@ async function waitQuizClosed(page, maxMs = 4000) {
     await page.waitForTimeout(200);
   }
   return !(await quizVisible(page));
+}
+
+/**
+ * 첫 문까지 '실제 통로를 따라 걷는 칸수'(BFS) 와 맨해튼 거리를 잰다.
+ *  - 출발 칸은 시작 직후 상태의 pos (영고·말문클릭·플레이온 (0,0), 배틀링고 (1,1))
+ *  - 미로 칸의 n/e/s/w 는 true = 벽 (네 사이트 공통 형식)
+ *  - '바로 옆' 판정은 실제로 1칸 만에 막히는지(통로 칸수) 로 본다 — 미로가 ㄱ자로 돌아오면
+ *    좌표 맨해튼 거리는 1이어도 벽에 막혀 3칸을 걸어야 닿는 판이 있어서다(상세에 둘 다 적는다)
+ */
+async function doorDistanceInfo(page, hook) {
+  return page.evaluate((h) => {
+    const api = window[h];
+    const st = api?.state?.();
+    const lvl = api?.level?.();
+    if (!st || !lvl) return null;
+    const cols = Number(lvl.cols) || 0;
+    const rows = Number(lvl.rows) || 0;
+    const start = { x: st.pos?.x ?? 0, y: st.pos?.y ?? 0 };
+    const cells = lvl.cells || [];
+    const byPos = new Map();
+    for (const c of cells) byPos.set(`${c.x},${c.y}`, c);
+    const key = (x, y) => `${x},${y}`;
+    const dist = new Map([[key(start.x, start.y), 0]]);
+    const queue = [[start.x, start.y]];
+    const dirs = [['n', 0, -1], ['e', 1, 0], ['s', 0, 1], ['w', -1, 0]];
+    for (let i = 0; i < queue.length; i += 1) {
+      const [x, y] = queue[i];
+      const d = dist.get(key(x, y));
+      const cell = byPos.get(key(x, y));
+      if (!cell) continue;
+      for (const [dir, dx, dy] of dirs) {
+        if (cell[dir]) continue; // 벽
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const k = key(nx, ny);
+        if (dist.has(k)) continue;
+        dist.set(k, d + 1);
+        queue.push([nx, ny]);
+      }
+    }
+    const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+    const doors = (lvl.doors || []).map((d) => ({
+      id: d.id, x: d.x, y: d.y,
+      steps: dist.has(key(d.x, d.y)) ? dist.get(key(d.x, d.y)) : null,
+      manhattan: manhattan(d, start),
+    }));
+    const reachable = doors.filter((d) => d.steps != null);
+    const nearest = [...reachable].sort((a, b) => a.steps - b.steps || a.manhattan - b.manhattan)[0] || null;
+    const closestMan = [...doors].sort((a, b) => a.manhattan - b.manhattan)[0] || null;
+    return { start, nearest, closestMan, total: doors.length };
+  }, hook).catch(() => null);
+}
+
+/** 문제 창의 제한시간(초)을 훅 상태와 화면 타이머(data-total)에서 읽는다 */
+async function quizTimeLimitInfo(page, hook) {
+  const data = await page.evaluate((h) => {
+    const st = window[h]?.state?.();
+    const lvl = window[h]?.level?.();
+    const q = st?.quiz || {};
+    return {
+      seconds: q.seconds ?? null,
+      deadline: q.deadline ?? null,
+      metaSeconds: lvl?.meta?.quizSeconds ?? null,
+    };
+  }, hook).catch(() => ({}));
+  const timer = page.locator('[data-testid="escape-quiz-time"], [data-testid="escape-quiz-timer"]').first();
+  const hasTimer = (await timer.count()) > 0 && (await timer.isVisible().catch(() => false));
+  let domTotal = null;
+  if (hasTimer) {
+    const raw = await timer.getAttribute('data-total').catch(() => null);
+    const n = Number(raw);
+    if (Number.isFinite(n) && n > 0) domTotal = n;
+  }
+  return { hasTimer, domTotal, ...data };
+}
+
+/** 콘솔 오류 중 '점검과 무관한 소음'인지 판단(네트워크 차단·Firebase 연결 끊김·GitHub Pages SPA 404 대체 문서) */
+function isNoiseConsoleError(text, locationUrl, pageUrl) {
+  const t = String(text || '');
+  if (/ERR_FAILED|ERR_BLOCKED|firestore|identitytoolkit|net::/i.test(t)) return true;
+  if (locationUrl && /(firestore\.googleapis\.com|identitytoolkit\.googleapis\.com)/i.test(locationUrl)) return true;
+  if (/status of 404/i.test(t)) {
+    try {
+      const failed = new URL(locationUrl);
+      const cur = new URL(pageUrl);
+      if (failed.origin === cur.origin && failed.pathname === cur.pathname) return true;
+    } catch { /* 주소를 못 읽으면 오류로 남긴다 */ }
+  }
+  return false;
 }
 
 /** 훅으로 '아직 안 연 가장 가까운 문' 방향 한 칸을 계산한다 */
@@ -256,6 +366,19 @@ async function playEscape(browser, id, cfg) {
     const sig0 = sig(level0);
     add('미로 생성', !!sig0, `미로 서명 ${sig0.length}자`);
 
+    // 첫 문이 출발 칸 바로 옆(실제 통로 1칸)에 붙어 있지 않은지 — 2026-12-18 사이트 수정 확인
+    const distInfo = await doorDistanceInfo(page, cfg.hook);
+    if (distInfo?.nearest) {
+      const d = distInfo.nearest;
+      const okDoor = d.steps != null && d.steps >= 2;
+      let doorDetail = `첫 문 ${d.id} (${d.x},${d.y}) — 출발 (${distInfo.start.x},${distInfo.start.y})에서 실제 ${d.steps == null ? '?' : d.steps}칸 · 맨해튼 ${d.manhattan}`;
+      if (okDoor && d.manhattan === 1) doorDetail += ' (좌표 맨해튼 1이지만 벽으로 막힌 길목이라 1칸에 못 감)';
+      if (!okDoor) doorDetail = `첫 문 ${d.id} (${d.x},${d.y})가 출발 (${distInfo.start.x},${distInfo.start.y})에서 실제 ${d.steps == null ? '?' : d.steps}칸(맨해튼 ${d.manhattan}) — 바로 옆에 붙음`;
+      add('첫 문 출발 바로 옆 아님', okDoor, doorDetail);
+    } else {
+      add('첫 문 출발 바로 옆 아님', false, '미로에서 문 위치를 읽지 못함');
+    }
+
     // 2) 이동 — 실제 키로 걷고, 걷는 동안 미로가 바뀌지 않는지
     let moved = 0;
     let sameMaze = true;
@@ -287,6 +410,7 @@ async function playEscape(browser, id, cfg) {
     let quizSeen = false;
     let opened = 0;
     let wrongLock = null;
+    let timeChecked = false;
     for (let guard = 0; guard < (cfg.maxSteps || 40); guard += 1) {
       const hasQuiz = await quizVisible(page);
       if (process.env.DEBUG_ROBOT) console.log(`      · guard ${guard} quiz=${hasQuiz}`);
@@ -309,65 +433,129 @@ async function playEscape(browser, id, cfg) {
       const quiz = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
       if (!quiz) break;
 
-      // 첫 문제는 일부러 틀려 5초 잠금을 확인한다
+      // 문제 제한시간 — 영고·말문클릭·플레이온은 45초 이상, 배틀링고 연습은 무제한
+      if (!timeChecked) {
+        timeChecked = true;
+        const t = await quizTimeLimitInfo(page, cfg.hook);
+        if (cfg.unlimitedQuizTime) {
+          const unlimited = !t.hasTimer && t.seconds == null && t.deadline == null;
+          add('문제 제한시간(연습 모드 무제한)', unlimited, unlimited ? '연습 모드 — 제한시간 없음(무제한)' : `제한시간이 생김(타이머 ${t.hasTimer ? '있음' : '없음'} · ${t.seconds ?? t.metaSeconds ?? '?'}초)`);
+        } else {
+          const totalSec = Number(t.domTotal || t.seconds || t.metaSeconds || 0);
+          const okTime = totalSec >= 45;
+          add('문제 제한시간 45초 이상', okTime, `제한시간 ${totalSec}초${t.domTotal ? ' (화면 타이머)' : t.seconds ? ' (퀴즈 상태)' : ' (코스 설정)'}`);
+        }
+      }
+
+      // 첫 문제는 일부러 틀려 오답 잠금(1.5초)을 확인한다
       if (wrongLock === null) {
+        const tClick0 = Date.now();
         await answerQuiz(page, quiz, { wrong: true });
-        // 결과 표시가 뜰 때까지 잠깐 기다린다(4개 사이트 병렬 실행으로 CPU 가 밀리면 400ms 로는 화면이 늦다 — 최대 3초)
+        // 잠금 시간은 '오답이 눌러져 제출된 순간'부터 잰다 — 보기가 활성화되기를 기다리느라 클릭이 늦어진 시간은 빼야 한다
+        const wrongClickAt = Date.now();
+        const clickMs = wrongClickAt - tClick0;
+        // 결과 표시가 뜰 때까지 잠깐 기다린다(사이트 병렬 실행으로 CPU 가 밀리면 화면이 늦다 — 최대 약 3초)
         let quizW = null;
         let res = '';
-        for (let i = 0; i < 12; i += 1) {
-          await page.waitForTimeout(250);
+        for (let i = 0; i < 15; i += 1) {
+          await page.waitForTimeout(150);
           quizW = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
-          res = String(quizW?.result || '') || (await page.textContent('[data-testid="escape-quiz-result"]').catch(() => '')).replace(/\s+/g, ' ').trim();
+          res = String(quizW?.result || '') || await textIfAny(page, '[data-testid="escape-quiz-result"]');
           if (res) break;
         }
-        const notice = (await page.textContent('[data-testid="escape-notice"]').catch(() => '')).trim();
+        const notice = await textIfAny(page, '[data-testid="escape-notice"]');
         const stW = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
-        const answeredAt = Date.now();
-        wrongLock = { res, notice, opened: (stW?.opened || []).length, wrong: stW?.wrong || 0, quizId: quiz.id, answeredAt };
-        // 앱이 결과를 보여 준 뒤 스스로 닫는다(약 1초). 닫히지 않으면 확인을 눌러 닫는다.
-        if (!(await waitQuizClosed(page, 4000))) await closeQuiz(page);
-        await page.waitForTimeout(120);
-        const quizBeforePush = await quizVisible(page);
-        const stBeforePush = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
-        if (process.env.DEBUG_ROBOT) console.log(`      · 오답 직후 닫힘확인: quiz=${quizBeforePush} pos=${stBeforePush?.pos?.x},${stBeforePush?.pos?.y} opened=${(stBeforePush?.opened || []).length} 경과=${Date.now() - answeredAt}ms`);
-        // 문제 창이 아직 닫히지 않았으면 잠금 판정을 할 수 없다(같은 창이 그대로 보일 뿐)
-        if (quizBeforePush) {
-          wrongLock.cannotJudge = true;
+        wrongLock = {
+          res, notice,
+          opened: (stW?.opened || []).length,
+          wrong: stW?.wrong || 0,
+          quizId: quiz.id,
+          clickAt: wrongClickAt,
+          clickMs,
+          feedbackMs: Date.now() - wrongClickAt,
+        };
+
+        if (cfg.wrongKeepsModalOpen) {
+          // 배틀링고 — 같은 문제 창이 열린 채 남고, 1.5초 동안 문이 잠긴다
+          //  (보기·입력칸 disabled + 문제 창 안 escape-notice '오답! 문이 잠겼습니다 · 1.4s').
+          //  문제 유형(객관식·타이핑·문장 나열)이 달라도 통하도록 DOM 을 직접 본다(없는 요소를 기다리지 않고 page.evaluate 로).
+          let sawLock = false;
+          let unlockedAt = null;
+          while (Date.now() - wrongClickAt < 5500) {
+            const lockedNow = await page.evaluate(() => {
+              const q = document.querySelector('[data-testid="escape-quiz"]');
+              if (!q) return false;
+              if (q.querySelector('[data-testid="escape-notice"]')) return true;
+              const el = q.querySelector('[data-testid="escape-quiz-option"], [data-testid="escape-quiz-typing-input"]');
+              return !!(el && el.disabled);
+            }).catch(() => false);
+            if (lockedNow) sawLock = true;
+            else if (sawLock) { unlockedAt = Date.now(); break; }
+            await page.waitForTimeout(100);
+          }
+          wrongLock.unlockMs = unlockedAt ? unlockedAt - wrongClickAt : null;
+          // 잠금이 풀린 뒤 같은 문제를 다시 풀 수 있는지 — 지금 문제의 정답으로 한 번 더 푼다
+          let retryOk = false;
+          if (unlockedAt) {
+            const qNow = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
+            if (qNow) {
+              await answerQuiz(page, qNow, { wrong: false });
+              for (let i = 0; i < 25; i += 1) {
+                await page.waitForTimeout(150);
+                const st2 = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
+                const q2 = st2?.quiz;
+                if ((st2?.opened || []).length > 0 || !q2 || /정답|correct/i.test(String(q2.result || ''))) { retryOk = true; break; }
+              }
+            }
+          }
+          wrongLock.retryOk = retryOk;
+          const stAfter = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
+          if ((stAfter?.opened || []).length > 0) opened = (stAfter.opened || []).length;
+          if (process.env.DEBUG_ROBOT) console.log('      · wrongLock(modalOpen)', JSON.stringify(wrongLock));
+          if (opened > 0) break;
+          continue;
+        }
+
+        // 영고·말문클릭·플레이온 — 오답 피드백 창이 스스로 닫히는 순간이 잠금 해제 시점이다(1.5초)
+        let closedAt = null;
+        while (Date.now() - wrongClickAt < 5500) {
+          await page.waitForTimeout(100);
+          if (!(await quizVisible(page))) { closedAt = Date.now(); break; }
+        }
+        wrongLock.closeMs = closedAt ? closedAt - wrongClickAt : null;
+        if (process.env.DEBUG_ROBOT) console.log('      · wrongLock(modalClose)', JSON.stringify(wrongLock));
+        if (!closedAt) {
+          // 5초가 지나도 창이 안 닫히면(잠금 이상) 강제로 닫고 다음 단계로
           await closeQuiz(page);
-          await page.waitForTimeout(300);
+          await page.waitForTimeout(200);
+        } else {
+          // 창이 닫히자마자 같은 문으로 다시 들어가 본다 — 잠금이 풀렸으면 문제가 다시 열려야 한다
+          let reopenedAt = null;
+          let reopenedQuiz = null;
+          const dirAgain = await nextStepDir(page, cfg.hook);
+          if (dirAgain) {
+            await page.evaluate(([h, d]) => window[h]?.move?.(d), [cfg.hook, dirAgain]);
+            const reopenDeadline = Date.now() + 2000;
+            while (Date.now() < reopenDeadline) {
+              await page.waitForTimeout(80);
+              const q = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
+              if (q) { reopenedAt = Date.now(); reopenedQuiz = q; break; }
+            }
+            if (!reopenedQuiz) {
+              await page.keyboard.press(KEY[dirAgain]).catch(() => {});
+              const kbDeadline = Date.now() + 1500;
+              while (Date.now() < kbDeadline) {
+                await page.waitForTimeout(100);
+                const q = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
+                if (q) { reopenedAt = Date.now(); reopenedQuiz = q; break; }
+              }
+            }
+          }
+          wrongLock.reopenMs = reopenedAt ? reopenedAt - wrongClickAt : null;
+          wrongLock.reopened = !!reopenedQuiz;
+          wrongLock.reopenedQuizId = reopenedQuiz?.id || null;
+          wrongLock.reopenedSame = !!(reopenedQuiz && String(reopenedQuiz.id) === String(quiz.id));
         }
-        // 문을 곧바로 다시 밀어 본다 — 잠금 5초 중이면 문제가 다시 열리지 않아야 한다
-        const dirAgain = await nextStepDir(page, cfg.hook);
-        if (process.env.DEBUG_ROBOT) console.log(`      · 다시 미는 방향: ${dirAgain}`);
-        const posBefore = (await page.evaluate((h) => window[h]?.state?.()?.pos, cfg.hook)) || {};
-        if (dirAgain) {
-          // 잠금 중이면 문 앞에서 이동이 막힌다 — 훅의 move 로 직접 확인한다(UI 타이밍 영향 없음)
-          await page.evaluate(([h, d]) => window[h]?.move?.(d), [cfg.hook, dirAgain]);
-          await page.waitForTimeout(260);
-        }
-        const posAfterMove = (await page.evaluate((h) => window[h]?.state?.()?.pos, cfg.hook)) || {};
-        wrongLock.blockedAtDoor = posBefore.x === posAfterMove.x && posBefore.y === posAfterMove.y;
-        wrongLock.elapsedMs = Date.now() - answeredAt;
-        const noticeAfterPush = (await page.textContent('[data-testid="escape-notice"]').catch(() => '')).trim();
-        const quizAfterPush = await quizVisible(page);
-        wrongLock.noticeAfterPush = noticeAfterPush;
-        wrongLock.quizAfterPush = quizAfterPush;
-        if (process.env.DEBUG_ROBOT) console.log(`      · 오답 뒤 재시도: quiz=${quizAfterPush} notice="${noticeAfterPush}"`);
-        const quizAfterState = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
-        const sameQuestion = !!(quizAfterPush && quizAfterState && String(quizAfterState.id) === String(wrongLock.quizId));
-        wrongLock.sameQuestion = sameQuestion;
-        // 잠금 표시(안내 문구)나 '문 앞에서 이동이 막힘'은 앱이 잠금을 걸었다는 증거다.
-        const lockShown = /잠|초 뒤|초 후|locked|wait/i.test(noticeAfterPush || '');
-        wrongLock.lockedNow = (!quizAfterPush && wrongLock.opened === 0) || lockShown || wrongLock.blockedAtDoor;
-        // 잠금이 풀린 뒤에는 다시 도전할 수 있어야 한다
-        await page.waitForTimeout(5300);
-        if (dirAgain) {
-          await page.keyboard.press(KEY[dirAgain]);
-          await page.waitForTimeout(450);
-        }
-        const stAfter = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
-        wrongLock.reopened = (await quizVisible(page)) || (stAfter?.opened || []).length > 0;
         continue;
       }
 
@@ -375,7 +563,7 @@ async function playEscape(browser, id, cfg) {
       await page.waitForTimeout(500);
       const quizNow = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
       const resFromState = String(quizNow?.result || '');
-      const res = resFromState || (await page.textContent('[data-testid="escape-quiz-result"]').catch(() => '')).replace(/\s+/g, ' ').trim();
+      const res = resFromState || await textIfAny(page, '[data-testid="escape-quiz-result"]');
       const good = /정답|correct|보스 미션 성공|Boss mission cleared/i.test(res);
       await closeQuiz(page);
       await page.waitForTimeout(quiz.boss ? 700 : 500);
@@ -389,21 +577,37 @@ async function playEscape(browser, id, cfg) {
     if (wrongLock) {
       const wrongShown = /wrong|incorrect|아쉬워요|Not quite|틀렸|다시|오답/i.test(`${wrongLock.res} ${wrongLock.notice}`);
       add('오답 처리 표시', wrongShown, `${wrongLock.res || wrongLock.notice}`.slice(0, 60));
-      if (wrongLock.cannotJudge) {
-        add('오답 5초 잠금', true, '문제 창이 자동으로 닫히지 않아 잠금 판정 보류(오답 처리·문 미개방은 확인)', 'skip');
-      } else if (wrongLock.lockedNow) {
-        add('오답 5초 잠금', true, `틀린 직후(${Math.round((wrongLock.elapsedMs || 0) / 100) / 10}초) 다시 밀어도 문이 열리지 않음`);
-      } else if ((wrongLock.elapsedMs || 0) > 4800) {
-        add('오답 5초 잠금', true, `잠금 시간(5초)이 이미 지난 뒤 확인(${Math.round(wrongLock.elapsedMs / 1000)}초) — 판정 보류`, 'skip');
-      } else if (!wrongLock.sameQuestion) {
-        add('오답 5초 잠금', true, '틀린 문은 잠겼고, 바로 옆의 다른 문이 열린 것(문제 id 다름)', 'skip');
+      const LIMIT_MS = 2500; // 1.5초 잠금 + 화면·폴링 여유(실측 ~1.6~1.8초)
+      const HARD_MS = 5000;  // 5초 이상 갇히면 무조건 FAIL
+      const clickNote = (wrongLock.clickMs || 0) > 1000 ? ` · 보기 클릭 대기 ${(wrongLock.clickMs / 1000).toFixed(1)}초` : '';
+      if (cfg.wrongKeepsModalOpen) {
+        if (wrongLock.unlockMs == null) {
+          add('오답 후 1.5초 잠금 해제', false, `오답 뒤 ${HARD_MS / 1000}초가 지나도 보기가 잠긴 채(잠금 해제 안 됨)${clickNote}`);
+        } else if (wrongLock.unlockMs > LIMIT_MS) {
+          add('오답 후 1.5초 잠금 해제', false, `잠금 해제까지 ${(wrongLock.unlockMs / 1000).toFixed(1)}초 — 1.5초 기준 초과${wrongLock.unlockMs >= HARD_MS ? ` (${HARD_MS / 1000}초 이상 갇힘)` : ''}${clickNote}`);
+        } else {
+          add('오답 후 1.5초 잠금 해제', true, `오답 뒤 ${(wrongLock.unlockMs / 1000).toFixed(1)}초 만에 잠금 해제(보기 다시 누를 수 있음)${clickNote}`);
+        }
+        add('잠금 해제 후 재도전', !!wrongLock.retryOk, wrongLock.retryOk ? '잠금 해제 뒤 정답을 다시 눌러 진행됨' : '잠금 해제 뒤 정답을 다시 눌러도 진행되지 않음');
       } else {
-        add('오답 5초 잠금', false, `같은 문제(${wrongLock.quizId})가 잠금 없이 다시 열림`);
+        if (wrongLock.closeMs == null) {
+          add('오답 후 1.5초 잠금 해제', false, `오답 뒤 ${HARD_MS / 1000}초가 지나도 오답 창이 닫히지 않음(잠금 해제 안 됨)${clickNote}`);
+        } else if (wrongLock.closeMs > LIMIT_MS) {
+          add('오답 후 1.5초 잠금 해제', false, `오답 창이 ${(wrongLock.closeMs / 1000).toFixed(1)}초에야 닫힘 — 1.5초 기준 초과${wrongLock.closeMs >= HARD_MS ? ` (${HARD_MS / 1000}초 이상 갇힘)` : ''}${clickNote}`);
+        } else {
+          add('오답 후 1.5초 잠금 해제', true, `오답 뒤 ${(wrongLock.closeMs / 1000).toFixed(1)}초 만에 잠금 해제(피드백 창 닫힘)${clickNote}`);
+        }
+        if (wrongLock.reopened) {
+          add('잠금 해제 후 재도전', true, `잠금 해제 뒤 ${(wrongLock.reopenMs / 1000).toFixed(1)}초에 같은 문 문제가 다시 열림(문제 ${wrongLock.reopenedQuizId}${wrongLock.reopenedSame ? ' · 같은 문제' : ' · 새 문제'})`);
+        } else if (wrongLock.closeMs == null) {
+          add('잠금 해제 후 재도전', false, '잠금이 풀리지 않아 다시 도전하지 못함');
+        } else {
+          add('잠금 해제 후 재도전', false, '피드백 창이 닫힌 뒤 같은 문을 다시 밀어도 문제가 열리지 않음');
+        }
       }
       add('오답 시 문 안 열림', wrongLock.opened === 0, `오답 뒤 열린 문 ${wrongLock.opened}개`);
-      if (wrongLock.reopened === false) add('잠금 해제 후 재도전', false, '5초 뒤에도 문제가 다시 열리지 않음');
     } else {
-      add('오답 5초 잠금', false, '오답 시험을 못 함');
+      add('오답 후 1.5초 잠금 해제', false, '오답 시험을 못 함');
     }
     add('정답 → 문 열림', opened > 0, `열린 문 ${opened}/${total}`);
 
@@ -457,6 +661,19 @@ async function playEscape(browser, id, cfg) {
   if (cfg.publicChecks) {
     const pub = await checkPublicScreens(browser, cfg.publicChecks);
     for (const item of pub) {
+      cases.push(item);
+      console.log(`   ${item.ok ? 'PASS' : 'FAIL'}  ${item.name}${item.detail ? ` — ${item.detail}` : ''}`);
+    }
+  }
+  // 로그인 안쪽(마이페이지·학습/게임 이력·오답노트·플레이온 학원 포털) — QA/데모 계정으로 1회씩 방문
+  if (cfg.insideCheck) {
+    let inside = [];
+    try {
+      inside = await cfg.insideCheck(browser);
+    } catch (e) {
+      inside = [{ name: '로그인 안쪽 점검', ok: false, detail: String(e.message || e).slice(0, 140), state: 'fail' }];
+    }
+    for (const item of inside) {
       cases.push(item);
       console.log(`   ${item.ok ? 'PASS' : 'FAIL'}  ${item.name}${item.detail ? ` — ${item.detail}` : ''}`);
     }
@@ -528,26 +745,30 @@ async function answerQuiz(page, quiz, { wrong }) {
       return await clickFirst(page, '[data-testid="escape-quiz-submit"]');
     }
     // 보기 버튼의 data-testid 는 사이트마다 다르다.
-    //  · 영고·말문클릭: escape-quiz-option (고정)
+    //  · 영고·말문클릭·배틀링고: escape-quiz-option (고정)
     //  · 플레이온: escape-quiz-option-0·1·2… (2026-12-17 중계 개편 때 번호가 붙었다)
     //  → 앞부분 일치(^=)로 모두 잡는다.
     const opts = page.locator('[data-testid^="escape-quiz-option"]');
+    const count = await opts.count();
+    const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
     // 보기 버튼 안에 번호 배지(1·2·3)가 같이 들어 있는 사이트가 있어(배틀링고·플레이온),
-    // 보기 글자가 그대로 들어 있는 data-choice 를 먼저 읽고, 없으면 마지막 span(보기 글자)을 쓴다.
+    // 훅이 알려 주는 보기 목록(quiz.options)을 먼저 쓰고, 없으면 data-choice → 마지막 span(보기 글자) → textContent 순으로 읽는다.
     const texts = await opts.evaluateAll((els) => els.map((el) => {
       const choice = el.getAttribute('data-choice');
       if (choice != null) return choice;
       const spans = [...el.querySelectorAll('span')];
       return (spans.length ? spans[spans.length - 1].textContent : el.textContent) || '';
     }));
-    const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-    let idx;
-    if (wrong) {
-      idx = texts.findIndex((t) => norm(t) !== norm(quiz.answer));
-      idx = idx < 0 ? 0 : idx;
-    } else {
-      idx = texts.findIndex((t) => norm(t) === norm(quiz.answer));
+    const hookOptions = Array.isArray(quiz.options) ? quiz.options.map(norm) : [];
+    const answer = norm(quiz.answer);
+    let idx = -1;
+    if (hookOptions.length === count && count > 0) {
+      idx = wrong ? hookOptions.findIndex((t) => t !== answer) : hookOptions.findIndex((t) => t === answer);
     }
+    if (idx < 0) {
+      idx = wrong ? texts.findIndex((t) => norm(t) !== answer) : texts.findIndex((t) => norm(t) === answer);
+    }
+    if (idx < 0 && wrong) idx = 0;
     if (idx < 0) idx = 0;
     try {
       await opts.nth(idx).click({ timeout: 6000 });
@@ -636,6 +857,210 @@ async function checkPublicScreens(browser, cfg) {
   return cases;
 }
 
+/* ── 로그인 안쪽 점검 — QA/데모 계정으로 로그인해 마이페이지·이력·오답노트·플레이온 포털 확인 ── */
+
+/** 로그인 안쪽 점검용 새 컨텍스트 (로그인에 Firebase 가 필요하므로 차단하지 않는다) */
+async function insideContext(browser, initScript) {
+  const ctx = await browser.newContext({ viewport: { width: 900, height: 1000 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  ctx.setDefaultTimeout(15000);
+  ctx.setDefaultNavigationTimeout(60000);
+  if (initScript) await ctx.addInitScript(initScript);
+  return ctx;
+}
+
+/** 로그인 직후 앱이 스스로 해시를 바꾸는 중이면 goto 가 '다른 이동에 끊김'으로 실패한다 — 잠깐 기다렸다 다시 연다 */
+async function gotoInside(page, url) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      return true;
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (!/interrupted by another navigation/i.test(msg)) throw e;
+      await page.waitForTimeout(450);
+    }
+  }
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  return true;
+}
+
+/** 로그인 안쪽 페이지의 콘솔·런타임 오류를 모은다(차단·Firebase 연결 끊김·SPA 404 대체 문서 같은 소음 제외) */
+function attachInsideErrors(page, errors, tag = '') {
+  const prefix = tag ? `${tag} ` : '';
+  page.on('pageerror', (e) => errors.push(`${prefix}${String(e.message || e).slice(0, 140)}`));
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const text = m.text();
+    const loc = m.location?.()?.url || '';
+    if (isNoiseConsoleError(text, loc, page.url())) return;
+    errors.push(`${prefix}${text.slice(0, 140)}`);
+  });
+}
+
+function insideCase(name, ok, detail = '') {
+  return { name, ok: !!ok, detail: String(detail || ''), state: ok ? 'pass' : 'fail' };
+}
+
+/** 영고 — 데모 역할 '학생(이하늘)'으로 마이페이지(#/dashboard)·학습 성적표(#/my-report)·오답노트(#/wrong-notebook) */
+async function checkInsideYounggo(browser) {
+  const cases = [];
+  const ctx = await insideContext(browser, () => { try { localStorage.setItem('younggo_demo_role_v3', 'learner'); } catch { /* noop */ } });
+  const errors = [];
+  const page = await ctx.newPage();
+  attachInsideErrors(page, errors);
+  const base = 'https://henry88587113-tech.github.io/speak-young-go/';
+  try {
+    let t0 = Date.now();
+    await gotoInside(page, `${base}#/dashboard`);
+    const dash = await page.waitForFunction(() => {
+      const h = document.querySelector('h1');
+      return !!h && /안녕하세요/.test(h.textContent || '') && /이하늘/.test(document.body?.innerText || '');
+    }, null, { timeout: 25000 }).then(() => true).catch(() => false);
+    const dashH1 = (await page.locator('h1').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+    cases.push(insideCase('로그인 안쪽 마이페이지', dash, dash ? `${Date.now() - t0}ms · "${dashH1.slice(0, 40)}"` : `대시보드가 로그인 상태로 뜨지 않음(h1 "${dashH1.slice(0, 40)}")`));
+
+    t0 = Date.now();
+    await gotoInside(page, `${base}#/my-report`);
+    const report = await page.waitForFunction(() => /내 학습 성적표/.test(document.body?.innerText || ''), null, { timeout: 25000 }).then(() => true).catch(() => false);
+    cases.push(insideCase('로그인 안쪽 학습 이력', report, report ? `${Date.now() - t0}ms · 내 학습 성적표` : '학습 성적표 화면이 뜨지 않음'));
+
+    t0 = Date.now();
+    await gotoInside(page, `${base}#/wrong-notebook`);
+    const wnReady = await page.locator('[data-testid="wrong-notebook-page"]').waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
+    const guestNotice = wnReady && (await page.locator('[data-testid="wrong-empty-guest-notice"]').count()) > 0;
+    const wnH1 = (await page.locator('h1').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+    cases.push(insideCase('로그인 안쪽 오답노트(망각곡선)', wnReady && !guestNotice, wnReady ? (guestNotice ? '로그아웃 상태로 표시됨(로그인 확인 실패)' : `${Date.now() - t0}ms · "${wnH1.slice(0, 30)}"`) : '오답노트 화면이 뜨지 않음'));
+  } catch (e) {
+    cases.push(insideCase('로그인 안쪽 점검', false, String(e.message || e).slice(0, 140)));
+  }
+  cases.push(insideCase('로그인 안쪽 콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | ')));
+  await ctx.close().catch(() => {});
+  return cases;
+}
+
+/** 말문클릭 — QA 계정(admin@malmunclick.com)으로 로그인해 마이페이지(#/my-learning)·오답노트(#/wrong-notebook) */
+async function checkInsideMalmun(browser) {
+  const cases = [];
+  const ctx = await insideContext(browser);
+  const errors = [];
+  const page = await ctx.newPage();
+  attachInsideErrors(page, errors);
+  const base = 'https://henry88587113-tech.github.io/korean-click-flow/';
+  try {
+    let t0 = Date.now();
+    await gotoInside(page, `${base}#/login`);
+    await page.locator('input[type="email"]').first().waitFor({ state: 'visible', timeout: 25000 });
+    await page.locator('input[type="email"]').first().fill('admin@malmunclick.com');
+    await page.locator('input[type="password"]').first().fill('MalmunClick2026!');
+    await page.locator('button[type="submit"]').first().click();
+    const loggedIn = await page.waitForFunction(() => !location.hash.startsWith('#/login'), null, { timeout: 25000 }).then(() => true).catch(() => false);
+    await page.waitForTimeout(500);
+    cases.push(insideCase('로그인 안쪽 로그인(QA 계정)', loggedIn, loggedIn ? `${Date.now() - t0}ms · admin@malmunclick.com` : `로그인 화면을 벗어나지 못함(${page.url().split('#')[1] || page.url()})`));
+
+    t0 = Date.now();
+    await gotoInside(page, `${base}#/my-learning`);
+    const waitMy = () => page.waitForFunction(() => /나의 학습/.test(document.body?.innerText || '') && /admin@malmunclick\.com/.test(document.body?.innerText || ''), null, { timeout: 20000 }).then(() => true).catch(() => false);
+    let my = await waitMy();
+    if (!my) {
+      // 로그인 직후 Firebase 인증 상태가 화면에 반영되기 전에 열렸으면 한 번 새로고침해 다시 본다
+      await page.waitForTimeout(600);
+      await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+      my = await waitMy();
+    }
+    const myBody = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    cases.push(insideCase('로그인 안쪽 마이페이지·학습 이력', my, my ? `${Date.now() - t0}ms · 나의 학습(admin@malmunclick.com)` : `마이페이지가 로그인 상태로 뜨지 않음 — ${page.url().split('#')[1] || page.url()} · "${myBody.slice(0, 90)}"`));
+
+    t0 = Date.now();
+    await gotoInside(page, `${base}#/wrong-notebook`);
+    const wn = await page.waitForFunction(() => /내 오답노트/.test(document.body?.innerText || ''), null, { timeout: 25000 }).then(() => true).catch(() => false);
+    cases.push(insideCase('로그인 안쪽 오답노트(망각곡선)', wn, wn ? `${Date.now() - t0}ms · 내 오답노트` : '오답노트 화면이 뜨지 않음'));
+  } catch (e) {
+    cases.push(insideCase('로그인 안쪽 점검', false, String(e.message || e).slice(0, 140)));
+  }
+  cases.push(insideCase('로그인 안쪽 콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | ')));
+  await ctx.close().catch(() => {});
+  return cases;
+}
+
+/** 플레이온 — 데모 역할 원장(owner)·학생(student)으로 학원 포털·오답노트·학습 이력 */
+async function checkInsidePlayon(browser) {
+  const cases = [];
+  const errors = [];
+  const base = 'https://henry88587113-tech.github.io/younggo-academy/';
+
+  const ctxOwner = await insideContext(browser, () => { try { localStorage.setItem('younggo_academy_demo_role_v2', 'owner'); } catch { /* noop */ } });
+  const pOwner = await ctxOwner.newPage();
+  attachInsideErrors(pOwner, errors, '[원장]');
+  try {
+    let t0 = Date.now();
+    await gotoInside(pOwner, `${base}#/academy/dashboard`);
+    const portal = await pOwner.waitForFunction(() => {
+      const t = document.body?.innerText || '';
+      return /에이스 영어학원/.test(t) && /Dashboard/.test(t) && /원장/.test(t);
+    }, null, { timeout: 25000 }).then(() => true).catch(() => false);
+    cases.push(insideCase('로그인 안쪽 플레이온 학원 포털', portal, portal ? `${Date.now() - t0}ms · 에이스 영어학원 Dashboard(원장)` : '학원 포털이 원장 역할로 뜨지 않음'));
+
+    t0 = Date.now();
+    await gotoInside(pOwner, `${base}#/academy/wrong-notebook`);
+    const wn = await pOwner.locator('[data-testid="academy-wrong-notebook-page"]').waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
+    cases.push(insideCase('로그인 안쪽 플레이온 학생 오답노트', wn, wn ? `${Date.now() - t0}ms · 학생 오답노트` : '학생 오답노트 화면이 뜨지 않음'));
+  } catch (e) {
+    cases.push(insideCase('로그인 안쪽 플레이온(원장)', false, String(e.message || e).slice(0, 140)));
+  }
+  await ctxOwner.close().catch(() => {});
+
+  const ctxStudent = await insideContext(browser, () => { try { localStorage.setItem('younggo_academy_demo_role_v2', 'student'); } catch { /* noop */ } });
+  const pStudent = await ctxStudent.newPage();
+  attachInsideErrors(pStudent, errors, '[학생]');
+  try {
+    const t0 = Date.now();
+    await gotoInside(pStudent, `${base}#/student/history`);
+    const hist = await pStudent.waitForFunction(() => /학습 이력/.test(document.body?.innerText || '') && /박주은/.test(document.body?.innerText || ''), null, { timeout: 25000 }).then(() => true).catch(() => false);
+    const h1 = (await pStudent.locator('h1').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+    cases.push(insideCase('로그인 안쪽 학생 학습 이력', hist, hist ? `${Date.now() - t0}ms · "${h1.slice(0, 30)}"` : '학생 학습 이력 화면이 뜨지 않음'));
+  } catch (e) {
+    cases.push(insideCase('로그인 안쪽 플레이온(학생)', false, String(e.message || e).slice(0, 140)));
+  }
+  await ctxStudent.close().catch(() => {});
+
+  cases.push(insideCase('로그인 안쪽 콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | ')));
+  return cases;
+}
+
+/** 배틀링고 이식판(GitHub Pages) — QA 계정(admin@battlelingo.app)으로 로그인해 마이페이지(/mypage) */
+/** 12/19 본 대회(battlelingo.com)는 절대 건드리지 않는다 — battlelingo-app 프로젝트만 본다 */
+async function checkInsideBattlelingo(browser) {
+  const cases = [];
+  const ctx = await insideContext(browser); // 로그인에 Firebase 가 필요하므로 차단하지 않는다
+  const errors = [];
+  const page = await ctx.newPage();
+  attachInsideErrors(page, errors);
+  const base = 'https://henry88587113-tech.github.io/battlelingo-app';
+  try {
+    let t0 = Date.now();
+    await gotoInside(page, `${base}/login`);
+    await page.locator('#login-email').waitFor({ state: 'visible', timeout: 30000 });
+    await page.locator('#login-email').fill('admin@battlelingo.app');
+    await page.locator('#login-password').fill('BattleLingo!2026');
+    await page.locator('button[type="submit"]').first().click();
+    const loggedIn = await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 30000 }).then(() => true).catch(() => false);
+    cases.push(insideCase('로그인 안쪽 로그인(QA 계정)', loggedIn, loggedIn ? `${Date.now() - t0}ms · admin@battlelingo.app` : `로그인 화면을 벗어나지 못함(${new URL(page.url()).pathname})`));
+
+    t0 = Date.now();
+    await gotoInside(page, `${base}/mypage`);
+    const my = await page.waitForFunction(() => {
+      const t = document.body?.innerText || '';
+      return /명예 등록증|MY PAGE/.test(t) && /운영진/.test(t) && /최근 경기|게임별 최고 기록/.test(t);
+    }, null, { timeout: 30000 }).then(() => true).catch(() => false);
+    cases.push(insideCase('로그인 안쪽 마이페이지·게임 이력', my, my ? `${Date.now() - t0}ms · 마이페이지(운영진 · 최근 경기/최고 기록)` : '마이페이지가 로그인 상태로 뜨지 않음'));
+  } catch (e) {
+    cases.push(insideCase('로그인 안쪽 점검', false, String(e.message || e).slice(0, 140)));
+  }
+  cases.push(insideCase('로그인 안쪽 콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | ')));
+  await ctx.close().catch(() => {});
+  return cases;
+}
+
 /* ── 실행 ─────────────────────────────────────────────────── */
 const only = process.argv.slice(2).filter((a) => SITES[a]);
 const targets = only.length ? only : Object.keys(SITES);
@@ -699,7 +1124,7 @@ const payload = {
   amber: merged.filter((s) => s.state === 'amber').length,
   green: merged.filter((s) => s.state === 'green').length,
   sites: merged,
-  note: '실전 플레이 로봇이 4개 사이트를 실제로 열어 코스 선택 → 시작 → 이동 → 문제 풀이 → 오답 잠금 → 새로고침까지 해 본 기록입니다. 실패가 1건이라도 있으면 관제탑이 🔴 로 바뀝니다.',
+  note: '실전 플레이 로봇이 4개 사이트를 실제로 열어 코스 선택 → 시작 → 첫 문 거리·제한시간 확인 → 이동 → 문제 풀이 → 오답 1.5초 잠금 → 새로고침 → QA/데모 계정 로그인 안쪽(마이페이지·이력·오답노트·플레이온 포털)까지 해 본 기록입니다. 실패가 1건이라도 있으면 관제탑이 🔴 로 바뀝니다.',
 };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n');
