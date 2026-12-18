@@ -656,7 +656,7 @@ async function playEscape(browser, id, cfg) {
     // 화면 자체가 안 떴으면 '화면 열림' 실패 하나로 충분하다(같은 원인을 두 줄로 세지 않는다).
     if (screenOpened) add('플레이 진행', false, String(e.message || e).slice(0, 140));
   }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   // 공개 화면(홈·battlelingo.com·/1219)·버그 신고 버튼은 방탈출과 별개로 확인한다.
   if (cfg.publicChecks) {
     const pub = await checkPublicScreens(browser, cfg.publicChecks);
@@ -853,7 +853,7 @@ async function checkPublicScreens(browser, cfg) {
   } catch (e) {
     add('공개 화면 점검', false, String(e.message || e).slice(0, 140));
   }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   return cases;
 }
 
@@ -1068,12 +1068,24 @@ const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-sandb
 
 // 4개 사이트를 한 브라우저 안에서 동시에(각자 격리된 컨텍스트) 돌린다 — 300초 안에 끝내기 위해.
 // 한 사이트가 예외로 죽어도 다른 사이트 결과는 그대로 남기고, 죽은 사이트만 red 로 기록한다.
+const CRASH_RE = /Target page, context or browser has been closed|Target closed|Failed to find context|Browser closed/i;
+
+// 탭·컨텍스트가 한 번 죽어 '플레이 진행' 실패가 난 경우 — 한 번만 새 컨텍스트로 다시 해 본다
+function crashedRun(run) {
+  return (run?.cases || []).some((c) => c.state === 'fail' && CRASH_RE.test(String(c.detail || '')));
+}
+
 async function runSite(id) {
   const cfg = SITES[id];
   const t0 = Date.now();
   try {
     console.log(`\n▶ ${cfg.label} (${id})`);
-    const run = await playEscape(browser, id, cfg);
+    let run = await playEscape(browser, id, cfg);
+    if (crashedRun(run)) {
+      console.log(`   ↻ ${cfg.label} 탭·브라우저가 닫히는 오류 — 한 번 다시 시도`);
+      await new Promise((r) => setTimeout(r, 1500));
+      run = await playEscape(browser, id, cfg);
+    }
     const fails = run.cases.filter((c) => c.state === 'fail');
     const skips = run.cases.filter((c) => c.state === 'skip');
     const state = fails.length ? 'red' : (skips.length ? 'amber' : 'green');
@@ -1099,7 +1111,8 @@ async function runSite(id) {
   }
 }
 const sites = await Promise.all(targets.map(runSite));
-await browser.close();
+// 브라우저가 이미 죽었으면 close() 가 끝나지 않을 수 있다 — 8초 뒤에는 그냥 넘어간다
+await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
 
 // 사이트별로 따로 돌릴 때(시간이 긴 경우) 기존 결과에 합쳐 쓴다.
 let merged = sites;
