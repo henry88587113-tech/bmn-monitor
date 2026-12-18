@@ -581,7 +581,7 @@ async function playEscape(browser, id, cfg) {
         while (Date.now() - wrongClickAt < 5500) {
           await page.waitForTimeout(100);
           if (!(await quizVisible(page))) { closedAt = Date.now(); break; }
-          const confirmEl = page.locator('[data-testid="escape-quiz-confirm"]').first();
+          const confirmEl = page.locator('[data-testid="escape-quiz-confirm"], [data-testid="escape-quiz-ack"]').first();
           const hasConfirm = (await confirmEl.count().catch(() => 0)) > 0;
           if (hasConfirm && !confirmSeen) {
             confirmSeen = true;
@@ -591,7 +591,7 @@ async function playEscape(browser, id, cfg) {
             keptUntilConfirm = await quizVisible(page); // [확인] 전까지 자동으로 닫히지 않았나
             const confirmClickAt = Date.now();
             await confirmEl.click({ timeout: 3000 }).catch(async () => {
-              await page.evaluate(() => document.querySelector('[data-testid="escape-quiz-confirm"]')?.click());
+              await page.evaluate(() => (document.querySelector('[data-testid="escape-quiz-confirm"]') || document.querySelector('[data-testid="escape-quiz-ack"]'))?.click());
             });
             for (let i = 0; i < 25; i += 1) {
               await page.waitForTimeout(60);
@@ -876,10 +876,10 @@ async function answerQuiz(page, quiz, { wrong }) {
  * 사이트마다 닫는 방식이 달라 순서대로 시도한다: 다음 문제 → 닫기 → 확인(submit) 재클릭.
  */
 async function closeQuiz(page) {
-  // 2026-12-18(#40086) 혼자 공부 오답 창은 [확인](escape-quiz-confirm)을 눌러야 닫힌다
-  const confirmEl = page.locator('[data-testid="escape-quiz-confirm"]').first();
+  // 2026-12-18 혼자 공부 오답 창은 [확인]을 눌러야 닫힌다 — 사이트마다 확인 버튼 이름이 달라 둘 다 찾는다
+  const confirmEl = page.locator('[data-testid="escape-quiz-confirm"], [data-testid="escape-quiz-ack"]').first();
   if (await confirmEl.count()) {
-    await confirmEl.click({ timeout: 5000 }).catch(async () => { await page.evaluate(() => document.querySelector('[data-testid="escape-quiz-confirm"]')?.click()); });
+    await confirmEl.click({ timeout: 5000 }).catch(async () => { await page.evaluate(() => (document.querySelector('[data-testid="escape-quiz-confirm"]') || document.querySelector('[data-testid="escape-quiz-ack"]'))?.click()); });
     await page.waitForTimeout(200);
     if (!(await page.locator('[data-testid="escape-quiz"]').count())) return;
   }
