@@ -326,7 +326,10 @@ async function playEscape(browser, id, cfg) {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const t = m.text();
+    const where = m.location?.()?.url || '';
     if (/ERR_FAILED|ERR_BLOCKED|firestore|identitytoolkit|net::/i.test(t)) return;
+    // Firebase Auth(identitytoolkit — 익명 로그인 400 포함)·Firestore 실시간 채널 콘솔 오류는 소음
+    if (/(firestore\.googleapis\.com|identitytoolkit\.googleapis\.com)/i.test(where)) return;
     // GitHub Pages 는 SPA 경로(/escape/practice)에 404.html(index 복사본)을 돌려준다.
     // 그 문서 자체의 404 는 화면이 정상으로 뜨면 오류가 아니므로, 같은 주소의 404 만 건너뛴다.
     if (/status of 404/i.test(t)) {
@@ -476,39 +479,88 @@ async function playEscape(browser, id, cfg) {
         };
 
         if (cfg.wrongKeepsModalOpen) {
-          // 배틀링고 — 같은 문제 창이 열린 채 남고, 1.5초 동안 문이 잠긴다
-          //  (보기·입력칸 disabled + 문제 창 안 escape-notice '오답! 문이 잠겼습니다 · 1.4s').
-          //  문제 유형(객관식·타이핑·문장 나열)이 달라도 통하도록 DOM 을 직접 본다(없는 요소를 기다리지 않고 page.evaluate 로).
+          // 배틀링고 — 문제 창이 열린 채로 남는다.
+          //  · 연습(혼자 공부): 2026-12-18(19:51)부터 오답이면 정답·해설을 보여 주고
+          //    [확인 · 계속하기](escape-quiz-ack)를 누를 때까지 창을 유지하고, 누르면 창이 닫힌다.
+          //  · 대회(방): escape-notice '틀렸어요! · 1.5s' 가 뜨고 1.5초 뒤 같은 창에서 새 문제.
+          //  둘 다 본다 — 문제 유형(객관식·타이핑·문장 나열)이 달라도 통하도록 DOM 을 직접 본다.
           let sawLock = false;
           let unlockedAt = null;
+          let ackSeen = false;
+          let keptUntilAck = false;
+          let ackCloseMs = null;
           while (Date.now() - wrongClickAt < 5500) {
-            const lockedNow = await page.evaluate(() => {
+            const stNow = await page.evaluate(() => {
               const q = document.querySelector('[data-testid="escape-quiz"]');
-              if (!q) return false;
-              if (q.querySelector('[data-testid="escape-notice"]')) return true;
+              if (!q) return { quiz: false };
+              if (q.querySelector('[data-testid="escape-quiz-ack"]')) return { quiz: true, ack: true };
+              if (q.querySelector('[data-testid="escape-notice"]')) return { quiz: true, locked: true };
               const el = q.querySelector('[data-testid="escape-quiz-option"], [data-testid="escape-quiz-typing-input"]');
-              return !!(el && el.disabled);
-            }).catch(() => false);
-            if (lockedNow) sawLock = true;
+              return { quiz: true, locked: !!(el && el.disabled) };
+            }).catch(() => ({ quiz: false }));
+            if (stNow.ack) {
+              if (!ackSeen) ackSeen = true;
+              // [확인] 전까지 해설 창이 1.3초 넘게 유지되는지 본다(저절로 닫히면 안 된다)
+              if (!keptUntilAck && Date.now() - wrongClickAt >= 1300) keptUntilAck = true;
+              if (keptUntilAck) {
+                const clickAt = Date.now();
+                await page.locator('[data-testid="escape-quiz-ack"]').first().click({ timeout: 3000 }).catch(async () => {
+                  await page.evaluate(() => document.querySelector('[data-testid="escape-quiz-ack"]')?.click());
+                });
+                for (let i = 0; i < 25; i += 1) {
+                  await page.waitForTimeout(60);
+                  if (!(await quizVisible(page))) { ackCloseMs = Date.now() - clickAt; break; }
+                }
+                break;
+              }
+            } else if (stNow.locked) sawLock = true;
             else if (sawLock) { unlockedAt = Date.now(); break; }
             await page.waitForTimeout(100);
           }
-          wrongLock.unlockMs = unlockedAt ? unlockedAt - wrongClickAt : null;
-          // 잠금이 풀린 뒤 같은 문제를 다시 풀 수 있는지 — 지금 문제의 정답으로 한 번 더 푼다
-          let retryOk = false;
-          if (unlockedAt) {
-            const qNow = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
-            if (qNow) {
-              await answerQuiz(page, qNow, { wrong: false });
-              for (let i = 0; i < 25; i += 1) {
-                await page.waitForTimeout(150);
-                const st2 = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
-                const q2 = st2?.quiz;
-                if ((st2?.opened || []).length > 0 || !q2 || /정답|correct/i.test(String(q2.result || ''))) { retryOk = true; break; }
+          if (ackSeen) {
+            // 연습 모드: [확인]을 누른 뒤 창이 닫히는 시간이 잠금 해제 시간이다.
+            wrongLock.ackSeen = true;
+            wrongLock.keptUntilAck = keptUntilAck;
+            wrongLock.ackCloseMs = ackCloseMs;
+            wrongLock.unlockMs = ackCloseMs;
+            // 잠금 해제 후 재도전 — 창이 닫힌 뒤 같은 문을 다시 밀어 문제가 다시 열리는지
+            let retryOk = false;
+            if (ackCloseMs != null) {
+              const doorId = quiz.id;
+              for (let i = 0; i < 14 && !retryOk; i += 1) {
+                const dir = await page.evaluate((arg) => {
+                  const api = window[arg.h];
+                  const st = api?.state?.();
+                  const lvl = api?.level?.();
+                  if (!st || !lvl) return null;
+                  const d = (lvl.doors || []).find((x) => x.id === arg.doorId);
+                  return d ? api.nextStep(d) : null;
+                }, { h: cfg.hook, doorId });
+                if (dir) await page.keyboard.press(KEY[dir]);
+                await page.waitForTimeout(220);
+                const q2 = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
+                if (q2) { retryOk = true; break; }
               }
             }
+            wrongLock.retryOk = retryOk;
+          } else {
+            wrongLock.unlockMs = unlockedAt ? unlockedAt - wrongClickAt : null;
+            // 잠금이 풀린 뒤 같은 문제를 다시 풀 수 있는지 — 지금 문제의 정답으로 한 번 더 푼다
+            let retryOk = false;
+            if (unlockedAt) {
+              const qNow = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
+              if (qNow) {
+                await answerQuiz(page, qNow, { wrong: false });
+                for (let i = 0; i < 25; i += 1) {
+                  await page.waitForTimeout(150);
+                  const st2 = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
+                  const q2 = st2?.quiz;
+                  if ((st2?.opened || []).length > 0 || !q2 || /정답|correct/i.test(String(q2.result || ''))) { retryOk = true; break; }
+                }
+              }
+            }
+            wrongLock.retryOk = retryOk;
           }
-          wrongLock.retryOk = retryOk;
           const stAfter = await page.evaluate((h) => window[h]?.state?.(), cfg.hook);
           if ((stAfter?.opened || []).length > 0) opened = (stAfter.opened || []).length;
           if (process.env.DEBUG_ROBOT) console.log('      · wrongLock(modalOpen)', JSON.stringify(wrongLock));
@@ -615,9 +667,13 @@ async function playEscape(browser, id, cfg) {
         } else if (wrongLock.unlockMs > LIMIT_MS) {
           add('오답 후 1.5초 잠금 해제', false, `잠금 해제까지 ${(wrongLock.unlockMs / 1000).toFixed(1)}초 — 1.5초 기준 초과${wrongLock.unlockMs >= HARD_MS ? ` (${HARD_MS / 1000}초 이상 갇힘)` : ''}${clickNote}`);
         } else {
-          add('오답 후 1.5초 잠금 해제', true, `오답 뒤 ${(wrongLock.unlockMs / 1000).toFixed(1)}초 만에 잠금 해제(보기 다시 누를 수 있음)${clickNote}`);
+          add('오답 후 1.5초 잠금 해제', true, wrongLock.ackSeen
+            ? `오답 해설을 [확인] 전까지 유지(${wrongLock.keptUntilAck ? '유지됨' : '유지 안 됨'}) · [확인] 뒤 ${(Number(wrongLock.ackCloseMs) / 1000).toFixed(2)}초 만에 창이 닫힘(잠금 해제)`
+            : `오답 뒤 ${(wrongLock.unlockMs / 1000).toFixed(1)}초 만에 잠금 해제(보기 다시 누를 수 있음)${clickNote}`);
         }
-        add('잠금 해제 후 재도전', !!wrongLock.retryOk, wrongLock.retryOk ? '잠금 해제 뒤 정답을 다시 눌러 진행됨' : '잠금 해제 뒤 정답을 다시 눌러도 진행되지 않음');
+        add('잠금 해제 후 재도전', !!wrongLock.retryOk, wrongLock.retryOk
+          ? (wrongLock.ackSeen ? '창이 닫힌 뒤 같은 문을 다시 밀어 문제가 다시 열림(재도전 가능)' : '잠금 해제 뒤 정답을 다시 눌러 진행됨')
+          : (wrongLock.ackSeen ? '창이 닫힌 뒤 같은 문을 다시 밀어도 문제가 열리지 않음' : '잠금 해제 뒤 정답을 다시 눌러도 진행되지 않음'));
       } else {
         if (wrongLock.confirmSeen) {
           add('오답 공부 모드: [확인] 전까지 해설 유지', wrongLock.keptUntilConfirm && wrongLock.confirmShownMs <= 2500,

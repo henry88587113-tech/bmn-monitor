@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-18T19:10:15.672+09:00",
-  "checked_at_label": "12-18 19:10",
+  "checked_at": "2026-12-18T21:25:18.050+09:00",
+  "checked_at_label": "12-18 21:25",
   "total": 88,
   "sites_total": 4,
   "failed": 0,
@@ -433,7 +433,7 @@
       "label": "배틀링고 방탈출",
       "url": "https://henry88587113-tech.github.io/battlelingo-app/escape/practice?e2e=1",
       "state": "green",
-      "ms": 32046,
+      "ms": 32148,
       "total": 25,
       "passed": 25,
       "failed": 0,
@@ -443,7 +443,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1857ms",
+          "detail": "1491ms",
           "state": "pass"
         },
         {
@@ -461,19 +461,19 @@
         {
           "name": "미로 생성",
           "ok": true,
-          "detail": "미로 서명 1837자",
+          "detail": "미로 서명 1835자",
           "state": "pass"
         },
         {
           "name": "첫 문 출발 바로 옆 아님",
           "ok": true,
-          "detail": "첫 문 D01 (5,2) — 출발 (1,1)에서 실제 7칸 · 맨해튼 5",
+          "detail": "첫 문 D01 (1,3) — 출발 (1,1)에서 실제 6칸 · 맨해튼 2",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (5, 3)",
+          "detail": "6칸 이동 · 위치 (2, 3)",
           "state": "pass"
         },
         {
@@ -503,13 +503,13 @@
         {
           "name": "오답 후 1.5초 잠금 해제",
           "ok": true,
-          "detail": "오답 뒤 1.5초 만에 잠금 해제(보기 다시 누를 수 있음)",
+          "detail": "오답 해설을 [확인] 전까지 유지(유지됨) · [확인] 뒤 0.14초 만에 창이 닫힘(잠금 해제)",
           "state": "pass"
         },
         {
           "name": "잠금 해제 후 재도전",
           "ok": true,
-          "detail": "잠금 해제 뒤 정답을 다시 눌러 진행됨",
+          "detail": "창이 닫힌 뒤 같은 문을 다시 밀어 문제가 다시 열림(재도전 가능)",
           "state": "pass"
         },
         {
@@ -575,13 +575,13 @@
         {
           "name": "로그인 안쪽 로그인(QA 계정)",
           "ok": true,
-          "detail": "3823ms · admin@battlelingo.app",
+          "detail": "3767ms · admin@battlelingo.app",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 마이페이지·게임 이력",
           "ok": true,
-          "detail": "2851ms · 마이페이지(운영진 · 최근 경기/최고 기록)",
+          "detail": "2557ms · 마이페이지(운영진 · 최근 경기/최고 기록)",
           "state": "pass"
         },
         {

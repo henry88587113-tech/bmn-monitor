@@ -2,7 +2,8 @@
  * modes-robot.mjs — 매일 1회 실전 모드 점검 (1:1/개인전 · 2:2 · 3:3 + 일반 학습 게임 3종)
  *
  *   A) 배틀링고 방탈출 — 개인전(1:1) · 2:2 팀전 · 3:3 팀전
- *      · 로그인 없이(게스트) /escape 에서 '방 만들기' → 모드 선택 → 방 생성
+ *      · 검수 계정(qa-bl-<모드>-<번호>@test.battlelingo.app)으로 로그인 → /escape 에서 '방 만들기' → 모드 선택 → 방 생성
+ *        (2026-12-18부터 방탈출 대회/대결은 로그인·회원가입 필수 — 비로그인 게스트는 방을 못 만든다)
  *      · 정원·팀 배정(블루/레드) · 시작 가드(한 팀 비면 시작 막힘) · 정원 초과 입장 차단
  *      · 시작 → 카운트다운 → 게임 화면 · 중계 화면(/broadcast?channel=escape&code=…) 연결
  *      · 만든 테스트 방은 방 문서 + 로비 문서 + 하위 기록을 '반드시' 즉시 삭제하고 삭제 확인까지 한다.
@@ -21,7 +22,7 @@ const OUT = process.env.FULL_QA_OUT || path.join(HERE, '..', 'full-qa.json');
 const PW_MODULE = process.env.PW_MODULE || '/workspace/tools/node_modules/playwright/index.mjs';
 const EXEC = process.env.PW_CHROME
   || '/workspace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
-const GH = 'https://henry88587113-tech.github.io';
+const GH = process.env.ROBOT_GH_BASE || 'https://henry88587113-tech.github.io';
 const BL = `${GH}/battlelingo-app`;
 
 const pw = await import(PW_MODULE);
@@ -199,10 +200,44 @@ async function newPage(browser, opts = {}) {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const t = m.text();
-    if (/ERR_FAILED|ERR_BLOCKED|net::|status of 404|favicon|manifest/i.test(t)) return;
+    const loc = (m.location && m.location().url) || '';
+    // Firebase Auth(identitytoolkit — 이 앱은 이메일 로그인이 꺼져 있어 로그인은 _Auth 경로로 된다)·
+    // Firestore 실시간 채널에서 나는 로그인 과정 오류는 소음으로 본다.
+    if (/identitytoolkit|firestore\.googleapis|ERR_FAILED|ERR_BLOCKED|net::|status of 404|favicon|manifest/i.test(`${t} ${loc}`)) return;
     errors.push(t.slice(0, 160));
   });
   return { ctx, page, errors };
+}
+
+/* ── 검수(로봇) 계정 — 2026-12-18: 방탈출 대회/대결은 로그인·회원가입 필수 ──
+   비로그인(게스트)으로는 방을 만들거나 초대 링크로 들어갈 수 없다.
+   모드마다 호스트 1 + 참가자 N + 정원초과 확인용 1개를 따로 쓴다.
+   계정은 robot/seed-qa-accounts.mjs 가 Firestore _Auth + User 문서로 만들어 둔다
+   (이 앱의 Firebase 이메일/비밀번호 로그인은 꺼져 있어서 로그인은 _Auth 레거시 경로로 된다 — 운영진 계정과 같다).
+   이메일 끝이 @test.battlelingo.app 이면 1기기 1계정 제한(deviceGuard) 예외다. */
+const QA_PASSWORD = process.env.QA_PASSWORD || 'BattleLingo!2026';
+const qaEmail = (key, n) => `qa-bl-${key}-${n}@test.battlelingo.app`;
+
+/** 로그인 화면에서 검수 계정으로 로그인한다. 성공하면 true.
+ *  로그인 뒤에는 about:blank 로 내려 둔다 — 무거운 홈 화면을 열어 둔 채로 다른 로그인·방 화면을 기다리면
+ *  4코어 작업 환경에서 페이지가 늦게 떠 시간 초과가 난다. */
+async function loginQa(page, email) {
+  let form = false;
+  for (let attempt = 1; attempt <= 2 && !form; attempt += 1) {
+    await page.goto(`${BL}/login`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+    form = await page.locator('#login-email').waitFor({ state: 'visible', timeout: attempt === 1 ? 20000 : 25000 }).then(() => true).catch(() => false);
+  }
+  if (!form) {
+    console.log(`   [loginQa] ${email} — 로그인 폼이 뜨지 않음 (${page.url()})`);
+    return false;
+  }
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill(QA_PASSWORD);
+  await page.locator('button[type="submit"]').first().click({ timeout: 8000 }).catch(() => {});
+  const ok = await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 30000 }).then(() => true).catch(() => false);
+  if (!ok) console.log(`   [loginQa] ${email} — 로그인 후 화면 이동 없음 (${page.url()})`);
+  if (ok) await page.goto('about:blank').catch(() => {});
+  return ok;
 }
 
 /* ── A) 배틀링고 방탈출 실전 방 모드 ─────────────────────────── */
@@ -213,15 +248,29 @@ async function testEscapeRoomMode(browser, cfg, stamp) {
   let code = '';
   let cleaned = false;
   let cleanupDetail = '';
+  let joinerErrors = [];
+  let overErrors = [];
   const marker = `${stamp} ${cfg.key}`;
   const title = `QA 자동검수 ${marker}`;
   const roomPath = () => `arenaV5/escape/rooms/${code}`;
+  const hostEmail = qaEmail(cfg.key, 1);
+  const joinerEmails = Array.from({ length: cfg.joiners }, (_, i) => qaEmail(cfg.key, i + 2));
+  const overflowEmail = qaEmail(cfg.key, cfg.joiners + 2);
 
   try {
-    /* 1) 방 만들기 (게스트, 로그인 없음) */
+    /* 0) 방장 로그인 — 비로그인(게스트)은 방을 못 만든다(2026-12-18 로그인 필수).
+       로그인 페이지는 한 번에 한 장씩(모드당) 띄운다 — 4코어 환경에서 여러 장을 동시에 열면
+       첫 화면이 20초 안에 안 떠 로그인이 실패한다. 참가자·정원초과 계정도 필요할 때 하나씩 로그인한다. */
     const host = await newPage(browser, { viewport: { width: 1200, height: 900 } });
     contexts.push(host.ctx);
     const hp = host.page;
+    const loginRes = [await loginQa(hp, hostEmail)];
+    if (!loginRes[0]) {
+      add('로그인(검수 계정)', false, `호스트 ${hostEmail} 로그인 실패`);
+      throw new Error('qa login failed');
+    }
+
+    /* 1) 방 만들기 (로그인한 방장 계정) */
     let opened = false;
     for (let attempt = 1; attempt <= 2 && !opened; attempt += 1) {
       await hp.goto(`${BL}/escape`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
@@ -272,33 +321,34 @@ async function testEscapeRoomMode(browser, cfg, stamp) {
       add('시작 가드(한 팀 빈 상태)', Boolean(blockedText) && startDisabled, blockedText ? `차단됨 — ${blockedText.slice(0, 60)}` : '한 팀이 비었는데도 시작이 열려 있음');
     }
 
-    /* 4) 참가자 입장 — 한 명씩 차례로(팀 배정이 겹치지 않게) */
-    const joiner = await newPage(browser, { viewport: { width: 900, height: 750 } });
-    contexts.push(joiner.ctx);
-    const jp = joiner.page;
+    /* 4) 참가자 입장 — 한 명씩 차례로(팀 배정이 겹치지 않게). 한 사람씩 [로그인 → 초대 링크 입장 → 탭 닫기]. */
     let joinedAll = true;
     for (let i = 1; i <= cfg.joiners; i += 1) {
-      const uid = `guest-qa-${stamp}-${cfg.key}-${i}`;
-      const nick = `QA${cfg.key}${i}`;
-      if (i === 1) {
-        await jp.goto(`${BL}/escape/room/${code}`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
-        await jp.evaluate(([u, n]) => {
-          try { localStorage.setItem('bl.escape.guest.v1', u); localStorage.setItem('bl.escape.name.v1', n); } catch { /* 무시 */ }
-        }, [uid, nick]).catch(() => {});
-        await jp.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-      } else {
-        await jp.evaluate(([u, n]) => {
-          try { localStorage.setItem('bl.escape.guest.v1', u); localStorage.setItem('bl.escape.name.v1', n); } catch { /* 무시 */ }
-        }, [uid, nick]).catch(() => {});
-        await jp.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+      const j = await newPage(browser, { viewport: { width: 900, height: 750 } });
+      contexts.push(j.ctx);
+      const jp = j.page;
+      const okLogin = await loginQa(jp, joinerEmails[i - 1]);
+      loginRes.push(okLogin);
+      if (!okLogin) {
+        joinedAll = false;
+        add(`참가자 ${i} 로그인`, false, joinerEmails[i - 1]);
+        break;
       }
+      await jp.goto(`${BL}/escape/room/${code}`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
       const expected = 1 + i;
       const okJoin = await waitUntil(async () => {
         const r = await rtGetTree(roomPath());
         return r && Object.keys(r.players || {}).length >= expected;
-      }, 15000, 400);
-      if (!okJoin) { joinedAll = false; add(`참가자 ${i} 입장`, 
-        false, `기대 ${expected}명 · 실제 ${Object.keys((await rtGetTree(roomPath()))?.players || {}).length}명`); break; }
+      }, 20000, 300);
+      joinerErrors.push(...j.errors);
+      // 입장을 Firestore 로 확인했으면 그 탭은 닫아 둔다 — 다음 참가자·방 화면이 빠르게 뜨게(메모리·CPU 절약)
+      try { await j.ctx.close(); } catch { /* 무시 */ }
+      if (!okJoin) {
+        joinedAll = false;
+        add(`참가자 ${i} 입장`,
+          false, `기대 ${expected}명 · 실제 ${Object.keys((await rtGetTree(roomPath()))?.players || {}).length}명`);
+        break;
+      }
     }
     const room2 = (await rtGetTree(roomPath())) || {};
     const players = room2.players || {};
@@ -311,23 +361,30 @@ async function testEscapeRoomMode(browser, cfg, stamp) {
       Object.values(players).forEach((p) => { const t = p && p.team; if (t === 'blue' || t === 'red') counts[t] += 1; });
       add('팀 분배', counts.blue === cfg.teamSize && counts.red === cfg.teamSize, `블루 ${counts.blue}/${cfg.teamSize} · 레드 ${counts.red}/${cfg.teamSize}`);
 
-      /* 5) 정원 초과 입장 차단 */
-      const overflowUid = `guest-qa-${stamp}-${cfg.key}-over`;
-      await jp.evaluate(([u, n]) => {
-        try { localStorage.setItem('bl.escape.guest.v1', u); localStorage.setItem('bl.escape.name.v1', n); } catch { /* 무시 */ }
-      }, [overflowUid, `QA${cfg.key}초과`]).catch(() => {});
-      await jp.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+      /* 5) 정원 초과 입장 차단 — 정원 밖 검수 계정으로 초대 링크에 들어가면 막힌다 */
+      const over = await newPage(browser, { viewport: { width: 900, height: 750 } });
+      contexts.push(over.ctx);
+      const op = over.page;
+      const overLogin = await loginQa(op, overflowEmail);
+      loginRes.push(overLogin);
+      await op.goto(`${BL}/escape/room/${code}`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
       const overflowMsg = await waitUntil(async () => {
-        const t = (await jp.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+        const t = (await op.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
         const m = t.match(/[^\s.]{0,20}가득[^.]{0,40}/);
         return m ? m[0] : null;
-      }, 12000, 400);
+      }, 15000, 400);
       const afterOver = Object.keys((await rtGetTree(roomPath()))?.players || {}).length;
       add('정원 초과 입장 차단', Boolean(overflowMsg) && afterOver === cfg.maxPlayers, overflowMsg ? `"${overflowMsg.slice(0, 50)}" · 인원 ${afterOver}/${cfg.maxPlayers}` : `초과 입장 차단 안내가 없음(인원 ${afterOver})`);
+      overErrors = over.errors;
+      try { await over.ctx.close(); } catch { /* 무시 */ }
     } else {
       const teamless = Object.values(players).every((p) => !p || p.team === '' || p.team == null);
       add('개인전(팀 없음)', teamless && Object.keys(players).length === 1 + cfg.joiners, `${Object.keys(players).length}명 · 팀 배정 없음`);
     }
+    // 로그인 결과 — 호스트 + 참가자 + (팀전이면) 정원초과 계정
+    add('로그인(검수 계정)', loginRes.every(Boolean), loginRes.every(Boolean)
+      ? `호스트 ${hostEmail} · 참가자 ${cfg.joiners}명${cfg.teamSize > 0 ? ' · 정원초과 1명' : ''}`
+      : `로그인 실패 ${loginRes.filter((x) => !x).length}/${loginRes.length}건`);
 
     /* 6) 시작 → 카운트다운 → 게임 화면 */
     const startReady = await waitUntil(async () => {
@@ -359,8 +416,8 @@ async function testEscapeRoomMode(browser, cfg, stamp) {
       return t.includes(code) && (t.includes(title) || /ESCAPE CHAMPIONSHIP|25 DOORS|미로 탐색|달리는 중/i.test(t)) ? t : null;
     }, 15000, 500);
     add('중계 화면 연결', Boolean(castOk), castOk ? `중계 화면에 방 ${code}·선수 표시` : '중계 화면에 이 방이 뜨지 않음');
-    add('페이지 오류 0건', host.errors.length === 0 && joiner.errors.length === 0 && cast.errors.length === 0,
-      [...host.errors, ...joiner.errors, ...cast.errors].slice(0, 2).join(' | '));
+    const allErrors = [...host.errors, ...joinerErrors, ...overErrors, ...cast.errors];
+    add('페이지 오류 0건', allErrors.length === 0, allErrors.slice(0, 2).join(' | '));
   } catch (e) {
     if (!cases.some((c) => c.state === 'fail')) add('모드 점검 진행', false, String(e && e.message ? e.message : e).slice(0, 140));
   } finally {

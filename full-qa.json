@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-18T19:11:13.065+09:00",
-  "checked_at_label": "12-18 19:11",
+  "checked_at": "2026-12-18T21:20:52.197+09:00",
+  "checked_at_label": "12-18 21:20",
   "questions": {
     "state": "green",
     "sites_total": 4,
@@ -112,25 +112,25 @@
         "id": "bl-solo",
         "label": "배틀링고 방탈출 개인전(1:1)",
         "kind": "escape-mode",
-        "code": "NCADU4",
+        "code": "H9RL9S",
         "cleaned": true,
         "state": "green",
-        "ms": 38081,
-        "total": 13,
-        "passed": 13,
+        "ms": 36030,
+        "total": 14,
+        "passed": 14,
         "failed": 0,
         "failures": [],
         "cases": [
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "6030ms",
+            "detail": "7871ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 NCADU4",
+            "detail": "방 코드 H9RL9S",
             "state": "pass"
           },
           {
@@ -154,13 +154,19 @@
           {
             "name": "참가자 입장",
             "ok": true,
-            "detail": "2명 (게스트AS, QAsolo1)",
+            "detail": "2명 (qa-bl-solo-2, qa-bl-solo-1)",
             "state": "pass"
           },
           {
             "name": "개인전(팀 없음)",
             "ok": true,
             "detail": "2명 · 팀 배정 없음",
+            "state": "pass"
+          },
+          {
+            "name": "로그인(검수 계정)",
+            "ok": true,
+            "detail": "호스트 qa-bl-solo-1@test.battlelingo.app · 참가자 1명",
             "state": "pass"
           },
           {
@@ -184,7 +190,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 NCADU4·선수 표시",
+            "detail": "중계 화면에 방 H9RL9S·선수 표시",
             "state": "pass"
           },
           {
@@ -196,7 +202,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 NCADU4 · 문서 27개 삭제",
+            "detail": "방 H9RL9S · 문서 18개 삭제",
             "state": "pass"
           }
         ]
@@ -205,25 +211,25 @@
         "id": "bl-2v2",
         "label": "배틀링고 방탈출 2:2 팀전",
         "kind": "escape-mode",
-        "code": "BQB8Q3",
+        "code": "BDKJ73",
         "cleaned": true,
         "state": "green",
-        "ms": 45401,
-        "total": 15,
-        "passed": 15,
+        "ms": 61727,
+        "total": 16,
+        "passed": 16,
         "failed": 0,
         "failures": [],
         "cases": [
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "5602ms",
+            "detail": "7806ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 BQB8Q3",
+            "detail": "방 코드 BDKJ73",
             "state": "pass"
           },
           {
@@ -253,7 +259,7 @@
           {
             "name": "참가자 입장",
             "ok": true,
-            "detail": "4명 (게스트4B, QA2v21, QA2v22, QA2v23)",
+            "detail": "4명 (qa-bl-2v2-1, qa-bl-2v2-4, qa-bl-2v2-2, qa-bl-2v2-3)",
             "state": "pass"
           },
           {
@@ -266,6 +272,12 @@
             "name": "정원 초과 입장 차단",
             "ok": true,
             "detail": "\"가득 찼습니다(정원 4명)\" · 인원 4/4",
+            "state": "pass"
+          },
+          {
+            "name": "로그인(검수 계정)",
+            "ok": true,
+            "detail": "호스트 qa-bl-2v2-1@test.battlelingo.app · 참가자 3명 · 정원초과 1명",
             "state": "pass"
           },
           {
@@ -289,7 +301,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 BQB8Q3·선수 표시",
+            "detail": "중계 화면에 방 BDKJ73·선수 표시",
             "state": "pass"
           },
           {
@@ -301,7 +313,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 BQB8Q3 · 문서 20개 삭제",
+            "detail": "방 BDKJ73 · 문서 20개 삭제",
             "state": "pass"
           }
         ]
@@ -310,25 +322,25 @@
         "id": "bl-3v3",
         "label": "배틀링고 방탈출 3:3 팀전",
         "kind": "escape-mode",
-        "code": "QC8M3N",
+        "code": "F8J5HF",
         "cleaned": true,
         "state": "green",
-        "ms": 53757,
-        "total": 15,
-        "passed": 15,
+        "ms": 76201,
+        "total": 16,
+        "passed": 16,
         "failed": 0,
         "failures": [],
         "cases": [
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "5626ms",
+            "detail": "7346ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 QC8M3N",
+            "detail": "방 코드 F8J5HF",
             "state": "pass"
           },
           {
@@ -358,7 +370,7 @@
           {
             "name": "참가자 입장",
             "ok": true,
-            "detail": "6명 (QA3v31, QA3v32, QA3v33, QA3v34, QA3v35, 게스트7W)",
+            "detail": "6명 (qa-bl-3v3-6, qa-bl-3v3-1, qa-bl-3v3-3, qa-bl-3v3-4, qa-bl-3v3-2, qa-bl-3v3-5)",
             "state": "pass"
           },
           {
@@ -371,6 +383,12 @@
             "name": "정원 초과 입장 차단",
             "ok": true,
             "detail": "\"가득 찼습니다(정원 6명)\" · 인원 6/6",
+            "state": "pass"
+          },
+          {
+            "name": "로그인(검수 계정)",
+            "ok": true,
+            "detail": "호스트 qa-bl-3v3-1@test.battlelingo.app · 참가자 5명 · 정원초과 1명",
             "state": "pass"
           },
           {
@@ -394,7 +412,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 QC8M3N·선수 표시",
+            "detail": "중계 화면에 방 F8J5HF·선수 표시",
             "state": "pass"
           },
           {
@@ -406,7 +424,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 QC8M3N · 문서 22개 삭제",
+            "detail": "방 F8J5HF · 문서 22개 삭제",
             "state": "pass"
           }
         ]
@@ -416,7 +434,7 @@
         "label": "영고 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 8543,
+        "ms": 5202,
         "total": 4,
         "passed": 4,
         "failed": 0,
@@ -431,7 +449,7 @@
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 후 피드백: 정답이에요! 🎉 +100점",
+            "detail": "선택 후 피드백: 아쉬워요! 정답은 \"read\" He read a book yesterday.",
             "state": "pass"
           },
           {
@@ -453,7 +471,7 @@
         "label": "말문클릭 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 6526,
+        "ms": 2340,
         "total": 4,
         "passed": 4,
         "failed": 0,
@@ -490,7 +508,7 @@
         "label": "플레이온 일반 학습 게임(공개 체험 GAME-003)",
         "kind": "game",
         "state": "green",
-        "ms": 9735,
+        "ms": 6157,
         "total": 5,
         "passed": 5,
         "failed": 0,
@@ -505,13 +523,13 @@
           {
             "name": "첫 문제 표시",
             "ok": true,
-            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 I wonder he will come. A whethe",
+            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 If I more time, I would learn t",
             "state": "pass"
           },
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 \"A whether\" → 정답 피드백",
+            "detail": "선택 \"A having\" → 오답 피드백",
             "state": "pass"
           },
           {
@@ -529,7 +547,7 @@
         ]
       }
     ],
-    "ms": 55457,
+    "ms": 77080,
     "note": "매일 1회 배틀링고 방탈출 1:1/2:2/3:3 실전 방(정원·팀 분배·시작 가드·중계, 테스트 방 즉시 삭제)과 영고·말문클릭·플레이온 일반 학습 게임 1회 풀이 결과입니다."
   }
 }

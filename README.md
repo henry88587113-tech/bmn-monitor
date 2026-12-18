@@ -107,8 +107,10 @@ git -C bmn-monitor push origin main
 1. **전 문항 검수 (`robot/qa-questions-robot.mjs`)** — 4개 사이트 공개 저장소의 문제은행을 얇게 받아 와
    모든 문항을 검사합니다(빈 보기/빈 정답·보기 중복·정답-보기 일치·id/문장 중복·게임별 규칙·반말/존댓말 혼용).
    브라우저가 필요 없어 몇 초면 끝나고, 사이트별 검수 문항 수와 PASS/FAIL·문제 예시를 남깁니다.
-2. **실전 모드 (`robot/modes-robot.mjs`)** — 배틀링고 방탈출 개인전(1:1)·2:2·3:3 방을 게스트로
+2. **실전 모드 (`robot/modes-robot.mjs`)** — 배틀링고 방탈출 개인전(1:1)·2:2·3:3 방을 **로그인한 검수 계정**
+   (`qa-bl-<모드>-<번호>@test.battlelingo.app`, 1기기 1계정 예외 도메인)으로
    실제로 만들고 정원·팀 분배·시작 가드·정원 초과 차단·시작·중계 연결을 확인한 뒤 **테스트 방을 즉시 삭제**합니다.
+   (2026-12-18부터 방탈출 대회/대결은 로그인·회원가입이 필수라 게스트로는 방을 못 만듭니다. 검수 계정이 없으면 첫 실행에 회원가입으로 만들고, 그 뒤에는 로그인만 합니다.)
    영고·말문클릭·플레이온은 일반 학습 게임을 1문제씩 실제로 풀어 봅니다.
    화면 요소는 `data-testid`(영고·플레이온 `fillblank-option-*`·`game-option-*`·`game-feedback`·`game-next`,
    말문클릭 보기 버튼 클래스)를 먼저 찾고, 옛 화면 클래스도 함께 지원합니다.
@@ -117,7 +119,7 @@ git -C bmn-monitor push origin main
 
 ```bash
 node robot/qa-questions-robot.mjs          # 4개 사이트 전 문항 (약 5~15초)
-node robot/modes-robot.mjs                 # 방 3모드 + 일반게임 3종 동시 실행 (약 45초)
+node robot/modes-robot.mjs                 # 방 3모드 + 일반게임 3종 동시 실행 (약 60초)
 node robot/modes-robot.mjs bl-2v2 mc-game  # 일부만 돌 수 있음(기존 full-qa.json 에 합침)
 node robot/merge-play-robot.mjs <폴더>      # 사이트별 play-robot 결과를 play-robot.json 으로 합침
 ```
