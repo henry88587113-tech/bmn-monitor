@@ -215,7 +215,7 @@ async function newPage(browser, opts = {}) {
    계정은 robot/seed-qa-accounts.mjs 가 Firestore _Auth + User 문서로 만들어 둔다
    (이 앱의 Firebase 이메일/비밀번호 로그인은 꺼져 있어서 로그인은 _Auth 레거시 경로로 된다 — 운영진 계정과 같다).
    이메일 끝이 @test.battlelingo.app 이면 1기기 1계정 제한(deviceGuard) 예외다. */
-const QA_PASSWORD = process.env.QA_PASSWORD || 'BattleLingo!2026';
+const QA_PASSWORD = process.env.QA_PASSWORD || '';
 const qaEmail = (key, n) => `qa-bl-${key}-${n}@test.battlelingo.app`;
 
 /** 로그인 화면에서 검수 계정으로 로그인한다. 성공하면 true.

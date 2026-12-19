@@ -1124,7 +1124,7 @@ async function checkInsidePlayon(browser) {
   return cases;
 }
 
-/** 배틀링고 이식판(GitHub Pages) — QA 계정(admin@battlelingo.app)으로 로그인해 마이페이지(/mypage) */
+/** 배틀링고 이식판(GitHub Pages) — QA 계정(<운영진 이메일>)으로 로그인해 마이페이지(/mypage) */
 /** 12/19 본 대회(battlelingo.com)는 절대 건드리지 않는다 — battlelingo-app 프로젝트만 본다 */
 async function checkInsideBattlelingo(browser) {
   const cases = [];
@@ -1137,8 +1137,8 @@ async function checkInsideBattlelingo(browser) {
     let t0 = Date.now();
     await gotoInside(page, `${base}/login`);
     await page.locator('#login-email').waitFor({ state: 'visible', timeout: 30000 });
-    await page.locator('#login-email').fill('admin@battlelingo.app');
-    await page.locator('#login-password').fill('BattleLingo!2026');
+    await page.locator('#login-email').fill(process.env.BATTLELINGO_ADMIN_EMAIL || '');
+    await page.locator('#login-password').fill(process.env.BATTLELINGO_ADMIN_PASSWORD || '');
     await page.locator('button[type="submit"]').first().click();
     const loggedIn = await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 30000 }).then(() => true).catch(() => false);
     cases.push(insideCase('로그인 안쪽 로그인(QA 계정)', loggedIn, loggedIn ? `${Date.now() - t0}ms · admin@battlelingo.app` : `로그인 화면을 벗어나지 못함(${new URL(page.url()).pathname})`));

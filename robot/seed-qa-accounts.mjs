@@ -9,14 +9,14 @@
  *    게스트로는 방을 만들거나 들어갈 수 없다. 그래서 매일 새벽 로봇도 로그인한 계정으로 방을 만들어야 한다.
  *  - 이 앱(battlelingo-app-gh)의 Firebase Auth 는 이메일/비밀번호 로그인이 꺼져 있다(PASSWORD_LOGIN_DISABLED).
  *    대신 로그인 화면은 Firestore 의 예전 계정 기록(_Auth/{email} = { id, password })과 User 문서로 로그인한다
- *    (운영진 admin@battlelingo.app 도 같은 방식). 그래서 검수 계정도 같은 모양으로 만들어 둔다.
+ *    (운영진 <운영진 이메일> 도 같은 방식). 그래서 검수 계정도 같은 모양으로 만들어 둔다.
  *  - 이메일 끝이 @test.battlelingo.app 이면 1기기 1계정 제한(deviceGuard) 예외다.
  *  - 몇 번을 돌려도 안전하다 — 이미 있는 계정은 건너뛴다.
  */
 const FS_KEY = process.env.FS_KEY || 'AIzaSyC8pjfIjxip0xc-PY9Dl-HSU4YHv-raXGM';
 const FS_PROJECT = 'battlelingo-app-gh';
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/databases/(default)/documents`;
-const PASSWORD = process.env.QA_PASSWORD || 'BattleLingo!2026';
+const PASSWORD = process.env.QA_PASSWORD || '';
 
 // modes-robot.mjs 의 ROOM_MODES 와 같은 규칙: 호스트 1 + 참가자 N + 정원초과 확인용 1개
 const ACCOUNTS = [
