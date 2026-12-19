@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v4" />
+<meta name="monitor-version" content="bmn-monitor-v5" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v5 (2026-12-20): 3D 월드 카드 심플화(앱 설치 숫자만) · 모바일 가로 잘림 수정 · 캐시 즉시 갱신 -->
 <!-- 폰 홈 화면 설치(PWA) — 영업센터 앱과 별개로 설치된다 -->
-<link rel="manifest" href="./manifest.json" />
+<link rel="manifest" href="./manifest.json?v=5" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <meta name="application-name" content="배움누리 관제탑" />
@@ -49,13 +50,13 @@
     --radius:18px;
     --shadow:0 8px 24px rgba(14,28,50,.08);
   }
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
   body{
     font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
     background:var(--paper); color:var(--ink); line-height:1.5;
     padding-bottom:calc(28px + env(safe-area-inset-bottom));
   }
-  .wrap{max-width:720px;margin:0 auto}
+  .wrap{max-width:720px;width:100%;margin:0 auto}
 
   /* ── 상단 ─────────────────────────────── */
   header.top{
@@ -195,8 +196,9 @@
   .chip.ok{background:var(--green-bg);color:#047857;border-color:var(--green-line)}
   .chip.ng{background:var(--red-bg);color:#be123c;border-color:var(--red-line)}
   .snap-note{font-size:11.5px;color:var(--ink2);font-weight:700;line-height:1.6;margin:0}
-  .snap-list{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:5px}
-  .snap-list li{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+  .snap-list{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:5px;min-width:0}
+  .snap-list li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;font-weight:700;color:var(--ink2);min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+  .snap-list li > span{min-width:0;max-width:100%;overflow-wrap:anywhere}
   .snap-list .dot{width:9px;height:9px;box-shadow:none}
   .snap-list b{color:var(--ink);font-weight:800}
   .stale{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--amber-bg);border-left:3px solid var(--amber);font-size:11.5px;font-weight:800;color:#8a5300}
@@ -224,32 +226,33 @@
     .inst-total b{font-size:38px}
   }
 
-  /* ── 🌐 3D 월드 통합 관리 (5곳) ─────────── */
-  .w3d-sum{display:flex;gap:6px;flex-wrap:wrap;padding:11px 14px 0}
-  .w3d-sum .chip{font-size:10.5px;font-weight:800}
-  .w3d-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:11px 12px 4px}
-  .w3d-grid > .w3d-item:last-child:nth-child(odd){grid-column:1/-1}
-  @media(max-width:540px){ .w3d-grid{grid-template-columns:1fr} }
-  .w3d-item{border:1.5px solid #eaf0f7;border-radius:14px;padding:11px 11px 10px;background:#fff;min-width:0;display:flex;flex-direction:column;gap:7px;box-shadow:0 4px 14px rgba(14,28,50,.05)}
-  .w3d-item[data-state="red"]{border-color:var(--red-line);background:linear-gradient(180deg,#fff7f9,#fff)}
-  .w3d-top{display:flex;align-items:flex-start;gap:8px}
-  .w3d-top .dot{margin-top:4px}
-  .w3d-name{min-width:0;flex:1}
-  .w3d-name b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.3px;line-height:1.35;word-break:keep-all}
-  .w3d-name small{display:block;font-size:10.5px;color:var(--ink2);font-weight:700;font-variant-numeric:tabular-nums}
-  .w3d-top .pill{font-size:10px;padding:3px 7px}
-  .w3d-chips{display:flex;gap:5px;flex-wrap:wrap}
-  .w3d-chips .chip{font-size:10px;padding:3px 7px}
-  .w3d-bd{font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.45;word-break:keep-all}
-  .w3d-item .cause{margin:0}
-  .w3d-inst{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;border-radius:10px;background:var(--gray-bg);border:1px dashed var(--gray-line);font-size:10.5px;font-weight:800;color:#55657c;line-height:1.45}
-  .w3d-inst b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
-  .w3d-inst[data-connected="1"]{background:var(--green-bg);border:1px solid var(--green-line);color:#047857}
-  .w3d-foot{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:10px;color:#94a3b8;font-weight:700;min-width:0}
-  .w3d-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .w3d-foot a{margin-left:auto;flex:none;text-decoration:none;font-size:11px;font-weight:900;color:#fff;background:var(--navy);padding:6px 10px;border-radius:9px}
-  .w3d-foot a:active{transform:translateY(1px)}
-  .w3d-note{font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.55;margin:4px 14px 0;padding-bottom:12px}
+  /* ── 🌐 3D 월드 (5곳) — 앱 설치 숫자만 심플하게 ─────────── */
+  .w3d-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:11px 12px 4px;min-width:0}
+  @media(max-width:600px){ .w3d-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media(max-width:360px){ .w3d-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .w3d-tile{
+    position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:100%;
+    background:#fff;border:1.5px solid #eaf0f7;border-radius:13px;padding:10px 6px 8px;text-align:center;
+    text-decoration:none;color:var(--ink);overflow-wrap:anywhere;
+  }
+  .w3d-tile[data-state="red"]{border-color:var(--red-line);background:linear-gradient(180deg,#fff7f9,#fff)}
+  .w3d-tile:active{transform:translateY(1px)}
+  .w3d-tile .dot{position:absolute;top:7px;left:7px;width:8px;height:8px;box-shadow:none}
+  .w3d-tile .w3d-ic{font-size:19px;line-height:1}
+  .w3d-tile .w3d-num{display:block;font-size:25px;line-height:1.1;font-weight:900;letter-spacing:-1px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .w3d-tile[data-empty="1"] .w3d-num{color:#94a3b8;font-size:22px}
+  .w3d-tile .w3d-sub{display:block;width:100%;font-size:9px;font-weight:800;color:#8a99ad;line-height:1.3;word-break:keep-all}
+  .w3d-tile .w3d-nm{display:block;width:100%;font-size:10.5px;font-weight:900;color:var(--ink2);line-height:1.3;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere}
+  .w3d-tile .w3d-go{display:inline-block;margin-top:5px;padding:4px 8px;border-radius:8px;max-width:100%;font-size:10px;font-weight:900;color:#fff;background:var(--navy);line-height:1.3}
+  .w3d-foot{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:8px 14px 12px;min-width:0}
+  .w3d-foot .w3d-meta{font-size:10.5px;font-weight:800;color:var(--ink2);min-width:0;overflow-wrap:anywhere}
+  .w3d-foot a{font-size:10.5px;font-weight:900;color:#1d4f86;text-decoration:none;margin-left:auto;min-width:0;overflow-wrap:anywhere;line-height:1.45;text-align:right}
+  .w3d-foot a:active{opacity:.7}
+  @media(max-width:360px){
+    .w3d-tile{padding:9px 4px 7px}
+    .w3d-tile .w3d-num{font-size:22px}
+    .w3d-foot a{margin-left:0;text-align:left}
+  }
 
   footer{text-align:center;font-size:10.5px;color:#8a99ad;font-weight:700;padding:16px 10px 6px;line-height:1.7}
   footer b{color:#5a6b82}
@@ -433,19 +436,21 @@
       </div>
     </section>
 
-    <!-- 🌐 3D 월드 통합 관리 (5곳) — 상태 · PWA · 문제은행 · 앱 설치(다운로드) -->
-    <section class="card snap w3d" id="worlds3dCard">
+    <!-- 🌐 3D 월드 (5곳) — 월드별 앱 설치(다운로드) 숫자만 심플하게 -->
+    <section class="card w3d" id="worlds3dCard">
       <div class="c-head">
         <span class="c-ico" aria-hidden="true">🌐</span>
         <div class="c-name">
-          <b>3D 월드 통합 관리 (5곳)</b>
-          <small>PLAY ON 3D 허브 · 말문클릭 · 영고 · 한겨레중 · 의왕수련관 — 상태 · PWA · 문제은행 · 앱 설치</small>
+          <b>3D 월드 (5곳)</b>
+          <small>월드별 앱 설치(다운로드) 숫자만 — 1기기 1회</small>
         </div>
         <span class="pill" data-state="gray" id="worlds3dPill">불러오는 중</span>
       </div>
-      <div class="w3d-sum" id="worlds3dSum"></div>
-      <div class="w3d-grid" id="worlds3dGrid"><p class="snap-note">3D 월드 5곳 상태를 불러오고 있어요…</p></div>
-      <p class="w3d-note" id="worlds3dNote">3D 월드 5곳의 라이브 응답·PWA 설치 가능 여부·문제은행 전 문항 검수 결과입니다.</p>
+      <div class="w3d-grid" id="worlds3dGrid"><p class="snap-note">3D 월드 5곳 앱 설치 숫자를 불러오고 있어요…</p></div>
+      <div class="w3d-foot">
+        <span class="w3d-meta" id="worlds3dMeta">설치 카운터: 연결 대기</span>
+        <a href="https://henry88587113-tech.github.io/playon-3d/#/admin" target="_blank" rel="noopener">대여방·문항 상세는 PLAY ON 3D 관리자에서 →</a>
+      </div>
     </section>
 
     <div class="actions">
@@ -1385,84 +1390,49 @@
       (hours > 36 ? '<div class="stale">⏰ ' + Math.round(hours) + '시간 지난 기록 — 오늘 06:00 자동 검수가 돌지 않았습니다</div>' : '');
   }
 
-  /* ── 🌐 3D 월드 통합 관리 카드 (worlds-3d.json) ─────────────── */
-  var W3D_BD_LABEL = {
-    number: '숫자', day: '요일', color: '색상', basic: '기본 단어', cafe: '카페 단어',
-    core: '핵심 단어', school: '학원 단어', inter: '실전 문장'
-  };
+  /* ── 🌐 3D 월드 (5곳) — 앱 설치(다운로드) 숫자만 (worlds-3d.json) ── */
   function w3dInstNum(n) {
     try { return Number(n || 0).toLocaleString('ko-KR'); } catch (e) { return String(Number(n) || 0); }
   }
-  function w3dInstallsHtml(w) {
-    var v = w.installs;
+  function w3dInstallValue(w) {
+    var v = w && w.installs;
     if (v && typeof v === 'object') v = v.count;
-    if (v === null || v === undefined || v === '' || !isFinite(Number(v))) {
-      return '<div class="w3d-inst" data-connected="0">📥 앱 설치(다운로드) <b>—</b> <span>' +
-        esc(w.installs_note || '앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)') + '</span></div>';
-    }
-    return '<div class="w3d-inst" data-connected="1">📥 앱 설치(다운로드) <b>' + w3dInstNum(v) + '</b> <span>대 (기기 · 1기기 1회)</span></div>';
+    if (v === null || v === undefined || v === '' || !isFinite(Number(v))) return null;
+    return Number(v);
   }
   function renderWorlds3d() {
-    var p = state.worlds3d, pill = $('worlds3dPill'), sumEl = $('worlds3dSum'), grid = $('worlds3dGrid'), noteEl = $('worlds3dNote');
+    var p = state.worlds3d, pill = $('worlds3dPill'), grid = $('worlds3dGrid'), meta = $('worlds3dMeta');
     if (!pill || !grid) return;
     if (!p || !Array.isArray(p.worlds)) {
       pill.setAttribute('data-state', 'gray');
       pill.textContent = '기록 없음';
-      if (sumEl) sumEl.innerHTML = '';
-      grid.innerHTML = '<p class="snap-note" style="grid-column:1/-1">3D 월드 점검 기록(worlds-3d.json)이 아직 없습니다. robot/qa-3d-worlds.mjs 를 실행하면 결과가 여기에 쌓입니다.</p>';
-      if (noteEl) noteEl.textContent = '';
+      grid.innerHTML = '<p class="snap-note" style="grid-column:1/-1">3D 월드 앱 설치 기록(worlds-3d.json)이 아직 없습니다.</p>';
+      if (meta) meta.textContent = '설치 카운터: 연결 대기';
       return;
     }
     var worlds = p.worlds || [];
     var red = worlds.filter(function (w) { return w.state === 'red'; }).length;
-    var totalQ = worlds.reduce(function (a, w) { return a + ((w.questions && w.questions.total) || 0); }, 0);
-    var totalP = worlds.reduce(function (a, w) { return a + ((w.questions && w.questions.problems) || 0); }, 0);
-    var hours = p.checked_at ? (Date.now() - new Date(p.checked_at).getTime()) / 3600000 : 0;
+    var connected = worlds.filter(function (w) { return w3dInstallValue(w) !== null; }).length;
     pill.setAttribute('data-state', red ? 'red' : 'green');
     pill.textContent = red ? ('오류 ' + red + '곳') : ('정상 ' + worlds.length + '/' + worlds.length);
 
-    if (sumEl) {
-      sumEl.innerHTML =
-        '<span class="chip">' + esc(mmddhhmm(p.checked_at)) + ' 점검</span>' +
-        '<span class="chip ' + (red ? 'ng' : 'ok') + '">🟢 정상 ' + (worlds.length - red) + '/' + worlds.length + '</span>' +
-        '<span class="chip ok">📚 문제은행 ' + w3dInstNum(totalQ) + '문항</span>' +
-        '<span class="chip ' + (totalP ? 'ng' : 'ok') + '">검수 오류 ' + w3dInstNum(totalP) + '건</span>' +
-        '<span class="chip">📥 앱 설치 카운터 미연결</span>';
-    }
-
     grid.innerHTML = worlds.map(function (w) {
-      var http = w.http || {}, pwa = w.pwa || {}, q = w.questions || {};
       var st = w.state === 'red' ? 'red' : 'green';
-      var pwaOk = !!pwa.installable;
-      var qTotal = q.total || 0, qProb = q.problems || 0;
-      var bdKeys = q.breakdown ? Object.keys(q.breakdown) : [];
-      var bd = bdKeys.length ? '<div class="w3d-bd">' + bdKeys.map(function (k) {
-        return esc(W3D_BD_LABEL[k] || k) + ' ' + esc(String(q.breakdown[k]));
-      }).join(' · ') + '</div>' : '';
-      var causes = '';
-      if (http.state === 'red') causes += '<div class="cause">' + esc(http.detail || 'HTTP 응답 오류') + '</div>';
-      if (!pwaOk) causes += '<div class="cause">PWA ' + esc(pwa.detail || '설치 조건 미흡') + '</div>';
-      (q.problem_samples || []).slice(0, 3).forEach(function (x) { causes += '<div class="cause">' + esc(x) + '</div>'; });
-      return '<article class="w3d-item" data-state="' + st + '" data-world="' + esc(w.id) + '">' +
-        '<div class="w3d-top">' +
-          '<span class="dot" data-state="' + st + '"></span>' +
-          '<div class="w3d-name"><b>' + esc((w.icon || '🌐') + ' ' + (w.label || w.id)) + '</b>' +
-            '<small>HTTP ' + esc(String(http.status || '—')) + ' · 응답 ' + esc(http.ms != null ? http.ms + 'ms' : '—') + '</small></div>' +
-          '<span class="pill" data-state="' + st + '">' + (st === 'red' ? '🔴 오류' : '🟢 정상') + '</span>' +
-        '</div>' +
-        '<div class="w3d-chips">' +
-          '<span class="chip ' + (pwaOk ? 'ok' : 'ng') + '">📲 ' + (pwaOk ? 'PWA 설치 가능' : 'PWA 미흡') + '</span>' +
-          '<span class="chip ok">📚 문제은행 ' + w3dInstNum(qTotal) + '문항</span>' +
-          '<span class="chip ' + (qProb ? 'ng' : 'ok') + '">' + (qProb ? '검수 오류 ' + w3dInstNum(qProb) + '건' : '검수 오류 0건 · 통과') + '</span>' +
-        '</div>' +
-        bd + causes + w3dInstallsHtml(w) +
-        '<div class="w3d-foot"><span>' + esc((w.repo || '') + (w.commit ? ' · ' + w.commit : '')) + '</span>' +
-          '<a href="' + esc(w.url) + '" target="_blank" rel="noopener">바로가기 →</a></div>' +
-        '</article>';
+      var n = w3dInstallValue(w);
+      var name = w.short_label || w.label || w.id;
+      return '<a class="w3d-tile" data-state="' + st + '" data-empty="' + (n === null ? '1' : '0') + '" data-world="' + esc(w.id) + '" href="' + esc(w.url) + '" target="_blank" rel="noopener" title="' + esc((w.label || w.id) + ' 앱 설치') + '">' +
+        '<span class="dot" data-state="' + st + '"></span>' +
+        '<span class="w3d-ic" aria-hidden="true">' + esc(w.icon || '🌐') + '</span>' +
+        '<b class="w3d-num">' + (n === null ? '—' : w3dInstNum(n)) + '</b>' +
+        '<span class="w3d-sub">' + (n === null ? '집계 연결 전' : '대 (1기기 1회)') + '</span>' +
+        '<span class="w3d-nm">' + esc(name) + '</span>' +
+        '<span class="w3d-go">📲 앱 설치</span>' +
+      '</a>';
     }).join('');
 
-    if (noteEl) {
-      noteEl.innerHTML = esc(p.note || '') + (hours > 36 ? ' <b style="color:#b45309">⏰ ' + Math.round(hours) + '시간 지난 기록입니다.</b>' : '');
+    if (meta) {
+      meta.textContent = (p.checked_at ? mmddhhmm(p.checked_at) + ' 점검 · ' : '') +
+        (connected ? ('앱 설치 집계 ' + connected + '/' + worlds.length + '곳 연결') : '설치 카운터: 연결 대기');
     }
   }
   function loadWorlds3d() {

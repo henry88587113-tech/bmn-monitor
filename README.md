@@ -170,10 +170,10 @@ AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
 - 검증 스크립트: `/workspace/work/shared/verify-installs.mjs`(실브라우저 4개 사이트) · `verify-installs-unit.mjs`(standalone 경로) · `cleanup-installs.mjs`(검증 데이터 삭제).
 - Firestore 규칙은 기존 그대로다(읽기 공개, 쓰기는 로그인 세션 — 방문자에게 보이지 않는 익명 세션 사용). 덕분에 `app_installs` 원본(device_id·UA)도 공개 읽기다. 규칙을 배포할 수 있게 되면 `app_installs` 읽기는 막고 `app_stats` 만 공개하는 게 좋다.
 
-## 🌐 3D 월드 통합 관리 (5곳) (2026-12-20 추가)
+## 🌐 3D 월드 (5곳) — 앱 설치 숫자만 (2026-12-20 추가 · 같은 날 심플화)
 
-메인 화면 📲 앱 설치 현황 바로 아래에 **🌐 3D 월드 통합 관리 (5곳)** 카드가 있습니다.
-5곳 카드마다 **상태(🟢/🔴) · HTTP 응답 ms · PWA 설치 가능 여부 · 문제은행 문항 수 & 검수 결과(오류 N건) · 바로가기 링크**를 보여 줍니다.
+메인 화면 📲 앱 설치 현황 바로 아래에 **🌐 3D 월드 (5곳)** 카드가 있습니다.
+2026-12-20 성헌님 지시("관제탑에 월드 다운로드 숫자만, 대여방·문항 상세는 월드 사이트 관리자에서")에 따라 카드에는 **월드별 이름 + 앱 설치(다운로드) 숫자만** 보여 줍니다. 각 타일은 해당 3D 월드로 새 탭 이동(`📲 앱 설치`)하고, 상세는 **`대여방·문항 상세는 PLAY ON 3D 관리자에서 →`**(<https://henry88587113-tech.github.io/playon-3d/#/admin>) 링크로 넘깁니다. 긴 설명·문항 breakdown·HTTP/ms·긴 회색 미연결 박스는 없앴습니다.
 
 | # | 3D 월드 | 라이브 주소 | 저장소 |
 | --- | --- | --- | --- |
@@ -185,7 +185,7 @@ AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
 
 - **자동 점검 스크립트** `robot/qa-3d-worlds.mjs` — 5곳 라이브 URL HTTP 200·응답 ms, `manifest.webmanifest`(필수 항목·192/512 아이콘) + `sw.js`(200·fetch 처리) PWA 설치 가능 여부, 공개 저장소의 문제은행 소스(얇은 sparse clone → `js/data`)를 읽어 **전 문항**의 빈 보기/빈 정답·중복(id·문제·보기)·단일 정답 여부·보기 개수·해설을 검사합니다.
 - 결과 파일은 **`worlds-3d.json`** (기존 `play-robot.json`·`full-qa.json` 은 건드리지 않음).
-- **앱 설치(다운로드) 수** — 5곳 모두 서버 없는 0원 정적 구조라 실제 설치 카운터가 아직 없습니다. 거짓 숫자를 넣지 않기 위해 `worlds[].installs` 는 `null` 이고, 카드에는 `앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)` 라고 표시합니다. 나중에 Firebase/카운터를 붙여 `installs` 에 숫자(또는 `{ count }`)를 넣으면 카드에 바로 숫자로 뜹니다.
+- **앱 설치(다운로드) 수** — 5곳 모두 서버 없는 0원 정적 구조라 실제 설치 카운터가 아직 없습니다. 거짓 숫자를 넣지 않기 위해 `worlds[].installs` 는 `null` 이고, 카드에는 `0` 대신 **`—` + `집계 연결 전`**, 하단에 `설치 카운터: 연결 대기` 라고 짧게 표시합니다. 나중에 Firebase/카운터를 붙여 `installs` 에 숫자(또는 `{ count }`)를 넣으면 타일에 바로 숫자로 뜹니다.
 
 ```bash
 node robot/qa-3d-worlds.mjs        # 5곳 라이브 + PWA + 전 문항 검사 → worlds-3d.json (약 10초)
