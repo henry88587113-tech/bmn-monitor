@@ -170,13 +170,42 @@ AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
 - 검증 스크립트: `/workspace/work/shared/verify-installs.mjs`(실브라우저 4개 사이트) · `verify-installs-unit.mjs`(standalone 경로) · `cleanup-installs.mjs`(검증 데이터 삭제).
 - Firestore 규칙은 기존 그대로다(읽기 공개, 쓰기는 로그인 세션 — 방문자에게 보이지 않는 익명 세션 사용). 덕분에 `app_installs` 원본(device_id·UA)도 공개 읽기다. 규칙을 배포할 수 있게 되면 `app_installs` 읽기는 막고 `app_stats` 만 공개하는 게 좋다.
 
+## 🌐 3D 월드 통합 관리 (5곳) (2026-12-20 추가)
+
+메인 화면 📲 앱 설치 현황 바로 아래에 **🌐 3D 월드 통합 관리 (5곳)** 카드가 있습니다.
+5곳 카드마다 **상태(🟢/🔴) · HTTP 응답 ms · PWA 설치 가능 여부 · 문제은행 문항 수 & 검수 결과(오류 N건) · 바로가기 링크**를 보여 줍니다.
+
+| # | 3D 월드 | 라이브 주소 | 저장소 |
+| --- | --- | --- | --- |
+| 1 | 🎮 PLAY ON 3D 통합 허브 | <https://henry88587113-tech.github.io/playon-3d/> | `henry88587113-tech/playon-3d` |
+| 2 | ☕ 말문클릭 3D 한국어 타운 | <https://henry88587113-tech.github.io/malmun-3d-town/> | `henry88587113-tech/malmun-3d-town` |
+| 3 | 🏫 영고학원 3D 영어 방탈출 | <https://henry88587113-tech.github.io/younggo-3d-escape/> | `henry88587113-tech/younggo-3d-escape` |
+| 4 | 🏫 한겨레중학교 3D 반탈출 | <https://henry88587113-tech.github.io/hangyeore-3d-school/> | `henry88587113-tech/hangyeore-3d-school` |
+| 5 | 🏛️ 의왕시청소년수련관 3D 체험관 | <https://henry88587113-tech.github.io/uyf-3d-center/> | `henry88587113-tech/uyf-3d-center` |
+
+- **자동 점검 스크립트** `robot/qa-3d-worlds.mjs` — 5곳 라이브 URL HTTP 200·응답 ms, `manifest.webmanifest`(필수 항목·192/512 아이콘) + `sw.js`(200·fetch 처리) PWA 설치 가능 여부, 공개 저장소의 문제은행 소스(얇은 sparse clone → `js/data`)를 읽어 **전 문항**의 빈 보기/빈 정답·중복(id·문제·보기)·단일 정답 여부·보기 개수·해설을 검사합니다.
+- 결과 파일은 **`worlds-3d.json`** (기존 `play-robot.json`·`full-qa.json` 은 건드리지 않음).
+- **앱 설치(다운로드) 수** — 5곳 모두 서버 없는 0원 정적 구조라 실제 설치 카운터가 아직 없습니다. 거짓 숫자를 넣지 않기 위해 `worlds[].installs` 는 `null` 이고, 카드에는 `앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)` 라고 표시합니다. 나중에 Firebase/카운터를 붙여 `installs` 에 숫자(또는 `{ count }`)를 넣으면 카드에 바로 숫자로 뜹니다.
+
+```bash
+node robot/qa-3d-worlds.mjs        # 5곳 라이브 + PWA + 전 문항 검사 → worlds-3d.json (약 10초)
+```
+
+매일 06:00 예약 작업(`🤖-4대-사이트-실전-플레이-로봇-새벽-점검/run-robot.sh`)에 넣으려면 4) 커밋 단계 앞에 두 줄만 추가하면 됩니다:
+
+```bash
+WORLDS_3D_OUT="$TMP/worlds-3d.json" "$NODE" robot/qa-3d-worlds.mjs > "$TMP/.qa-3d.log" 2>&1 || true
+git add worlds-3d.json
+```
+
 ## 구성
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 관제탑 화면 (6개 영역 · 28개 항목 실시간 점검, 모의 고장 테스트, 📲 앱 설치 현황) |
+| `index.html` | 관제탑 화면 (실시간 점검, 모의 고장 테스트, 📲 앱 설치 현황, 🌐 3D 월드 통합 관리 5곳) |
 | `manifest.json` | PWA 설치 정보 (이름·아이콘·`start_url`·`scope`) |
-| `sw.js` | 서비스워커 — 껍데기만 캐시, 점검 대상 요청과 `*.json` 상태는 가로채지 않음(v3) |
+| `sw.js` | 서비스워커 — 껍데기만 캐시, 점검 대상 요청과 `*.json` 상태는 가로채지 않음(v4) |
+| `worlds-3d.json` | 3D 월드 5곳 라이브·PWA·문제은행 검사 결과 |
 | `snapshot.json` | 마지막 자동 브라우저 점검 기록 |
 | `play-robot.json` | 실전 플레이 로봇(4개 사이트 실플레이) 마지막 결과 |
 | `full-qa.json` | 매일 전 문항 검수 + 1:1·2:2·3:3 실전 모드 + 일반 학습 게임 결과 |
@@ -185,6 +214,7 @@ AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
 | `robot/dump-questions.mjs` | 4개 사이트 객관식 문항을 하나의 모양으로 뽑는 도구 |
 | `robot/play-robot.mjs` | 실전 플레이 로봇 — 코스 선택 → 시작 → 첫 문 거리·제한시간 확인 → 이동 → 문제 풀이 → 오답 1.5초 잠금 → 새로고침 → 로그인 안쪽(마이페이지·이력·오답노트·플레이온 포털) |
 | `robot/qa-questions-robot.mjs` | 4개 사이트 문제은행 전수 검수 로봇(브라우저 없음) |
+| `robot/qa-3d-worlds.mjs` | 3D 월드 5곳 라이브 HTTP·PWA 설치 가능 여부·문제은행 전수 검사 로봇 → `worlds-3d.json` |
 | `robot/modes-robot.mjs` | 배틀링고 방탈출 1:1·2:2·3:3 실전 방 + 일반 학습 게임 3종 실전 풀이 |
 | `robot/merge-play-robot.mjs` | 사이트별로 병렬 실행한 play-robot 결과 합치기 |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 (192·512·maskable) |

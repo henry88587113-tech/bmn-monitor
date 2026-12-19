@@ -1,0 +1,311 @@
+{
+  "checked_at": "2026-12-20T08:23:23.807+09:00",
+  "checked_at_label": "12-20 08:23",
+  "version": 1,
+  "worlds_total": 5,
+  "state": "green",
+  "green": 5,
+  "red": 0,
+  "amber": 0,
+  "total_questions": 370,
+  "total_problems": 0,
+  "installs_connected": false,
+  "installs_note": "앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)",
+  "worlds": [
+    {
+      "id": "playon-3d",
+      "label": "PLAY ON 3D 통합 허브",
+      "short_label": "PLAY ON 3D",
+      "icon": "🎮",
+      "url": "https://henry88587113-tech.github.io/playon-3d/",
+      "repo": "playon-3d",
+      "commit": "439ba7f",
+      "state": "green",
+      "ms": 6014,
+      "http": {
+        "state": "green",
+        "status": 200,
+        "ms": 205,
+        "title": "PLAY ON 3D — 1분 만에 만드는 우리 반 3D 게임 월드",
+        "detail": "HTTP 200 OK · PLAY ON 3D — 1분 만에 만드는 우리 반 3D 게임 월드 · 205ms"
+      },
+      "pwa": {
+        "state": "green",
+        "installable": true,
+        "manifest": {
+          "state": "green",
+          "status": 200,
+          "ms": 142,
+          "name": "PLAY ON 3D — 우리 반 3D 게임 월드",
+          "icons": 3,
+          "detail": "manifest 정상 · PLAY ON 3D — 우리 반 3D 게임 월드"
+        },
+        "sw": {
+          "state": "green",
+          "status": 200,
+          "ms": 142,
+          "detail": "sw.js 정상"
+        },
+        "detail": "PWA 설치 가능 (manifest + sw.js + 아이콘 192·512)"
+      },
+      "questions": {
+        "state": "green",
+        "total": 94,
+        "problems": 0,
+        "problem_samples": [],
+        "empty": 0,
+        "duplicate": 0,
+        "multi_answer": 0,
+        "other": 0,
+        "breakdown": {
+          "객관식": 69,
+          "OX": 16,
+          "빈칸": 4,
+          "단어배열": 5
+        },
+        "ms": 5809,
+        "error": ""
+      },
+      "installs": null,
+      "installs_note": "앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)",
+      "error": ""
+    },
+    {
+      "id": "malmun-3d-town",
+      "label": "말문클릭 3D 한국어 타운",
+      "short_label": "말문클릭 3D",
+      "icon": "☕",
+      "url": "https://henry88587113-tech.github.io/malmun-3d-town/",
+      "repo": "malmun-3d-town",
+      "commit": "94ea245",
+      "state": "green",
+      "ms": 5959,
+      "http": {
+        "state": "green",
+        "status": 200,
+        "ms": 140,
+        "title": "말문클릭 3D 한국어 타운 — ☕ 카페 탈출 · 🍽️ 식당 탈출 · ✈️ 공항 탈출",
+        "detail": "HTTP 200 OK · 말문클릭 3D 한국어 타운 — ☕ 카페 탈출 · 🍽️ 식당 탈출 · ✈️ 공항 탈출 · 140ms"
+      },
+      "pwa": {
+        "state": "green",
+        "installable": true,
+        "manifest": {
+          "state": "green",
+          "status": 200,
+          "ms": 141,
+          "name": "말문클릭 3D 한국어 타운 — 장소별 3D 방탈출",
+          "icons": 3,
+          "detail": "manifest 정상 · 말문클릭 3D 한국어 타운 — 장소별 3D 방탈출"
+        },
+        "sw": {
+          "state": "green",
+          "status": 200,
+          "ms": 2464,
+          "detail": "sw.js 정상"
+        },
+        "detail": "PWA 설치 가능 (manifest + sw.js + 아이콘 192·512)"
+      },
+      "questions": {
+        "state": "green",
+        "total": 77,
+        "problems": 0,
+        "problem_samples": [],
+        "empty": 0,
+        "duplicate": 0,
+        "multi_answer": 0,
+        "other": 0,
+        "breakdown": {
+          "number": 10,
+          "day": 7,
+          "color": 10,
+          "basic": 16,
+          "cafe": 10,
+          "inter": 24
+        },
+        "ms": 3494,
+        "error": ""
+      },
+      "installs": null,
+      "installs_note": "앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)",
+      "error": ""
+    },
+    {
+      "id": "younggo-3d-escape",
+      "label": "영고학원 3D 영어 방탈출",
+      "short_label": "영고 3D",
+      "icon": "🏫",
+      "url": "https://henry88587113-tech.github.io/younggo-3d-escape/",
+      "repo": "younggo-3d-escape",
+      "commit": "ede38e2",
+      "state": "green",
+      "ms": 5950,
+      "http": {
+        "state": "green",
+        "status": 200,
+        "ms": 1397,
+        "title": "영고학원 3D 영어 방탈출 — 🏫 프리미엄 영어학원 3D · 10개 영어 말하기 미션 · 스탬프 탈출",
+        "detail": "HTTP 200 OK · 영고학원 3D 영어 방탈출 — 🏫 프리미엄 영어학원 3D · 10개 영어 말하기 미션 · 스탬프 탈출 · 1397ms"
+      },
+      "pwa": {
+        "state": "green",
+        "installable": true,
+        "manifest": {
+          "state": "green",
+          "status": 200,
+          "ms": 143,
+          "name": "영고학원 3D 영어 방탈출 — 원장님 영업용 데모",
+          "icons": 3,
+          "detail": "manifest 정상 · 영고학원 3D 영어 방탈출 — 원장님 영업용 데모"
+        },
+        "sw": {
+          "state": "green",
+          "status": 200,
+          "ms": 1395,
+          "detail": "sw.js 정상"
+        },
+        "detail": "PWA 설치 가능 (manifest + sw.js + 아이콘 192·512)"
+      },
+      "questions": {
+        "state": "green",
+        "total": 79,
+        "problems": 0,
+        "problem_samples": [],
+        "empty": 0,
+        "duplicate": 0,
+        "multi_answer": 0,
+        "other": 0,
+        "breakdown": {
+          "number": 10,
+          "day": 7,
+          "color": 10,
+          "core": 16,
+          "school": 8,
+          "inter": 28
+        },
+        "ms": 4552,
+        "error": ""
+      },
+      "installs": null,
+      "installs_note": "앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)",
+      "error": ""
+    },
+    {
+      "id": "hangyeore-3d-school",
+      "label": "한겨레중학교 3D 반탈출",
+      "short_label": "한겨레중 3D",
+      "icon": "🏫",
+      "url": "https://henry88587113-tech.github.io/hangyeore-3d-school/",
+      "repo": "hangyeore-3d-school",
+      "commit": "f54ff7a",
+      "state": "green",
+      "ms": 5957,
+      "http": {
+        "state": "green",
+        "status": 200,
+        "ms": 4699,
+        "title": "한겨레중학교 3D 반탈출 — 1~3층 반별 3D 교실 탈출 · 전용 관리자",
+        "detail": "HTTP 200 OK · 한겨레중학교 3D 반탈출 — 1~3층 반별 3D 교실 탈출 · 전용 관리자 · 4699ms"
+      },
+      "pwa": {
+        "state": "green",
+        "installable": true,
+        "manifest": {
+          "state": "green",
+          "status": 200,
+          "ms": 1394,
+          "name": "한겨레중학교 3D 반탈출",
+          "icons": 3,
+          "detail": "manifest 정상 · 한겨레중학교 3D 반탈출"
+        },
+        "sw": {
+          "state": "green",
+          "status": 200,
+          "ms": 140,
+          "detail": "sw.js 정상"
+        },
+        "detail": "PWA 설치 가능 (manifest + sw.js + 아이콘 192·512)"
+      },
+      "questions": {
+        "state": "green",
+        "total": 60,
+        "problems": 0,
+        "problem_samples": [],
+        "empty": 0,
+        "duplicate": 0,
+        "multi_answer": 0,
+        "other": 0,
+        "breakdown": {
+          "1학년": 20,
+          "2학년": 20,
+          "3학년": 20
+        },
+        "ms": 1258,
+        "error": ""
+      },
+      "installs": null,
+      "installs_note": "앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)",
+      "error": ""
+    },
+    {
+      "id": "uyf-3d-center",
+      "label": "의왕시청소년수련관 3D 체험관",
+      "short_label": "의왕 3D 체험관",
+      "icon": "🏛️",
+      "url": "https://henry88587113-tech.github.io/uyf-3d-center/",
+      "repo": "uyf-3d-center",
+      "commit": "32ded3d",
+      "state": "green",
+      "ms": 5958,
+      "http": {
+        "state": "green",
+        "status": 200,
+        "ms": 1393,
+        "title": "의왕시청소년수련관 3D 체험관 — 4개 체험 존 · 스탬프 10개 EXIT 탈출 · 전용 관리자",
+        "detail": "HTTP 200 OK · 의왕시청소년수련관 3D 체험관 — 4개 체험 존 · 스탬프 10개 EXIT 탈출 · 전용 관리자 · 1393ms"
+      },
+      "pwa": {
+        "state": "green",
+        "installable": true,
+        "manifest": {
+          "state": "green",
+          "status": 200,
+          "ms": 3591,
+          "name": "의왕시청소년수련관 3D 체험관",
+          "icons": 3,
+          "detail": "manifest 정상 · 의왕시청소년수련관 3D 체험관"
+        },
+        "sw": {
+          "state": "green",
+          "status": 200,
+          "ms": 3590,
+          "detail": "sw.js 정상"
+        },
+        "detail": "PWA 설치 가능 (manifest + sw.js + 아이콘 192·512)"
+      },
+      "questions": {
+        "state": "green",
+        "total": 60,
+        "problems": 0,
+        "problem_samples": [],
+        "empty": 0,
+        "duplicate": 0,
+        "multi_answer": 0,
+        "other": 0,
+        "breakdown": {
+          "바리스타·진로 존": 15,
+          "농구·풋살 체육관 존": 15,
+          "한국사·교양 존": 15,
+          "실험과학·큐로봇 존": 15
+        },
+        "ms": 2367,
+        "error": ""
+      },
+      "installs": null,
+      "installs_note": "앱 설치 카운터: 서버 미연결 (0원 정적 모드 · 연결 대기)",
+      "error": ""
+    }
+  ],
+  "ms": 6039,
+  "note": "3D 월드 5곳의 라이브 HTTP 200·응답 시간·PWA 설치 가능 여부(manifest.webmanifest + sw.js + 아이콘 192·512)와 문제은행 전 문항(빈 보기·빈 정답·중복·단일 정답·보기 개수·해설)을 검사한 결과입니다. 5곳 모두 서버 없는 0원 정적 구조라 실제 앱 설치(다운로드) 카운터는 아직 미연결(installs: null)이며, Firebase/카운터를 연결해 숫자를 채우면 관제탑 카드에 바로 표시됩니다."
+}
