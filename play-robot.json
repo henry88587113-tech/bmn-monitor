@@ -1,19 +1,19 @@
 {
-  "checked_at": "2026-12-21T06:08:15.642+09:00",
-  "checked_at_label": "12-21 06:08",
+  "checked_at": "2026-12-21T07:10:23.969+09:00",
+  "checked_at_label": "12-21 07:10",
   "total": 91,
   "sites_total": 4,
-  "failed": 5,
-  "red": 1,
+  "failed": 0,
+  "red": 0,
   "amber": 0,
-  "green": 3,
+  "green": 4,
   "sites": [
     {
       "id": "younggo",
       "label": "영고 방탈출",
       "url": "https://henry88587113-tech.github.io/speak-young-go/#/escape",
       "state": "green",
-      "ms": 10118,
+      "ms": 10474,
       "total": 22,
       "passed": 22,
       "failed": 0,
@@ -23,299 +23,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1547ms",
-          "state": "pass"
-        },
-        {
-          "name": "방 만들기·시작",
-          "ok": true,
-          "detail": "초등 코스",
-          "state": "pass"
-        },
-        {
-          "name": "시작 HUD 0/N",
-          "ok": true,
-          "detail": "문 3개 · HUD 0/3",
-          "state": "pass"
-        },
-        {
-          "name": "미로 생성",
-          "ok": true,
-          "detail": "미로 서명 340자",
-          "state": "pass"
-        },
-        {
-          "name": "첫 문 출발 바로 옆 아님",
-          "ok": true,
-          "detail": "첫 문 d1 (2,3) — 출발 (0,0)에서 실제 5칸 · 맨해튼 5",
-          "state": "pass"
-        },
-        {
-          "name": "이동",
-          "ok": true,
-          "detail": "5칸 이동 · 위치 (2, 2)",
-          "state": "pass"
-        },
-        {
-          "name": "이동 중 미로 0깜박임",
-          "ok": true,
-          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
-          "state": "pass"
-        },
-        {
-          "name": "문제 제한시간 45초 이상",
-          "ok": true,
-          "detail": "제한시간 50초 (화면 타이머)",
-          "state": "pass"
-        },
-        {
-          "name": "잠긴 문 문제 표시",
-          "ok": true,
-          "detail": "문에 닿아 문제가 열림",
-          "state": "pass"
-        },
-        {
-          "name": "오답 처리 표시",
-          "ok": true,
-          "detail": "wrong",
-          "state": "pass"
-        },
-        {
-          "name": "오답 공부 모드: [확인] 전까지 해설 유지",
-          "ok": true,
-          "detail": "오답 뒤 0.3초에 [확인] 표시 · 1.3초 넘게 해설 창 유지",
-          "state": "pass"
-        },
-        {
-          "name": "오답 후 1.5초 잠금 해제",
-          "ok": true,
-          "detail": "[확인]을 누른 뒤 0.17초 만에 창이 닫힘(잠금 해제)",
-          "state": "pass"
-        },
-        {
-          "name": "잠금 해제 후 재도전",
-          "ok": true,
-          "detail": "잠금 해제 뒤 1.7초에 같은 문 문제가 다시 열림(문제 e-g02 · 같은 문제)",
-          "state": "pass"
-        },
-        {
-          "name": "오답 시 문 안 열림",
-          "ok": true,
-          "detail": "오답 뒤 열린 문 0개",
-          "state": "pass"
-        },
-        {
-          "name": "정답 → 문 열림",
-          "ok": true,
-          "detail": "열린 문 1/3",
-          "state": "pass"
-        },
-        {
-          "name": "새로고침 복원(앱 기동)",
-          "ok": true,
-          "detail": "새로고침 뒤 이어하기 복원 — HUD 1/3",
-          "state": "pass"
-        },
-        {
-          "name": "새로고침 뒤 새 판 0/N",
-          "ok": true,
-          "detail": "HUD 0/3",
-          "state": "pass"
-        },
-        {
-          "name": "콘솔 에러 0건",
-          "ok": true,
-          "detail": "",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 마이페이지",
-          "ok": true,
-          "detail": "2041ms · \"이하늘님, 안녕하세요! 👋\"",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 학습 이력",
-          "ok": true,
-          "detail": "39ms · 내 학습 성적표",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 오답노트(망각곡선)",
-          "ok": true,
-          "detail": "31ms · \"오답노트\"",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 콘솔 에러 0건",
-          "ok": true,
-          "detail": "",
-          "state": "pass"
-        }
-      ]
-    },
-    {
-      "id": "malmun",
-      "label": "말문클릭 방탈출",
-      "url": "https://henry88587113-tech.github.io/korean-click-flow/#/escape",
-      "state": "green",
-      "ms": 12404,
-      "total": 22,
-      "passed": 22,
-      "failed": 0,
-      "skipped": 0,
-      "failures": [],
-      "cases": [
-        {
-          "name": "화면 열림",
-          "ok": true,
-          "detail": "2013ms",
-          "state": "pass"
-        },
-        {
-          "name": "방 만들기·시작",
-          "ok": true,
-          "detail": "입문 코스",
-          "state": "pass"
-        },
-        {
-          "name": "시작 HUD 0/N",
-          "ok": true,
-          "detail": "문 3개 · HUD 0/3",
-          "state": "pass"
-        },
-        {
-          "name": "미로 생성",
-          "ok": true,
-          "detail": "미로 서명 340자",
-          "state": "pass"
-        },
-        {
-          "name": "첫 문 출발 바로 옆 아님",
-          "ok": true,
-          "detail": "첫 문 d1 (0,3) — 출발 (0,0)에서 실제 3칸 · 맨해튼 3",
-          "state": "pass"
-        },
-        {
-          "name": "이동",
-          "ok": true,
-          "detail": "3칸 이동 · 위치 (0, 2)",
-          "state": "pass"
-        },
-        {
-          "name": "이동 중 미로 0깜박임",
-          "ok": true,
-          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
-          "state": "pass"
-        },
-        {
-          "name": "문제 제한시간 45초 이상",
-          "ok": true,
-          "detail": "제한시간 50초 (화면 타이머)",
-          "state": "pass"
-        },
-        {
-          "name": "잠긴 문 문제 표시",
-          "ok": true,
-          "detail": "문에 닿아 문제가 열림",
-          "state": "pass"
-        },
-        {
-          "name": "오답 처리 표시",
-          "ok": true,
-          "detail": "wrong",
-          "state": "pass"
-        },
-        {
-          "name": "오답 공부 모드: [확인] 전까지 해설 유지",
-          "ok": true,
-          "detail": "오답 뒤 0.3초에 [확인] 표시 · 1.3초 넘게 해설 창 유지",
-          "state": "pass"
-        },
-        {
-          "name": "오답 후 1.5초 잠금 해제",
-          "ok": true,
-          "detail": "[확인]을 누른 뒤 0.16초 만에 창이 닫힘(잠금 해제)",
-          "state": "pass"
-        },
-        {
-          "name": "잠금 해제 후 재도전",
-          "ok": true,
-          "detail": "잠금 해제 뒤 1.6초에 같은 문 문제가 다시 열림(문제 s028 · 같은 문제)",
-          "state": "pass"
-        },
-        {
-          "name": "오답 시 문 안 열림",
-          "ok": true,
-          "detail": "오답 뒤 열린 문 0개",
-          "state": "pass"
-        },
-        {
-          "name": "정답 → 문 열림",
-          "ok": true,
-          "detail": "열린 문 1/3",
-          "state": "pass"
-        },
-        {
-          "name": "새로고침 복원(앱 기동)",
-          "ok": true,
-          "detail": "새로고침 뒤 이어하기 복원 — HUD 1/3",
-          "state": "pass"
-        },
-        {
-          "name": "새로고침 뒤 새 판 0/N",
-          "ok": true,
-          "detail": "HUD 0/3",
-          "state": "pass"
-        },
-        {
-          "name": "콘솔 에러 0건",
-          "ok": true,
-          "detail": "",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 로그인(QA 계정)",
-          "ok": true,
-          "detail": "1454ms · admin@malmunclick.com",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 마이페이지·학습 이력",
-          "ok": true,
-          "detail": "2830ms · 나의 학습(admin@malmunclick.com)",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 오답노트(망각곡선)",
-          "ok": true,
-          "detail": "305ms · 내 오답노트",
-          "state": "pass"
-        },
-        {
-          "name": "로그인 안쪽 콘솔 에러 0건",
-          "ok": true,
-          "detail": "",
-          "state": "pass"
-        }
-      ]
-    },
-    {
-      "id": "playon",
-      "label": "플레이온 방탈출",
-      "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
-      "state": "green",
-      "ms": 15674,
-      "total": 22,
-      "passed": 22,
-      "failed": 0,
-      "skipped": 0,
-      "failures": [],
-      "cases": [
-        {
-          "name": "화면 열림",
-          "ok": true,
-          "detail": "1506ms",
+          "detail": "1346ms",
           "state": "pass"
         },
         {
@@ -381,13 +89,305 @@
         {
           "name": "오답 후 1.5초 잠금 해제",
           "ok": true,
-          "detail": "[확인]을 누른 뒤 0.20초 만에 창이 닫힘(잠금 해제)",
+          "detail": "[확인]을 누른 뒤 0.40초 만에 창이 닫힘(잠금 해제)",
           "state": "pass"
         },
         {
           "name": "잠금 해제 후 재도전",
           "ok": true,
-          "detail": "잠금 해제 뒤 1.6초에 같은 문 문제가 다시 열림(문제 qb_elementary_006_13 · 새 문제)",
+          "detail": "잠금 해제 뒤 1.8초에 같은 문 문제가 다시 열림(문제 e-c03 · 같은 문제)",
+          "state": "pass"
+        },
+        {
+          "name": "오답 시 문 안 열림",
+          "ok": true,
+          "detail": "오답 뒤 열린 문 0개",
+          "state": "pass"
+        },
+        {
+          "name": "정답 → 문 열림",
+          "ok": true,
+          "detail": "열린 문 1/3",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 복원(앱 기동)",
+          "ok": true,
+          "detail": "새로고침 뒤 이어하기 복원 — HUD 1/3",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 뒤 새 판 0/N",
+          "ok": true,
+          "detail": "HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 마이페이지",
+          "ok": true,
+          "detail": "2273ms · \"이하늘님, 안녕하세요! 👋\"",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 학습 이력",
+          "ok": true,
+          "detail": "73ms · 내 학습 성적표",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 오답노트(망각곡선)",
+          "ok": true,
+          "detail": "59ms · \"오답노트\"",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        }
+      ]
+    },
+    {
+      "id": "malmun",
+      "label": "말문클릭 방탈출",
+      "url": "https://henry88587113-tech.github.io/korean-click-flow/#/escape",
+      "state": "green",
+      "ms": 12849,
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "name": "화면 열림",
+          "ok": true,
+          "detail": "1203ms",
+          "state": "pass"
+        },
+        {
+          "name": "방 만들기·시작",
+          "ok": true,
+          "detail": "입문 코스",
+          "state": "pass"
+        },
+        {
+          "name": "시작 HUD 0/N",
+          "ok": true,
+          "detail": "문 3개 · HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "미로 생성",
+          "ok": true,
+          "detail": "미로 서명 340자",
+          "state": "pass"
+        },
+        {
+          "name": "첫 문 출발 바로 옆 아님",
+          "ok": true,
+          "detail": "첫 문 d1 (3,0) — 출발 (0,0)에서 실제 3칸 · 맨해튼 3",
+          "state": "pass"
+        },
+        {
+          "name": "이동",
+          "ok": true,
+          "detail": "3칸 이동 · 위치 (2, 0)",
+          "state": "pass"
+        },
+        {
+          "name": "이동 중 미로 0깜박임",
+          "ok": true,
+          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "문제 제한시간 45초 이상",
+          "ok": true,
+          "detail": "제한시간 50초 (화면 타이머)",
+          "state": "pass"
+        },
+        {
+          "name": "잠긴 문 문제 표시",
+          "ok": true,
+          "detail": "문에 닿아 문제가 열림",
+          "state": "pass"
+        },
+        {
+          "name": "오답 처리 표시",
+          "ok": true,
+          "detail": "wrong",
+          "state": "pass"
+        },
+        {
+          "name": "오답 공부 모드: [확인] 전까지 해설 유지",
+          "ok": true,
+          "detail": "오답 뒤 0.3초에 [확인] 표시 · 1.3초 넘게 해설 창 유지",
+          "state": "pass"
+        },
+        {
+          "name": "오답 후 1.5초 잠금 해제",
+          "ok": true,
+          "detail": "[확인]을 누른 뒤 0.28초 만에 창이 닫힘(잠금 해제)",
+          "state": "pass"
+        },
+        {
+          "name": "잠금 해제 후 재도전",
+          "ok": true,
+          "detail": "잠금 해제 뒤 1.7초에 같은 문 문제가 다시 열림(문제 l034 · 같은 문제)",
+          "state": "pass"
+        },
+        {
+          "name": "오답 시 문 안 열림",
+          "ok": true,
+          "detail": "오답 뒤 열린 문 0개",
+          "state": "pass"
+        },
+        {
+          "name": "정답 → 문 열림",
+          "ok": true,
+          "detail": "열린 문 1/3",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 복원(앱 기동)",
+          "ok": true,
+          "detail": "새로고침 뒤 이어하기 복원 — HUD 1/3",
+          "state": "pass"
+        },
+        {
+          "name": "새로고침 뒤 새 판 0/N",
+          "ok": true,
+          "detail": "HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 로그인(QA 계정)",
+          "ok": true,
+          "detail": "1566ms · admin@malmunclick.com",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 마이페이지·학습 이력",
+          "ok": true,
+          "detail": "2421ms · 나의 학습(admin@malmunclick.com)",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 오답노트(망각곡선)",
+          "ok": true,
+          "detail": "296ms · 내 오답노트",
+          "state": "pass"
+        },
+        {
+          "name": "로그인 안쪽 콘솔 에러 0건",
+          "ok": true,
+          "detail": "",
+          "state": "pass"
+        }
+      ]
+    },
+    {
+      "id": "playon",
+      "label": "플레이온 방탈출",
+      "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
+      "state": "green",
+      "ms": 18759,
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "name": "화면 열림",
+          "ok": true,
+          "detail": "1156ms",
+          "state": "pass"
+        },
+        {
+          "name": "방 만들기·시작",
+          "ok": true,
+          "detail": "초등 코스",
+          "state": "pass"
+        },
+        {
+          "name": "시작 HUD 0/N",
+          "ok": true,
+          "detail": "문 3개 · HUD 0/3",
+          "state": "pass"
+        },
+        {
+          "name": "미로 생성",
+          "ok": true,
+          "detail": "미로 서명 340자",
+          "state": "pass"
+        },
+        {
+          "name": "첫 문 출발 바로 옆 아님",
+          "ok": true,
+          "detail": "첫 문 d1 (0,6) — 출발 (0,0)에서 실제 10칸 · 맨해튼 6",
+          "state": "pass"
+        },
+        {
+          "name": "이동",
+          "ok": true,
+          "detail": "6칸 이동 · 위치 (1, 3)",
+          "state": "pass"
+        },
+        {
+          "name": "이동 중 미로 0깜박임",
+          "ok": true,
+          "detail": "걷는 동안 미로가 다시 만들어지지 않음",
+          "state": "pass"
+        },
+        {
+          "name": "문제 제한시간 45초 이상",
+          "ok": true,
+          "detail": "제한시간 50초 (화면 타이머)",
+          "state": "pass"
+        },
+        {
+          "name": "잠긴 문 문제 표시",
+          "ok": true,
+          "detail": "문에 닿아 문제가 열림",
+          "state": "pass"
+        },
+        {
+          "name": "오답 처리 표시",
+          "ok": true,
+          "detail": "wrong",
+          "state": "pass"
+        },
+        {
+          "name": "오답 공부 모드: [확인] 전까지 해설 유지",
+          "ok": true,
+          "detail": "오답 뒤 0.3초에 [확인] 표시 · 1.3초 넘게 해설 창 유지",
+          "state": "pass"
+        },
+        {
+          "name": "오답 후 1.5초 잠금 해제",
+          "ok": true,
+          "detail": "[확인]을 누른 뒤 0.34초 만에 창이 닫힘(잠금 해제)",
+          "state": "pass"
+        },
+        {
+          "name": "잠금 해제 후 재도전",
+          "ok": true,
+          "detail": "잠금 해제 뒤 1.8초에 같은 문 문제가 다시 열림(문제 qb_elementary_006_17 · 새 문제)",
           "state": "pass"
         },
         {
@@ -423,19 +423,19 @@
         {
           "name": "로그인 안쪽 플레이온 학원 포털",
           "ok": true,
-          "detail": "3764ms · 에이스 영어학원 Dashboard(원장)",
+          "detail": "3926ms · 에이스 영어학원 Dashboard(원장)",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 플레이온 학생 오답노트",
           "ok": true,
-          "detail": "24ms · 학생 오답노트",
+          "detail": "33ms · 학생 오답노트",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 학생 학습 이력",
           "ok": true,
-          "detail": "4444ms · \"학습 이력\"",
+          "detail": "5511ms · \"학습 이력\"",
           "state": "pass"
         },
         {
@@ -450,39 +450,18 @@
       "id": "battlelingo",
       "label": "배틀링고 방탈출",
       "url": "https://henry88587113-tech.github.io/battlelingo-app/escape/practice?e2e=1",
-      "state": "red",
-      "ms": 92191,
+      "state": "green",
+      "ms": 33081,
       "total": 25,
-      "passed": 20,
-      "failed": 5,
+      "passed": 25,
+      "failed": 0,
       "skipped": 0,
-      "failures": [
-        {
-          "name": "오답 처리 표시",
-          "detail": ""
-        },
-        {
-          "name": "오답 후 1.5초 잠금 해제",
-          "detail": "오답 뒤 5초가 지나도 보기가 잠긴 채(잠금 해제 안 됨)"
-        },
-        {
-          "name": "잠금 해제 후 재도전",
-          "detail": "잠금 해제 뒤 정답을 다시 눌러도 진행되지 않음"
-        },
-        {
-          "name": "로그인 안쪽 로그인(QA 계정)",
-          "detail": "로그인 화면을 벗어나지 못함(/battlelingo-app/login)"
-        },
-        {
-          "name": "로그인 안쪽 마이페이지·게임 이력",
-          "detail": "마이페이지가 로그인 상태로 뜨지 않음"
-        }
-      ],
+      "failures": [],
       "cases": [
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "2175ms",
+          "detail": "1657ms",
           "state": "pass"
         },
         {
@@ -500,19 +479,19 @@
         {
           "name": "미로 생성",
           "ok": true,
-          "detail": "미로 서명 1830자",
+          "detail": "미로 서명 1835자",
           "state": "pass"
         },
         {
           "name": "첫 문 출발 바로 옆 아님",
           "ok": true,
-          "detail": "첫 문 D01 (5,2) — 출발 (1,1)에서 실제 9칸 · 맨해튼 5",
+          "detail": "첫 문 D01 (2,3) — 출발 (1,1)에서 실제 3칸 · 맨해튼 3",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (3, 1)",
+          "detail": "3칸 이동 · 위치 (1, 3)",
           "state": "pass"
         },
         {
@@ -535,21 +514,21 @@
         },
         {
           "name": "오답 처리 표시",
-          "ok": false,
-          "detail": "",
-          "state": "fail"
+          "ok": true,
+          "detail": "오답",
+          "state": "pass"
         },
         {
           "name": "오답 후 1.5초 잠금 해제",
-          "ok": false,
-          "detail": "오답 뒤 5초가 지나도 보기가 잠긴 채(잠금 해제 안 됨)",
-          "state": "fail"
+          "ok": true,
+          "detail": "오답 해설을 [확인] 전까지 유지(유지됨) · [확인] 뒤 0.14초 만에 창이 닫힘(잠금 해제)",
+          "state": "pass"
         },
         {
           "name": "잠금 해제 후 재도전",
-          "ok": false,
-          "detail": "잠금 해제 뒤 정답을 다시 눌러도 진행되지 않음",
-          "state": "fail"
+          "ok": true,
+          "detail": "창이 닫힌 뒤 같은 문을 다시 밀어 문제가 다시 열림(재도전 가능)",
+          "state": "pass"
         },
         {
           "name": "오답 시 문 안 열림",
@@ -613,15 +592,15 @@
         },
         {
           "name": "로그인 안쪽 로그인(QA 계정)",
-          "ok": false,
-          "detail": "로그인 화면을 벗어나지 못함(/battlelingo-app/login)",
-          "state": "fail"
+          "ok": true,
+          "detail": "4553ms · admin@battlelingo.app",
+          "state": "pass"
         },
         {
           "name": "로그인 안쪽 마이페이지·게임 이력",
-          "ok": false,
-          "detail": "마이페이지가 로그인 상태로 뜨지 않음",
-          "state": "fail"
+          "ok": true,
+          "detail": "2437ms · 마이페이지(운영진 · 최근 경기/최고 기록)",
+          "state": "pass"
         },
         {
           "name": "로그인 안쪽 콘솔 에러 0건",
