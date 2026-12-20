@@ -154,7 +154,8 @@ AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
 
 ## 📲 앱 설치(다운로드) 현황 (2026-12-17 추가)
 
-메인 현황 화면 위쪽(빨간 알림 바로 아래)에 **4개 사이트 합계 + 사이트별 + 기기별(안드로이드·아이폰·PC)** 숫자를 큰 글씨로 보여 준다.
+메인 현황 화면 위쪽(빨간 알림 바로 아래)에 **5개 사이트 합계 + 사이트별 + 기기별(안드로이드·아이폰·PC)** 숫자를 큰 글씨로 보여 준다.
+(2026-12-20 `bmn-monitor-v6` 부터 **🎮 PLAY ON 3D** 가 5번째 칸으로 들어간다. 문서 `app_stats/playon3d`, 별칭 `playon-3d`.)
 문구: "2026-12-17 적용 이후 설치·실행 기기 수 (1기기 1회)".
 
 | 무엇 | 어디 | 방식 |
@@ -163,12 +164,24 @@ AUDIT_AI_MAX=200 node robot/audit-questions.mjs  # AI 검사량 제한
 | 세는 기준 | 홈 화면 앱으로 열림(`display-mode: standalone` · iOS `navigator.standalone`) 또는 설치 직후(`appinstalled`) | 앱 부팅 때 1번 |
 | 기기 문서 | Firestore `playon-academy` → `app_installs/{site}_{device_id}` | `exists:false` 로만 생성 → 같은 기기면 409 |
 | 사이트 합계 | 같은 프로젝트 → `app_stats/{site}` (`count`·`android`·`ios`·`desktop`·`updated_at`) | 기기 문서 생성과 **한 커밋**에서 +1 (생성이 409면 합계도 안 오름) |
-| 관제탑 읽기 | `app_stats` 문서 4개만 | 설치 기기가 수천 대가 돼도 읽기 4건 |
+| 관제탑 읽기 | `app_stats` 문서 5개만 | 설치 기기가 수천 대가 돼도 읽기 5건 |
 
 - 1기기 1회는 서버에서 보장된다: 문서 ID 가 `{site}_{device_id}` 이고 '없을 때만 만들기'라서, 브라우저 저장소를 지우고 다시 시도해도 두 번 세지 않는다.
 - 일반 브라우저 방문(설치 아님)과 `localhost` 에서는 아무 것도 보내지 않는다.
 - 검증 스크립트: `/workspace/work/shared/verify-installs.mjs`(실브라우저 4개 사이트) · `verify-installs-unit.mjs`(standalone 경로) · `cleanup-installs.mjs`(검증 데이터 삭제).
 - Firestore 규칙은 기존 그대로다(읽기 공개, 쓰기는 로그인 세션 — 방문자에게 보이지 않는 익명 세션 사용). 덕분에 `app_installs` 원본(device_id·UA)도 공개 읽기다. 규칙을 배포할 수 있게 되면 `app_installs` 읽기는 막고 `app_stats` 만 공개하는 게 좋다.
+
+### 🎮 PLAY ON 3D — 실시간 점검 5번째 사이트 카드 (2026-12-20 `bmn-monitor-v6`)
+
+실시간 점검 사이트 카드 목록에 **🎮 PLAY ON 3D** (`https://henry88587113-tech.github.io/playon-3d/`)가 5번째 사이트로 들어갑니다(플레이온 카드 바로 다음).
+헤더 부제도 `배틀링고 · 영고 · 말문클릭 · 플레이온 · PLAY ON 3D` 로 바뀝니다.
+
+| 항목 | 방식 |
+| --- | --- |
+| 메인 화면 (`p3-home`) | `page` — `index.html` HTTP 200 + `PLAY ON 3D` 마커 + 첫 앱 JS 파일 응답 확인 |
+| 대회 (`p3-tournaments`, `#/tournaments`) · 관리자 (`p3-admin`, `#/admin`) | `hash` — 해시는 서버로 안 가므로 앱 셸 HTTP 200 + 마커만 확인하고 정직하게 `연결됨` 으로 표시(ms 그대로) |
+
+앱 설치 숫자는 `app_stats/playon3d` 문서(Firestore `playon-academy`)를 읽습니다. 문서가 없으면 0으로 보이고, 문서가 생기면 자동으로 합산됩니다(별칭 `playon-3d` 도 인식).
 
 ## 🌐 3D 월드 (5곳) — 앱 설치 숫자만 (2026-12-20 추가 · 같은 날 심플화)
 
