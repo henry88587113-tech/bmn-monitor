@@ -94,6 +94,11 @@ const SITES = {
     allowFirebase: true,
     // 배틀링고 방탈출은 오답 뒤 피드백 창을 닫지 않고 같은 창에서 1.5초 잠금(보기 disabled)이 풀린다
     wrongKeepsModalOpen: true,
+    // 2026-12-21: 배틀링고 앱은 문제 창이 열린 직후 260ms 안에 들어온 제출을 무시한다
+    //  (문을 여는 탭이 보기를 눌러 '오답'이 되던 12-17 재검수 #37726 보호 장치 — 앱의 의도된 동작).
+    //  사람이 문제를 읽고 답을 고르는 시간만큼 기다렸다가 누른다. 로봇이 곧바로(실측 약 266ms) 누르면
+    //  260ms 경계에 걸려 오답 클릭이 조용히 무시된다(12-21 06:05 실행에서 오답 3항목이 연달아 실패한 원인).
+    answerDelayMs: 450,
     // 연습 모드는 문제 제한시간이 없다(무제한)
     unlimitedQuizTime: true,
     insideCheck: checkInsideBattlelingo,
@@ -414,6 +419,9 @@ async function playEscape(browser, id, cfg) {
     let opened = 0;
     let wrongLock = null;
     let timeChecked = false;
+    // 문제 창을 처음 본 시각 — answerDelayMs(문제 읽는 시간)만큼 기다린 뒤 답하는 기준
+    let answerKey = '';
+    let answerSeenAt = 0;
     for (let guard = 0; guard < (cfg.maxSteps || 40); guard += 1) {
       const hasQuiz = await quizVisible(page);
       if (process.env.DEBUG_ROBOT) console.log(`      · guard ${guard} quiz=${hasQuiz}`);
@@ -435,6 +443,15 @@ async function playEscape(browser, id, cfg) {
       quizSeen = true;
       const quiz = await page.evaluate((h) => window[h]?.state?.()?.quiz, cfg.hook);
       if (!quiz) break;
+
+      // 문제를 읽는 시간 — 사이트가 '막 열린 창의 즉시 제출'을 무시하는 경우(배틀링고 260ms)를 피한다.
+      // 오답 [확인] 뒤 새 문제로 다시 열린 창도 새 key 라 똑같이 기다린다.
+      const quizAnswerKey = `${quiz.id || ''}:${quiz.step ?? 0}:${quiz.prompt || ''}`;
+      if (quizAnswerKey !== answerKey) { answerKey = quizAnswerKey; answerSeenAt = Date.now(); }
+      if (cfg.answerDelayMs) {
+        const still = Number(cfg.answerDelayMs) - (Date.now() - answerSeenAt);
+        if (still > 0) await page.waitForTimeout(still);
+      }
 
       // 문제 제한시간 — 영고·말문클릭·플레이온은 45초 이상, 배틀링고 연습은 무제한
       if (!timeChecked) {
@@ -807,6 +824,7 @@ async function clickFirst(page, selector, timeout = 8000) {
  */
 async function answerQuiz(page, quiz, { wrong }) {
   const type = quiz.type || 'choice';
+  if (process.env.DEBUG_ROBOT) console.log(`      · answerQuiz(${type}) wrong=${wrong} quizId=${quiz.id} answer=${JSON.stringify(quiz.answer)} options=${JSON.stringify(quiz.options)} tokens=${JSON.stringify(quiz.tokens)}`);
   try {
     if (type === 'typing') {
       await typeInto(page, '[data-testid="escape-quiz-typing-input"]', wrong ? 'zzzz-wrong' : String(quiz.answer || ''));
@@ -860,6 +878,7 @@ async function answerQuiz(page, quiz, { wrong }) {
     }
     if (idx < 0 && wrong) idx = 0;
     if (idx < 0) idx = 0;
+    if (process.env.DEBUG_ROBOT) console.log(`      · answerQuiz(choice) wrong=${wrong} quizId=${quiz.id} answer=${JSON.stringify(answer)} hookOptions=${JSON.stringify(hookOptions)} texts=${JSON.stringify(texts)} count=${count} idx=${idx}`);
     try {
       await opts.nth(idx).click({ timeout: 6000 });
     } catch {
@@ -904,7 +923,17 @@ async function closeQuiz(page) {
 
 /** 공개 화면(홈·battlelingo.com·/1219)과 🐛 버그 신고 버튼·JS 오류 확인 — 방탈출과 별개 항목 */
 async function visitPublic(page, url) {
-  const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
+  // 429 Too Many Requests — 사이트 장애가 아니라 '짧은 시간에 여러 번 연 방문자'에게 걸리는 임시 제한이다.
+  // (12-21 검수 중 battlelingo.com 이 429 를 몇 번 돌려줌.) Retry-After(초)가 있으면 그만큼(최대 15초),
+  // 없으면 5초 쉬었다 다시 한 번 연다. 최대 3번까지 시도하고, 그래도 429 면 정직하게 실패로 남긴다.
+  let res = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
+    if (!res || res.status() !== 429 || attempt === 3) break;
+    const ra = Number(res.headers?.()?.['retry-after']);
+    const waitSec = Number.isFinite(ra) && ra > 0 ? Math.min(15, ra) : 5;
+    await page.waitForTimeout(waitSec * 1000);
+  }
   await page.waitForTimeout(2500);
   const title = await page.title();
   const body = (await page.textContent('body').catch(() => '') || '').replace(/\s+/g, ' ').trim();
@@ -1134,11 +1163,22 @@ async function checkInsideBattlelingo(browser) {
   attachInsideErrors(page, errors);
   const base = 'https://henry88587113-tech.github.io/battlelingo-app';
   try {
+    const adminEmail = process.env.BATTLELINGO_ADMIN_EMAIL || '';
+    const adminPw = process.env.BATTLELINGO_ADMIN_PASSWORD || '';
+    if (!adminEmail || !adminPw) {
+      // 12/19 보안 정리(199121f)로 비밀번호 리터럴을 환경변수로 바꿨다 — 예약 실행(run-robot.sh)이 이 값들을
+      // 넘기지 않으면 빈 칸으로 로그인을 시도해 '사이트 고장'처럼 보인다. 원인을 분명히 남긴다.
+      cases.push(insideCase('로그인 안쪽 로그인(QA 계정)', false, '환경변수 BATTLELINGO_ADMIN_EMAIL / BATTLELINGO_ADMIN_PASSWORD 미설정 — 예약 실행에 QA 계정 환경변수를 넘겨야 합니다'));
+      cases.push(insideCase('로그인 안쪽 마이페이지·게임 이력', false, 'QA 계정 환경변수 미설정으로 로그인하지 못함'));
+      cases.push(insideCase('로그인 안쪽 콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | ')));
+      await ctx.close().catch(() => {});
+      return cases;
+    }
     let t0 = Date.now();
     await gotoInside(page, `${base}/login`);
     await page.locator('#login-email').waitFor({ state: 'visible', timeout: 30000 });
-    await page.locator('#login-email').fill(process.env.BATTLELINGO_ADMIN_EMAIL || '');
-    await page.locator('#login-password').fill(process.env.BATTLELINGO_ADMIN_PASSWORD || '');
+    await page.locator('#login-email').fill(adminEmail);
+    await page.locator('#login-password').fill(adminPw);
     await page.locator('button[type="submit"]').first().click();
     const loggedIn = await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 30000 }).then(() => true).catch(() => false);
     cases.push(insideCase('로그인 안쪽 로그인(QA 계정)', loggedIn, loggedIn ? `${Date.now() - t0}ms · admin@battlelingo.app` : `로그인 화면을 벗어나지 못함(${new URL(page.url()).pathname})`));
