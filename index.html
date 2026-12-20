@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v8" />
+<meta name="monitor-version" content="bmn-monitor-v9" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v9 (2026-12-20): 🧹 해결된 오류 검수·정리 — 3D 월드 10곳 배포 시각 자동 판정 · 3D WebGL 2D 대체(봇/QA) 구분 · 기본 화면은 살아 있는 진짜 오류만 · 해결됨·무해 경고 접힘 토글 -->
 <!-- bmn-monitor-v8 (2026-12-20): 📊 방문자·가입자 현황 안내 문구 정리 — PLAY ON 3D 방문 집계 5/5 연결 완료 반영 -->
 <!-- bmn-monitor-v7 (2026-12-20): 📊 5대 사이트 방문자 · 가입자 현황 카드(오늘·누적 방문 + 가입자) — 앱 설치 현황 카드 바로 아래 · 방문 카운터 site_visits(4개 사이트) · 가입자 계정 수(공개 집계) -->
 <!-- bmn-monitor-v6 (2026-12-20): 📲 앱 설치 현황 PLAY ON 3D 5번째 칸 + 🎮 PLAY ON 3D 실시간 점검 5번째 사이트 카드 · 헤더 5개 사이트 · 3D 월드 카드 심플화 · 캐시 즉시 갱신 -->
 <!-- 폰 홈 화면 설치(PWA) — 영업센터 앱과 별개로 설치된다 -->
-<link rel="manifest" href="./manifest.json?v=7" />
+<link rel="manifest" href="./manifest.json?v=9" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <meta name="application-name" content="배움누리 관제탑" />
@@ -203,6 +204,16 @@
   .chip.ok{background:var(--green-bg);color:#047857;border-color:var(--green-line)}
   .chip.ng{background:var(--red-bg);color:#be123c;border-color:var(--red-line)}
   .snap-note{font-size:11.5px;color:var(--ink2);font-weight:700;line-height:1.6;margin:0}
+  .snap-note.live-clear{margin:2px 0 0;padding:10px 12px;border-radius:11px;background:var(--green-bg);border:1.5px solid var(--green-line);color:#047857;font-weight:900}
+  .skip-details{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  .skip-details summary{cursor:pointer;font-size:11.5px;font-weight:900;color:#55657c;list-style:none;display:flex;align-items:center;gap:5px;padding:3px 0;user-select:none}
+  .skip-details summary::-webkit-details-marker{display:none}
+  .skip-details summary::before{content:'▸';font-size:10px;color:#94a3b8}
+  .skip-details[open] summary::before{content:'▾'}
+  .skip-details summary b{color:var(--ink)}
+  .skip-list{margin-top:6px}
+  .skip-list li{opacity:.92}
+  .skip-chip{font-size:10px !important;padding:1px 6px !important;margin-left:4px}
   .snap-list{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:5px;min-width:0}
   .snap-list li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;font-weight:700;color:var(--ink2);min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
   .snap-list li > span{min-width:0;max-width:100%;overflow-wrap:anywhere}
@@ -1102,22 +1113,69 @@
   var HARMLESS_MSG = /Messaging:\s*This browser doesn't support the API's required|messaging\/unsupported-browser|messaging\/indexeddb-unsupported|Service workers are not supported|Notification is not defined|push service error/i;
 
   /*
-   * 어떤 오류까지 빨간불로 볼 것인가 — 3가지를 뺀다.
+   * 3D 월드 10곳 — 사이트 키와 라이브 주소(배포 시각 Last-Modified 를 읽을 곳).
+   * 3D 월드를 못 여는 기기·검색봇·QA 헤드리스 브라우저는 각 월드의 webgl-fallback.js 가
+   * 2D 대체 화면(문제 풀이 바로 열기)으로 정상 전환하며, 그때 source:'webgl' 로 기록이 남는다.
+   * 이 '처리된 3D 폴백'은 고장이 아니므로 빨간불 대신 '3D QA·봇' / '2D 대체' 로 접어 보여 준다.
+   * (source 가 없거나 auto/promise 인 WebGL 오류는 처리되지 않은 진짜 크래시이므로 숨기지 않는다)
+   */
+  var SITE_3D = {
+    playon3d: 'https://henry88587113-tech.github.io/playon-3d/',
+    malmun3d: 'https://henry88587113-tech.github.io/malmun-3d-town/',
+    younggo3d: 'https://henry88587113-tech.github.io/younggo-3d-escape/',
+    hangyeore3d: 'https://henry88587113-tech.github.io/hangyeore-3d-school/',
+    uyf3d: 'https://henry88587113-tech.github.io/uyf-3d-center/',
+    'dokdo-exhibit3d': 'https://henry88587113-tech.github.io/dokdo-uiwang-exhibit-3d/',
+    animalhunter3d: 'https://henry88587113-tech.github.io/animal-hunter-3d/',
+    reallife3d: 'https://henry88587113-tech.github.io/real-life-3d-town/',
+    myhome3d: 'https://henry88587113-tech.github.io/my-home-3d/',
+    aidrive3d: 'https://henry88587113-tech.github.io/ai-drive-3d/'
+  };
+  var BOT_UA = /HeadlessChrome|Google-Agent|Googlebot|bingbot|bot\/|crawler|spider|Playwright|Lighthouse/i;
+  var WEBGL_MSG = /Error creating WebGL context|WebGL context (creation|creation failed|could not)|could not create WebGL/i;
+
+  function webglFallbackReason(x) {
+    if (!x || !SITE_3D[x.site]) return '';
+    var msg = String(x.message || '');
+    if (!WEBGL_MSG.test(msg)) return '';
+    var src = String(x.source || '').toLowerCase();
+    /* source:'webgl' = 3D 월드의 2D 대체 화면(webgl-fallback.js)이 정상 처리하며 보낸 기록.
+       source 가 auto/promise 인데 WebGL 오류가 났다면 대체 화면을 못 거치고 터진 진짜 크래시이므로 숨기지 않는다.
+       (source 필드가 없던 아주 옛 기록만 정확히 같은 메시지일 때 3D 폴백으로 인정) */
+    if (src !== 'webgl' && !(src === '' && /^Error creating WebGL context\.?$/i.test(msg.trim()))) return '';
+    return BOT_UA.test(String(x.ua || '')) ? 'webgl_qa' : 'webgl_2d';
+  }
+
+  /*
+   * 어떤 오류까지 빨간불로 볼 것인가 — 4가지를 뺀다(접힌 '정리됨' 목록에만 표시).
    *  1) resolved/ignored/done : 이미 정리한 건
    *  2) 무해 경고 : 카톡 인앱·헤드리스·사생활 보호 모드의 푸시(SW·FCM) 미지원
-   *  3) 이전 배포에서 이미 해결 : 오류가 난 시각이 그 사이트의 '지금 라이브 배포 시각'보다 이전이면,
+   *  3) 3D 폴백 : 3D 월드가 2D 대체 화면으로 정상 처리한 WebGL 미지원(봇·QA·구형 기기) 안내
+   *  4) 이전 배포에서 이미 해결 : 오류가 난 시각이 그 사이트의 '지금 라이브 배포 시각'보다 이전이면,
    *     그 오류는 이미 사라진 옛 버전의 것이다. 버그를 고쳐 배포해도 Firestore 의 runtime_errors 는
    *     status:'new' 로 남아 관제탑이 계속 빨간불을 띄우던 문제를 여기서 끊는다.
    *     반대로 배포 이후에 새로 난 진짜 오류는 반드시 빨간불로 잡힌다.
    *
    * 배포 시각은 각 사이트 index.html 응답의 Last-Modified 를 그대로 쓴다(점검할 때마다 자동 갱신).
+   * 3D 월드 10곳은 오류 기록에 나온 사이트만 그 월드 주소에서 Last-Modified 를 읽어 온다.
    * 헤더를 못 읽은 경우에만 아래 표를 쓴다. 새로 배포하면 표도 그 시각으로 올려 둔다.
    */
   var FIXED_BEFORE = {
-    younggo: '2026-12-16T10:39:00Z',    // 게임 타이머 TDZ 3종 수정 배포 (19:39 KST)
-    malmun: '2026-12-16T10:06:00Z',     // 19:06 KST 배포
-    playon: '2026-12-16T10:12:00Z',     // 19:12 KST 배포
-    battlelingo: '2026-12-16T03:45:00Z' // battlelingo-learn 배포
+    younggo: '2026-12-20T05:27:31Z',
+    malmun: '2026-12-20T05:28:11Z',
+    playon: '2026-12-20T03:19:16Z',
+    battlelingo: '2026-12-19T01:58:58Z',
+    // 3D 월드 10곳 — 2026-12-20 라이브 Last-Modified 기준(못 읽었을 때만 쓰는 보조 기준)
+    playon3d: '2026-12-20T11:37:20Z',
+    malmun3d: '2026-12-20T11:37:17Z',
+    younggo3d: '2026-12-20T11:36:57Z',
+    hangyeore3d: '2026-12-20T10:56:30Z',
+    uyf3d: '2026-12-20T10:56:10Z',
+    'dokdo-exhibit3d': '2026-12-20T04:48:32Z',
+    animalhunter3d: '2026-12-20T10:54:46Z',
+    reallife3d: '2026-12-20T10:54:44Z',
+    myhome3d: '2026-12-20T10:54:45Z',
+    aidrive3d: '2026-12-20T12:12:12Z'
   };
 
   function deployBaseline(site) {
@@ -1131,15 +1189,17 @@
   /* '' = 아직 살아 있는 오류 / 그 밖의 값 = 빨간불에서 빼는 이유 */
   function issueSkipReason(x) {
     if (!x) return 'noise';
+    if (HARMLESS_MSG.test(String(x.message || ''))) return 'noise';
+    var w = webglFallbackReason(x);
+    if (w) return w; // 3D 폴백은 resolved 로 정리된 뒤에도 라벨이 보이도록 먼저 판정
     var st = String(x.status || 'new').toLowerCase();
     if (st === 'resolved' || st === 'ignored' || st === 'done') return 'resolved';
-    if (HARMLESS_MSG.test(String(x.message || ''))) return 'noise';
     var b = deployBaseline(x.site);
     if (b > 0 && x.ts > 0 && x.ts < b) return 'deploy';
     return '';
   }
   function isNoiseIssue(x) { return issueSkipReason(x) !== ''; }
-  var SKIP_LABEL = { noise: '무해', resolved: '해결', deploy: '이전배포' };
+  var SKIP_LABEL = { noise: '무해', resolved: '해결', deploy: '이전배포', webgl_qa: '3D QA·봇', webgl_2d: '2D 대체' };
 
   function issueResult(kind) {
     var it = state.issues;
@@ -1149,10 +1209,11 @@
     var fresh = live.filter(function (x) { return x.ts > state.issueAck; });
     if (fresh.length) {
       var head = fresh[0];
-      return bad('새 ' + fresh.length + '건 — ' + (head.site_label || head.site) + ' · ' + String(head.message || '').slice(0, 40), null);
+      return bad('살아 있는 오류 ' + fresh.length + '건 — ' + (head.site_label || head.site) + ' · ' + String(head.message || '').slice(0, 40), null);
     }
     var muted = list.length - live.length;
-    return ok((kind === 'report' ? '신고' : '오류') + ' 신규 없음(전체 ' + list.length + '건' + (muted ? ' · 이전배포·무해·해결 ' + muted + '건 제외' : '') + ')', null);
+    if (live.length) return ok('살아 있는 ' + (kind === 'report' ? '신고 ' : '오류 ') + live.length + '건 확인 처리됨', null);
+    return ok((kind === 'report' ? '신고' : '오류') + ' 없음(전체 ' + list.length + '건' + (muted ? ' · 해결·이전배포·무해·3D폴백 ' + muted + '건 정리' : '') + ')', null);
   }
 
   function allChecks() {
@@ -1555,6 +1616,9 @@
   }
 
   /* ── 🐛 사용자 오류 · 버그 제보 카드 ─────────── */
+  function issueIcon(x) { return x.kind === 'report' ? '📮' : '⚠️'; }
+  function issueWhen(x) { return x.ts ? mmddhhmm(new Date(x.ts).toISOString()) : '—'; }
+
   function renderIssues() {
     var it = state.issues, pill = $('issuePill'), body = $('issueBody');
     if (!pill || !body) return;
@@ -1567,26 +1631,41 @@
     var all = (it.runtime || []).map(function (x) { x.kind = 'runtime'; return x; })
       .concat((it.reports || []).map(function (x) { x.kind = 'report'; return x; }))
       .sort(function (a, b) { return b.ts - a.ts; });
-    var fresh = all.filter(function (x) { return x.ts > state.issueAck && !isNoiseIssue(x); });
-    pill.setAttribute('data-state', fresh.length ? 'red' : 'green');
-    pill.textContent = fresh.length ? ('새 ' + fresh.length + '건') : '새 건 없음';
+    var live = all.filter(function (x) { return !isNoiseIssue(x); });   // 살아 있는 진짜 오류/신고
+    var fresh = live.filter(function (x) { return x.ts > state.issueAck; });
+    var skipped = all.filter(function (x) { return isNoiseIssue(x); }); // 해결·이전배포·무해·3D 폴백
 
-    var rows = all.slice(0, 10).map(function (x) {
-      var icon = x.kind === 'report' ? '📮' : '⚠️';
-      var skip = issueSkipReason(x);
-      var dot = (!skip && x.ts > state.issueAck) ? 'red' : 'gray';
+    pill.setAttribute('data-state', fresh.length ? 'red' : (live.length ? 'amber' : 'green'));
+    pill.textContent = live.length ? ('진짜 오류 ' + live.length + '건') : '진짜 오류 0건';
+
+    /* 기본 화면에는 살아 있는 오류만 보여 준다 */
+    var liveRows = live.slice(0, 20).map(function (x) {
+      var dot = x.ts > state.issueAck ? 'red' : 'gray';
       return '<li><span class="dot" data-state="' + dot + '"></span>' +
-        '<span style="min-width:0"><b>' + esc(icon + ' ' + (x.site_label || x.site)) + '</b> ' +
-        esc(String(x.message || '').slice(0, 70)) +
-        (skip ? ' <span class="chip" style="font-size:10px;padding:1px 6px">' + esc(SKIP_LABEL[skip] || '제외') + '</span>' : '') +
-        '<span style="color:#94a3b8"> · ' + esc(mmddhhmm(new Date(x.ts).toISOString())) + '</span></span></li>';
+        '<span style="min-width:0"><b>' + esc(issueIcon(x) + ' ' + (x.site_label || x.site)) + '</b> ' +
+        esc(String(x.message || '').slice(0, 90)) +
+        (x.kind === 'report' ? '<span class="chip skip-chip">신고</span>' : '') +
+        '<span style="color:#94a3b8"> · ' + esc(issueWhen(x)) + '</span></span></li>';
     }).join('');
 
-    var byReason = { noise: 0, resolved: 0, deploy: 0 };
-    all.forEach(function (x) { var r = issueSkipReason(x); if (r) byReason[r]++; });
+    var byReason = { noise: 0, resolved: 0, deploy: 0, webgl_qa: 0, webgl_2d: 0 };
+    skipped.forEach(function (x) { var r = issueSkipReason(x); byReason[r] = (byReason[r] || 0) + 1; });
+    var reasonTxt = [];
+    if (byReason.resolved) reasonTxt.push('해결 ' + byReason.resolved);
+    if (byReason.deploy) reasonTxt.push('이전배포 ' + byReason.deploy);
+    if (byReason.webgl_qa) reasonTxt.push('3D QA·봇 ' + byReason.webgl_qa);
+    if (byReason.webgl_2d) reasonTxt.push('2D 대체 ' + byReason.webgl_2d);
+    if (byReason.noise) reasonTxt.push('무해 ' + byReason.noise);
 
-    /* 지금 빨간불로 볼 수 있는 것(배포 기준 이후 · 미해결 · 무해 아님) */
-    var liveCount = all.filter(function (x) { return !isNoiseIssue(x); }).length;
+    /* 정리된 경고는 접힌 토글 안에만 */
+    var skipRows = skipped.map(function (x) {
+      var skip = issueSkipReason(x);
+      return '<li><span class="dot" data-state="gray"></span>' +
+        '<span style="min-width:0"><b>' + esc(issueIcon(x) + ' ' + (x.site_label || x.site)) + '</b> ' +
+        esc(String(x.message || '').slice(0, 70)) +
+        '<span class="chip skip-chip">' + esc(SKIP_LABEL[skip] || '제외') + '</span>' +
+        '<span style="color:#94a3b8"> · ' + esc(issueWhen(x)) + '</span></span></li>';
+    }).join('');
 
     var basis = [];
     ['younggo', 'malmun', 'playon', 'battlelingo'].forEach(function (s) {
@@ -1598,24 +1677,33 @@
 
     body.innerHTML =
       '<div class="snap-sum">' +
-        '<span class="chip' + (fresh.length ? ' ng' : ' ok') + '">신규 ' + fresh.length + '건</span>' +
-        '<span class="chip">자동 오류 ' + (it.runtime || []).length +
-          (byReason.deploy ? ' · 이전배포 ' + byReason.deploy : '') +
-          (byReason.noise ? ' · 무해 ' + byReason.noise : '') +
-          (byReason.resolved ? ' · 해결 ' + byReason.resolved : '') + '</span>' +
-        '<span class="chip">사용자 신고 ' + (it.reports || []).length + '</span>' +
+        '<span class="chip' + (fresh.length ? ' ng' : (live.length ? '' : ' ok')) + '">살아 있는 오류 ' + live.length + '건</span>' +
+        '<span class="chip">자동 오류 ' + (it.runtime || []).length + '건</span>' +
+        '<span class="chip">사용자 신고 ' + (it.reports || []).length + '건</span>' +
+        (skipped.length ? '<span class="chip">정리됨 ' + skipped.length + '건</span>' : '') +
         (state.issueAck ? '<span class="chip">확인 시각 ' + esc(mmddhhmm(new Date(state.issueAck).toISOString())) + '</span>' : '') +
       '</div>' +
-      (rows ? '<ul class="snap-list">' + rows + '</ul>' : '<p class="snap-note">최근 7일 새 오류·신고가 없습니다.</p>') +
-      '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' +
-        '<button type="button" id="issueAckBtn" style="border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:900;font-size:12.5px;padding:10px 13px;cursor:pointer">🧹 전체 확인 처리</button>' +
-        (state.issueAck ? '<button type="button" id="issueAckUndo" style="border:1.5px solid #dbe3ec;border-radius:10px;background:#fff;color:#5a6b82;font-weight:800;font-size:11.5px;padding:9px 11px;cursor:pointer">확인 취소</button>' : '') +
-        '<span style="font-size:11px;color:#94a3b8;font-weight:700">살아 있는 오류 ' + liveCount + '건</span>' +
-      '</div>' +
-      '<p class="snap-note" style="margin-top:8px">4개 사이트가 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다.' +
-        ' <b>지금 라이브 배포 시각보다 먼저 난 오류는 이미 고친 버전의 것으로 보고 자동으로 초록불 처리</b>합니다(이전배포 표시).' +
-        ' 배포 뒤에 새로 난 진짜 오류는 그대로 빨간불로 잡힙니다. 푸시 미지원(카톡 인앱·헤드리스) 같은 무해 경고와 해결 처리한 건도 빨간불로 세지 않습니다.' +
-        (basis.length ? '<br/>배포 기준 — ' + esc(basis.join(' · ')) : '') +
+      (liveRows
+        ? '<ul class="snap-list">' + liveRows + '</ul>'
+        : '<p class="snap-note live-clear">✅ 지금 살아 있는 진짜 오류 0건 — 모두 정상입니다.</p>') +
+      (live.length
+        ? '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' +
+            '<button type="button" id="issueAckBtn" style="border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:900;font-size:12.5px;padding:10px 13px;cursor:pointer">🧹 전체 확인 처리</button>' +
+            (state.issueAck ? '<button type="button" id="issueAckUndo" style="border:1.5px solid #dbe3ec;border-radius:10px;background:#fff;color:#5a6b82;font-weight:800;font-size:11.5px;padding:9px 11px;cursor:pointer">확인 취소</button>' : '') +
+          '</div>'
+        : (state.issueAck ? '<div style="margin-top:10px"><button type="button" id="issueAckUndo" style="border:1.5px solid #dbe3ec;border-radius:10px;background:#fff;color:#5a6b82;font-weight:800;font-size:11.5px;padding:9px 11px;cursor:pointer">확인 취소</button></div>' : '')) +
+      (skipped.length
+        ? '<details class="skip-details" id="issueSkipDetails">' +
+            '<summary>해결됨·무해 경고 <b>' + skipped.length + '건</b> 보기</summary>' +
+            '<p class="snap-note" style="margin-top:2px">' + esc(reasonTxt.join(' · ')) + '</p>' +
+            '<ul class="snap-list skip-list">' + skipRows + '</ul>' +
+            '<p class="snap-note" style="margin-top:8px">해결·이전배포·무해·3D 폴백으로 정리된 기록입니다. 3D를 못 여는 기기·검색봇·QA 테스트는 2D 대체 화면으로 정상 전환되며(3D QA·봇 / 2D 대체), 처리되지 않은 WebGL 크래시는 숨기지 않고 빨간불로 잡습니다.</p>' +
+          '</details>'
+        : '') +
+      '<p class="snap-note" style="margin-top:8px">4개 사이트 + 3D 월드 10곳이 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다.' +
+        ' <b>살아 있는 진짜 오류만 위에 빨간불로</b> 보이고, 이미 해결·이전배포·무해 경고·3D 폴백은 접어 둡니다.' +
+        ' 지금 라이브 배포 시각보다 먼저 난 오류는 이미 고친 버전의 것으로 자동 판정합니다.' +
+        (basis.length ? '<br/>배포 기준 — ' + esc(basis.join(' · ')) + ' · 3D 월드 10곳 자동 판정' : '') +
       '</p>';
 
     var btn = $('issueAckBtn');
@@ -1806,18 +1894,48 @@
             id: String(doc.name || '').split('/').pop(),
             site: get('site'), site_label: get('site_label'), route: get('route'),
             message: get('message'), contact: get('contact'), status: get('status') || 'new',
+            source: get('source'), ua: get('ua'), stack_top: get('stack_top'),
             ts: Date.parse(get('ts')) || 0
           };
         });
       });
     }, function () { return []; });
   }
+
+  /* 3D 월드 오류 기록이 있으면 그 월드의 라이브 배포 시각(Last-Modified)을 읽어 온다.
+     한 번 읽은 사이트는 이 화면 세션 동안 다시 읽지 않는다. */
+  var deploy3dFetch = {};
+  function refresh3dDeployTimes(list) {
+    var jobs = [];
+    (list || []).forEach(function (x) {
+      var site = x && x.site;
+      if (!site || !SITE_3D[site] || state.deployAt[site] > 0) return;
+      if (deploy3dFetch[site]) { jobs.push(deploy3dFetch[site]); return; }
+      deploy3dFetch[site] = req(SITE_3D[site], { cache: 'no-store', mode: 'cors', credentials: 'omit' }, TIMEOUT).then(function (r) {
+        try {
+          if (r && r.res) {
+            var lm = r.res.headers.get('last-modified');
+            var ms = lm ? Date.parse(lm) : NaN;
+            if (ms > 0 && !(state.deployAt[site] > ms)) state.deployAt[site] = ms;
+            if (r.res.body && r.res.body.cancel) r.res.body.cancel().catch(function () {});
+          }
+        } catch (e) {}
+      }).then(function () { delete deploy3dFetch[site]; });
+      jobs.push(deploy3dFetch[site]);
+    });
+    return Promise.all(jobs);
+  }
+
   function loadIssues() {
     return Promise.all([fetchCollection('runtime_errors'), fetchCollection('bug_reports')]).then(function (arr) {
       state.issues = { loaded: true, runtime: arr[0] || [], reports: arr[1] || [], error: '' };
       renderIssues();
       refreshDerivedChecks();
-      return state.issues;
+      return refresh3dDeployTimes(arr[0] || []).then(function () {
+        renderIssues();
+        refreshDerivedChecks();
+        return state.issues;
+      });
     }, function (e) {
       state.issues = { loaded: false, runtime: [], reports: [], error: String((e && e.message) || e) };
       renderIssues();
