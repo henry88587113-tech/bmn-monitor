@@ -2140,7 +2140,8 @@
              · 플레이온 playon-academy    → User (공개)
              · PLAY ON 3D → 비로그인 체험(계정 없음) */
   var VIS_SITES = [
-    { id: 'battlelingo', icon: '🥊', label: '배틀링고', member: { project: 'battlelingo-app-gh', key: 'AIzaSyC8pjfIjxip0xc-PY9Dl-HSU4YHv-raXGM', collection: 'User' } },
+    /* 2026-12-21 배틀링고 보안 규칙 강화(User = 실제 로그인 회원만 읽기) → 익명으로는 계정 수를 셀 수 없어 요청하지 않고 '비공개'로 정직 표시 */
+    { id: 'battlelingo', icon: '🥊', label: '배틀링고', member: { project: 'battlelingo-app-gh', key: 'AIzaSyC8pjfIjxip0xc-PY9Dl-HSU4YHv-raXGM', collection: 'User', skip: true } },
     { id: 'younggo', icon: '🎓', label: '영고', member: { project: 'speak-young-go-live', key: 'AIzaSyBUDg34BilICTAVUHBr4NTVMwHUXSP9mRI', collection: 'records', filter: { field: '__entity', value: 'User' }, anon: true } },
     { id: 'malmun', icon: '👆', label: '말문클릭', member: { project: 'korean-click-flow', key: 'AIzaSyClwPnSFcLPbn3-urvwyhShoa_hBb-QlRQ', collection: 'users' } },
     { id: 'playon', icon: '🏫', label: '플레이온', member: { project: 'playon-academy', key: FB.playon.key, collection: 'User' } },
@@ -2226,7 +2227,7 @@
       });
 
     /* ② 가입자 — 사이트별 계정 수(집계 쿼리) */
-    var pMembers = Promise.all(VIS_SITES.filter(function (s) { return s.member; }).map(function (s) {
+    var pMembers = Promise.all(VIS_SITES.filter(function (s) { return s.member && !s.member.skip; }).map(function (s) {
       var m = s.member;
       var pTok = m.anon ? visToken(m) : Promise.resolve('');
       return pTok.then(function (tok) {
@@ -2285,6 +2286,8 @@
       var cMem;
       if (s.noJoin) {
         cMem = '<div class="v-num" data-col="member" data-off="1"><b>—</b><small>비로그인 체험</small></div>';
+      } else if (s.member && s.member.skip) {
+        cMem = '<div class="v-num" data-col="member" data-off="1"><b>—</b><small>비공개(회원 전용)</small></div>';
       } else if (mem && mem.ok) {
         cMem = '<div class="v-num" data-col="member"><b>' + instNum(mem.count) + '</b><small>계정</small></div>';
       } else {
