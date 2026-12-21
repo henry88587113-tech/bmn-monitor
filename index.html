@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v9" />
+<meta name="monitor-version" content="bmn-monitor-v10" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v10 (2026-12-21): 👥 실제 사람 실시간 활동 — 비로그인 포함 익명 세션 추적(live_activity) · QA·로봇 자동 제외 · 사이트별 입장→시작→완주→전환 · 최근 15건 실시간 피드 -->
 <!-- bmn-monitor-v9 (2026-12-20): 🧹 해결된 오류 검수·정리 — 3D 월드 10곳 배포 시각 자동 판정 · 3D WebGL 2D 대체(봇/QA) 구분 · 기본 화면은 살아 있는 진짜 오류만 · 해결됨·무해 경고 접힘 토글 -->
 <!-- bmn-monitor-v8 (2026-12-20): 📊 방문자·가입자 현황 안내 문구 정리 — PLAY ON 3D 방문 집계 5/5 연결 완료 반영 -->
 <!-- bmn-monitor-v7 (2026-12-20): 📊 5대 사이트 방문자 · 가입자 현황 카드(오늘·누적 방문 + 가입자) — 앱 설치 현황 카드 바로 아래 · 방문 카운터 site_visits(4개 사이트) · 가입자 계정 수(공개 집계) -->
 <!-- bmn-monitor-v6 (2026-12-20): 📲 앱 설치 현황 PLAY ON 3D 5번째 칸 + 🎮 PLAY ON 3D 실시간 점검 5번째 사이트 카드 · 헤더 5개 사이트 · 3D 월드 카드 심플화 · 캐시 즉시 갱신 -->
 <!-- 폰 홈 화면 설치(PWA) — 영업센터 앱과 별개로 설치된다 -->
-<link rel="manifest" href="./manifest.json?v=9" />
+<link rel="manifest" href="./manifest.json?v=10" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <meta name="application-name" content="배움누리 관제탑" />
@@ -298,6 +299,56 @@
     #visCard .c-name small{font-size:9.5px}
   }
 
+  /* ── 👥 실제 사람 실시간 활동 ─────────── */
+  #liveCard .c-name b,#liveCard .c-name small{word-break:keep-all}
+  .live-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:11px 12px 4px;min-width:0}
+  .lk{border:1.5px solid #eaf0f7;border-radius:13px;background:#fff;padding:10px 5px 8px;text-align:center;min-width:0}
+  .lk b{display:block;font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+  .lk span{display:block;margin-top:2px;font-size:9.5px;font-weight:800;color:#8a99ad;line-height:1.35;word-break:keep-all}
+  .lk[data-zero="1"] b{color:#94a3b8}
+  .live-head,.lf-row{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(4,minmax(0,1fr));gap:3px;align-items:center;min-width:0}
+  .live-funnel{padding:6px 12px 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .live-head{padding:0 8px 1px;font-size:10px;font-weight:900;color:var(--ink2);letter-spacing:-.2px}
+  .live-head span{text-align:center}
+  .live-head span:first-child{text-align:left}
+  .lf-row{padding:7px 8px;border:1.5px solid #eaf0f7;border-radius:12px;background:#fff}
+  .lf-site{display:flex;align-items:center;gap:5px;min-width:0}
+  .lf-site span{font-size:14px;line-height:1;flex:none}
+  .lf-site b{display:block;font-size:11.5px;font-weight:900;color:var(--ink);line-height:1.25;letter-spacing:-.3px;overflow-wrap:anywhere;min-width:0}
+  .lf-n{text-align:center;font-size:14px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.4px;min-width:0}
+  .lf-n[data-off="1"]{color:#94a3b8;font-size:11px}
+  .live-feed-h{padding:11px 14px 2px;font-size:11.5px;font-weight:900;color:var(--navy);letter-spacing:-.2px}
+  .live-feed{display:flex;flex-direction:column;gap:5px;padding:5px 12px 0;min-width:0}
+  .fe{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1.5px solid #eaf0f7;border-radius:11px;background:#fff;min-width:0;font-size:10.5px;font-weight:800}
+  .fe .t{flex:none;min-width:36px;color:#8a99ad;font-weight:800;font-variant-numeric:tabular-nums;font-size:10px}
+  .fe .sb{flex:none;font-size:10px;font-weight:900;color:#2a4c7d;background:#eef4ff;border:1px solid #d4e2f8;border-radius:6px;padding:2px 5px;white-space:nowrap}
+  .fe .eb{flex:none;font-size:10px;font-weight:900;border-radius:6px;padding:2px 5px;white-space:nowrap;border:1px solid #dbe3ec;background:var(--gray-bg);color:#55657c}
+  .fe .eb[data-col="blue"]{background:#eef4ff;color:#2a4c7d;border-color:#d4e2f8}
+  .fe .eb[data-col="green"]{background:var(--green-bg);color:#047857;border-color:var(--green-line)}
+  .fe .eb[data-col="gold"]{background:var(--amber-bg);color:#8a5300;border-color:var(--amber-line)}
+  .fe .eb[data-col="purple"]{background:#f2f0ff;color:#5b45b8;border-color:#ded8fa}
+  .fe .eb[data-col="teal"]{background:#e6fbfa;color:#0e6e6b;border-color:#9fe3df}
+  .fe .rt{flex:1;min-width:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px;font-weight:800}
+  .fe .dv{flex:none;font-size:10px;color:#5a6b82;font-weight:800;white-space:nowrap}
+  .live-empty{border:1.5px dashed var(--line);border-radius:12px;background:#fff;padding:14px 12px;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.6;word-break:keep-all}
+  .live-note{font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.55;margin:9px 12px 0}
+  .live-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px}
+  .live-foot button{border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:900;font-size:11.5px;padding:8px 11px;cursor:pointer}
+  .live-foot span{font-size:10.5px;color:#94a3b8;font-weight:700}
+  @media(max-width:420px){
+    .live-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:360px){
+    .lk b{font-size:22px}
+    .lf-site b{font-size:10.5px}
+    .lf-n{font-size:12.5px}
+    .live-head{font-size:8.5px}
+    .fe{gap:4px;padding:6px 6px;font-size:10px}
+    .fe .t{min-width:32px;font-size:9.5px}
+    .fe .sb,.fe .eb{font-size:9px;padding:2px 4px}
+    .fe .dv{font-size:9px}
+  }
+
   /* ── 🌐 3D 월드 (5곳) — 앱 설치 숫자만 심플하게 ─────────── */
   .w3d-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:11px 12px 4px;min-width:0}
   @media(max-width:600px){ .w3d-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
@@ -478,6 +529,34 @@
     </div>
 
     <div class="alerts hidden" id="alertList"></div>
+
+    <!-- 👥 실제 사람 실시간 활동 — 비로그인 포함 익명 세션(개인정보 0) · QA·로봇 자동 제외 · 입장 → 시작 → 완주 → 전환 -->
+    <section class="card live" id="liveCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">👥</span>
+        <div class="c-name">
+          <b>실제 사람 실시간 활동</b>
+          <small>로그인 없이도 익명으로 집계 · 로봇·QA 자동 제외 · 개인정보 0</small>
+        </div>
+        <span class="pill" data-state="gray" id="livePill">불러오는 중</span>
+      </div>
+      <div class="live-kpi" id="liveKpi">
+        <div class="lk" id="lkVisitBox"><b id="lkVisit">—</b><span>오늘 방문 세션<br/>(비로그인 포함)</span></div>
+        <div class="lk" id="lkStartBox"><b id="lkStart">—</b><span>게임 시작</span></div>
+        <div class="lk" id="lkDoneBox"><b id="lkDone">—</b><span>완주</span></div>
+        <div class="lk" id="lkConvBox"><b id="lkConv">—</b><span>로그인·설치 클릭</span></div>
+      </div>
+      <div class="live-funnel" id="liveFunnel">
+        <p class="snap-note" style="padding:4px 2px">실시간 활동을 불러오고 있어요…</p>
+      </div>
+      <div class="live-feed-h">최근 활동 (최신 15건)</div>
+      <div class="live-feed" id="liveFeed"><p class="snap-note" style="padding:2px">최근 활동을 불러오고 있어요…</p></div>
+      <p class="live-note" id="liveNote">무작위 익명 세션 ID(탭을 닫으면 사라짐) + 기기 구분(📱 모바일 / 💻 PC)만 셉니다 · QA 로봇·헤드리스·개발(localhost)·내 기기(?me=1)는 자동 제외 · 15초마다 새 활동</p>
+      <div class="live-foot">
+        <button type="button" id="liveRefresh">↻ 지금 새로고침</button>
+        <span id="liveWhen">—</span>
+      </div>
+    </section>
 
     <!-- 📲 앱 설치(다운로드) 현황 — 5개 사이트(배틀링고·영고·말문클릭·플레이온·PLAY ON 3D) 홈 화면 설치·설치형 앱 실행 -->
     <section class="card inst" id="instCard">
@@ -817,6 +896,7 @@
     issues: { loaded: false, runtime: [], reports: [], error: '' },
     installs: { loaded: false, total: 0, bySite: {}, byPlat: {}, last: 0, at: 0, error: '', capped: false },
     visits: { loaded: false, visitsOk: false, at: 0, bySite: {}, members: {}, error: '' },
+    live: { loaded: false, at: 0, day: '', feed: [], feedErr: '', counts: {}, countsOk: true, error: '' },
     audit: null,      // question-audit.json (4대 사이트 문항 품질 검수)
     worlds3d: null,   // worlds-3d.json (3D 월드 5곳 통합 관리)
     auditFilter: 'all',
@@ -2234,6 +2314,206 @@
     }
   }
 
+  /* ── 👥 실제 사람 실시간 활동 (Firestore playon-academy · live_activity) ────────
+     5개 사이트가 게임 시작·완주·로그인/설치 클릭마다 남기는 익명 활동 문서 1건을 읽는다.
+     · 개인정보 0 — 무작위 익명 세션 ID + 기기 구분(mobile/desktop)만 있다.
+     · QA 로봇·헤드리스·개발 기기·?me=1 기기는 사이트 쪽 제외 가드가 아예 쓰지 않는다 → 진짜 사람만 보인다.
+     · 활동 문서가 없으면 정직하게 0 (숫자를 지어내지 않는다).
+     · 최근 15건(feed) + 오늘 사이트·이벤트별 집계(bucket 단일 필드 색인)만 읽는다 — 가볍다. */
+  var LIVE_COLLECTION = 'live_activity';
+  var LIVE_FEED_LIMIT = 15;
+  var LIVE_COUNT_EVENTS = ['visit', 'game_start', 'game_complete', 'login_click', 'install_click'];
+  var LIVE_EVENTS = [
+    { id: 'visit', label: '입장', icon: '👋', col: 'blue' },
+    { id: 'game_start', label: '게임 시작', icon: '🎮', col: 'green' },
+    { id: 'game_complete', label: '완주', icon: '🏁', col: 'gold' },
+    { id: 'login_click', label: '로그인 클릭', icon: '🔑', col: 'purple' },
+    { id: 'install_click', label: '설치 클릭', icon: '📲', col: 'teal' },
+    { id: 'leave', label: '나감', icon: '🚪', col: 'gray' }
+  ];
+  var LIVE_BASE = 'https://firestore.googleapis.com/v1/projects/' + FB.playon.pid + '/databases/(default)/documents';
+  function liveEvMeta(id) {
+    for (var i = 0; i < LIVE_EVENTS.length; i++) if (LIVE_EVENTS[i].id === id) return LIVE_EVENTS[i];
+    return { id: id, label: id || '활동', icon: '•', col: 'gray' };
+  }
+  function liveSiteMeta(id) {
+    for (var i = 0; i < VIS_SITES.length; i++) if (VIS_SITES[i].id === id) return VIS_SITES[i];
+    return null;
+  }
+  function liveStr(f) { return (f && f.stringValue) || ''; }
+  function liveAgo(ts) {
+    if (!ts) return '—';
+    var diff = Math.max(0, Date.now() - ts);
+    if (diff < 60000) return '방금 전';
+    var d = new Date(ts);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function loadLiveFeed() {
+    var q = {
+      structuredQuery: {
+        from: [{ collectionId: LIVE_COLLECTION }],
+        orderBy: [{ field: { fieldPath: 'ts' }, direction: 'DESCENDING' }],
+        limit: LIVE_FEED_LIMIT
+      }
+    };
+    return req(LIVE_BASE + ':runQuery?key=' + encodeURIComponent(FB.playon.key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q), cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      if (!r.res) throw new Error(errText(r));
+      if (!r.res.ok) throw new Error('HTTP ' + r.res.status);
+      return r.res.json().catch(function () { return []; });
+    }).then(function (rows) {
+      var feed = [];
+      (Array.isArray(rows) ? rows : []).forEach(function (row) {
+        var d = row && row.document;
+        if (!d) return;
+        var f = d.fields || {};
+        feed.push({
+          id: String(d.name || '').split('/').pop(),
+          site: liveStr(f.site), event: liveStr(f.event), route: liveStr(f.route),
+          device: liveStr(f.device), day: liveStr(f.day),
+          ts: Date.parse((f.ts && f.ts.timestampValue) || d.createTime || '') || 0
+        });
+      });
+      return feed;
+    });
+  }
+  function liveCountOne(site, day, event) {
+    var body = {
+      structuredAggregationQuery: {
+        structuredQuery: {
+          from: [{ collectionId: LIVE_COLLECTION }],
+          where: { fieldFilter: { field: { fieldPath: 'bucket' }, op: 'EQUAL', value: { stringValue: site + '|' + day + '|' + event } } }
+        },
+        aggregations: [{ alias: 'n', count: {} }]
+      }
+    };
+    return req(LIVE_BASE + ':runAggregationQuery?key=' + encodeURIComponent(FB.playon.key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      if (!r.res || !r.res.ok) return null;
+      return r.res.json().catch(function () { return null; }).then(function (rows) {
+        var row = Array.isArray(rows) ? rows[0] : null;
+        var af = row && row.result && row.result.aggregateFields;
+        if (!af || !af.n) return null;
+        var v = af.n.integerValue != null ? af.n.integerValue : af.n.doubleValue;
+        var n = Number(v);
+        return isFinite(n) ? n : null;
+      });
+    }, function () { return null; });
+  }
+  function loadLiveCounts(day) {
+    var jobs = [];
+    VIS_SITES.forEach(function (s) {
+      LIVE_COUNT_EVENTS.forEach(function (ev) {
+        jobs.push(liveCountOne(s.id, day, ev).then(function (n) { return { site: s.id, event: ev, n: n }; }));
+      });
+    });
+    return Promise.all(jobs).then(function (arr) {
+      var counts = {}, ok = true;
+      arr.forEach(function (x) {
+        if (!counts[x.site]) counts[x.site] = {};
+        counts[x.site][x.event] = x.n;
+        if (x.n === null) ok = false;
+      });
+      return { counts: counts, ok: ok };
+    });
+  }
+  function loadLiveActivity(withCounts) {
+    var day = kstYmd();
+    var pFeed = loadLiveFeed().catch(function (e) { return { error: String((e && e.message) || e) }; });
+    var pCounts = withCounts === false
+      ? Promise.resolve(null)
+      : loadLiveCounts(day).catch(function () { return null; });
+    return Promise.all([pFeed, pCounts]).then(function (arr) {
+      var feed = arr[0], cnt = arr[1];
+      var prev = state.live || {};
+      var feedErr = (feed && feed.error) || '';
+      state.live = {
+        loaded: true, at: Date.now(), day: day,
+        feed: Array.isArray(feed) ? feed : (prev.feed || []),
+        feedErr: feedErr,
+        counts: cnt && cnt.counts ? cnt.counts : (prev.counts || {}),
+        countsOk: cnt ? !!cnt.ok : (prev.countsOk !== false),
+        error: feedErr
+      };
+      renderLive();
+      return state.live;
+    });
+  }
+  function renderLive() {
+    var st = state.live || {}, pill = $('livePill'), kpi = $('liveKpi'), funnel = $('liveFunnel'), feedEl = $('liveFeed'), whenEl = $('liveWhen');
+    if (!pill || !kpi || !funnel || !feedEl) return;
+    if (!st.loaded) {
+      pill.setAttribute('data-state', st.error ? 'red' : 'gray');
+      pill.textContent = st.error ? '읽지 못함' : '불러오는 중';
+      return;
+    }
+    var counts = st.counts || {};
+    var sum = { visit: 0, start: 0, done: 0, conv: 0 };
+    var anyNull = false;
+    VIS_SITES.forEach(function (s) {
+      var c = counts[s.id] || {};
+      if (c.visit == null || c.game_start == null || c.game_complete == null || c.login_click == null || c.install_click == null) anyNull = true;
+      sum.visit += Number(c.visit) || 0;
+      sum.start += Number(c.game_start) || 0;
+      sum.done += Number(c.game_complete) || 0;
+      sum.conv += (Number(c.login_click) || 0) + (Number(c.install_click) || 0);
+    });
+    function setKpi(id, boxId, val, off) {
+      var el = $(id), box = $(boxId);
+      if (el) el.textContent = off && anyNull ? '—' : instNum(val);
+      if (box) box.setAttribute('data-zero', off && anyNull ? '0' : (val ? '0' : '1'));
+    }
+    setKpi('lkVisit', 'lkVisitBox', sum.visit);
+    setKpi('lkStart', 'lkStartBox', sum.start);
+    setKpi('lkDone', 'lkDoneBox', sum.done);
+    setKpi('lkConv', 'lkConvBox', sum.conv);
+    function cell(c, ev) { return c[ev] == null ? '<span class="lf-n" data-off="1">—</span>' : '<span class="lf-n">' + instNum(Number(c[ev]) || 0) + '</span>'; }
+    var f = '<div class="live-head"><span>사이트</span><span>입장</span><span>시작</span><span>완주</span><span>전환</span></div>';
+    VIS_SITES.forEach(function (s) {
+      var c = counts[s.id] || {};
+      var conv = (c.login_click == null || c.install_click == null) ? null : (Number(c.login_click) || 0) + (Number(c.install_click) || 0);
+      f += '<div class="lf-row" data-site="' + s.id + '">' +
+        '<div class="lf-site"><span aria-hidden="true">' + s.icon + '</span><b>' + esc(s.label) + '</b></div>' +
+        cell(c, 'visit') + cell(c, 'game_start') + cell(c, 'game_complete') +
+        (conv == null ? '<span class="lf-n" data-off="1">—</span>' : '<span class="lf-n">' + instNum(conv) + '</span>') +
+        '</div>';
+    });
+    funnel.innerHTML = f;
+    var feed = st.feed || [];
+    var fh = '';
+    if (!feed.length) {
+      fh = '<div class="live-empty">' + (st.feedErr ? '최근 활동을 읽지 못했어요.' : '아직 실제 사람 활동이 0건이에요.<br/>진짜 손님이 사이트에 들어오면 여기에 바로 나타납니다.<br/>(로봇·QA·내 기기는 세지 않아요)') + '</div>';
+    } else {
+      feed.forEach(function (e) {
+        var sm = liveSiteMeta(e.site) || { icon: '🌐', label: e.site || '사이트' };
+        var em = liveEvMeta(e.event);
+        var dev = e.device === 'mobile' ? '📱 모바일' : '💻 PC';
+        fh += '<div class="fe" data-event="' + esc(e.event) + '">' +
+          '<span class="t">' + esc(liveAgo(e.ts)) + '</span>' +
+          '<span class="sb">' + sm.icon + ' ' + esc(sm.label) + '</span>' +
+          '<span class="eb" data-col="' + em.col + '">' + em.icon + ' ' + esc(em.label) + '</span>' +
+          '<span class="rt" title="' + esc(e.route) + '">' + esc(e.route || '/') + '</span>' +
+          '<span class="dv">' + dev + '</span></div>';
+      });
+    }
+    feedEl.innerHTML = fh;
+    var totalToday = sum.visit + sum.start + sum.done + sum.conv;
+    if (st.feedErr && anyNull) {
+      pill.setAttribute('data-state', 'red');
+      pill.textContent = '읽지 못함';
+    } else if (totalToday > 0) {
+      pill.setAttribute('data-state', 'green');
+      pill.textContent = '실시간 · 오늘 ' + instNum(sum.visit) + '명';
+    } else {
+      pill.setAttribute('data-state', 'gray');
+      pill.textContent = '오늘 0건';
+    }
+    if (whenEl) whenEl.textContent = (st.at ? '마지막 확인 ' + hhmmss(new Date(st.at)) : '') + (st.feedErr ? ' · ' + st.feedErr : '');
+  }
+
   /** JSON·Firestore 를 읽은 뒤 해당 카드 항목만 다시 계산해 화면에 반영한다 */
   function refreshDerivedChecks() {
     allChecks().forEach(function (c) {
@@ -2482,6 +2762,7 @@
   $('installBtnTop').addEventListener('click', handleInstallClick);
   if ($('instRefresh')) $('instRefresh').addEventListener('click', function () { loadInstalls().then(function () { toast('📲 설치 숫자를 새로 읽었습니다.'); }); });
   if ($('visRefresh')) $('visRefresh').addEventListener('click', function () { loadVisits().then(function () { toast('📊 방문자·가입자 숫자를 새로 읽었습니다.'); }); });
+  if ($('liveRefresh')) $('liveRefresh').addEventListener('click', function () { loadLiveActivity(true).then(function () { toast('👥 실제 사람 활동을 새로 읽었습니다.'); }); });
   $('ihOk').addEventListener('click', closeInstallHelp);
   $('ihBack').addEventListener('click', closeInstallHelp);
   document.addEventListener('keydown', function (e) {
@@ -2506,7 +2787,7 @@
     if (ack > 0) state.issueAck = ack;
   } catch (e) {}
   // 로봇 결과·사용자 오류를 먼저 읽어 두고, 스냅샷 → 실시간 점검 순서로 진행한다.
-  Promise.all([loadPlayRobot(), loadFullQa(), loadIssues(), loadInstalls(), loadVisits(), loadAudit(), loadWorlds3d()]).then(function () {
+  Promise.all([loadPlayRobot(), loadFullQa(), loadIssues(), loadInstalls(), loadVisits(), loadAudit(), loadWorlds3d(), loadLiveActivity(true)]).then(function () {
     return loadSnapshot();
   }).then(function () {
     return runAll();
@@ -2522,6 +2803,14 @@
     loadVisits();
     loadWorlds3d();
   }, 90 * 1000);
+
+  // 👥 실제 사람 실시간 활동 — 화면을 보고 있을 때만 15초마다 새 활동 · 숫자 집계는 45초마다
+  var liveTick = 0;
+  setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    liveTick += 1;
+    loadLiveActivity(liveTick % 3 === 0);
+  }, 15 * 1000);
 
   // 5분마다 자동 점검 (화면을 보고 있을 때만)
   setInterval(function () {
