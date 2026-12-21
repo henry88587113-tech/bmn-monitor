@@ -1168,7 +1168,8 @@ async function checkInsideBattlelingo(browser) {
     if (!adminEmail || !adminPw) {
       // 12/19 보안 정리(199121f)로 비밀번호 리터럴을 환경변수로 바꿨다 — 예약 실행(run-robot.sh)이 이 값들을
       // 넘기지 않으면 빈 칸으로 로그인을 시도해 '사이트 고장'처럼 보인다. 원인을 분명히 남긴다.
-      cases.push(insideCase('로그인 안쪽 로그인(QA 계정)', false, '환경변수 BATTLELINGO_ADMIN_EMAIL / BATTLELINGO_ADMIN_PASSWORD 미설정 — 예약 실행에 QA 계정 환경변수를 넘겨야 합니다'));
+      // 2026-12-21 Firebase Auth 이메일/비밀번호 전환 이후 이 계정은 Firebase Authentication 에 있어야 로그인된다.
+      cases.push(insideCase('로그인 안쪽 로그인(QA 계정)', false, '환경변수 BATTLELINGO_ADMIN_EMAIL / BATTLELINGO_ADMIN_PASSWORD 미설정 — 비공개 환경변수 파일(/workspace/.config/bmn-robot.env)에 설정하세요'));
       cases.push(insideCase('로그인 안쪽 마이페이지·게임 이력', false, 'QA 계정 환경변수 미설정으로 로그인하지 못함'));
       cases.push(insideCase('로그인 안쪽 콘솔 에러 0건', errors.length === 0, errors.slice(0, 2).join(' | ')));
       await ctx.close().catch(() => {});

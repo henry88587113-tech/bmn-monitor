@@ -35,6 +35,27 @@ const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/data
 const enc = (p) => encodeURIComponent(String(p).replace(/^\/+|\/+$/g, ''));
 const FORBIDDEN_TOURNAMENT = '6b1656b5a577e5fc7dee2f4e';
 
+/* 2026-12-21 보안 규칙 강화 이후 Firestore 는 로그인 토큰(request.auth != null)이 있어야 읽고 쓸 수 있다
+   (토큰 없는 REST 는 403). 앱이 부팅 때 하는 것과 같은 익명 로그인(accounts:signUp) 토큰을 받아
+   모든 Firestore REST 요청에 Authorization: Bearer 로 붙인다. 공개 웹 API 키는 Referer 제한이 있어 Referer 도 함께 보낸다. */
+let _fsToken = { value: '', at: 0 };
+async function fsAuthToken() {
+  if (_fsToken.value && Date.now() - _fsToken.at < 45 * 60 * 1000) return _fsToken.value;
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FS_KEY, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Referer: `${GH}/` },
+    body: JSON.stringify({ returnSecureToken: true }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.idToken) throw new Error(`Firebase 익명 로그인 실패: ${j?.error?.message || r.status}`);
+  _fsToken = { value: j.idToken, at: Date.now() };
+  return _fsToken.value;
+}
+async function fsFetch(url, opts = {}) {
+  const token = await fsAuthToken();
+  return fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: `Bearer ${token}` } });
+}
+
 function fromFs(field) {
   if (!field) return null;
   if (field.stringValue !== undefined) return field.stringValue;
@@ -65,9 +86,8 @@ async function rtGetTree(p) {
       limit: 2000,
     },
   };
-  const r = await fetch(`${FS_BASE}:runQuery?key=${FS_KEY}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q),
-  });
+  let r;
+  try { r = await fsFetch(`${FS_BASE}:runQuery?key=${FS_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) }); } catch { return null; }
   if (!r.ok) return null;
   const rows = await r.json().catch(() => []);
   if (!Array.isArray(rows)) return null;
@@ -114,9 +134,8 @@ async function rtDocsUnder(p) {
       limit: 3000,
     },
   };
-  const r = await fetch(`${FS_BASE}:runQuery?key=${FS_KEY}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q),
-  });
+  let r;
+  try { r = await fsFetch(`${FS_BASE}:runQuery?key=${FS_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) }); } catch { return []; }
   if (!r.ok) return [];
   const rows = await r.json().catch(() => []);
   return Array.isArray(rows) ? rows.map((row) => row.document).filter(Boolean) : [];
@@ -134,8 +153,8 @@ async function deleteTestRoom(code) {
   for (const root of roots) {
     const docs = await rtDocsUnder(root);
     for (const doc of docs) {
-      const r = await fetch(`https://firestore.googleapis.com/v1/${doc.name}?key=${FS_KEY}`, { method: 'DELETE' });
-      if (r.ok || r.status === 404) deleted += 1; else failed += 1;
+      const r = await fsFetch(`https://firestore.googleapis.com/v1/${doc.name}?key=${FS_KEY}`, { method: 'DELETE' }).catch(() => null);
+      if (r && (r.ok || r.status === 404)) deleted += 1; else failed += 1;
     }
   }
   await sleep(250);
@@ -201,8 +220,8 @@ async function newPage(browser, opts = {}) {
     if (m.type() !== 'error') return;
     const t = m.text();
     const loc = (m.location && m.location().url) || '';
-    // Firebase Auth(identitytoolkit — 이 앱은 이메일 로그인이 꺼져 있어 로그인은 _Auth 경로로 된다)·
-    // Firestore 실시간 채널에서 나는 로그인 과정 오류는 소음으로 본다.
+    // Firebase Auth(identitytoolkit — 익명 로그인·이메일 로그인)와 Firestore 실시간 채널에서
+    // 나는 로그인 과정 오류는 소음으로 본다.
     if (/identitytoolkit|firestore\.googleapis|ERR_FAILED|ERR_BLOCKED|net::|status of 404|favicon|manifest/i.test(`${t} ${loc}`)) return;
     errors.push(t.slice(0, 160));
   });
@@ -212,8 +231,9 @@ async function newPage(browser, opts = {}) {
 /* ── 검수(로봇) 계정 — 2026-12-18: 방탈출 대회/대결은 로그인·회원가입 필수 ──
    비로그인(게스트)으로는 방을 만들거나 초대 링크로 들어갈 수 없다.
    모드마다 호스트 1 + 참가자 N + 정원초과 확인용 1개를 따로 쓴다.
-   계정은 robot/seed-qa-accounts.mjs 가 Firestore _Auth + User 문서로 만들어 둔다
-   (이 앱의 Firebase 이메일/비밀번호 로그인은 꺼져 있어서 로그인은 _Auth 레거시 경로로 된다 — 운영진 계정과 같다).
+   계정은 robot/seed-qa-accounts.mjs 가 Firebase Authentication(이메일/비밀번호) + User 문서로 만들어 둔다
+   (2026-12-21 부터 앱 로그인은 Firebase Auth 이메일/비밀번호 경로이고, 옛 _Auth 문서는 보안 규칙으로 막혔다).
+   비밀번호는 환경변수 QA_PASSWORD 로만 받는다 — 비공개 환경변수 파일(run-robot.sh 가 읽는 /workspace/.config/bmn-robot.env)에 둔다.
    이메일 끝이 @test.battlelingo.app 이면 1기기 1계정 제한(deviceGuard) 예외다. */
 const QA_PASSWORD = process.env.QA_PASSWORD || '';
 const qaEmail = (key, n) => `qa-bl-${key}-${n}@test.battlelingo.app`;
@@ -261,6 +281,10 @@ async function testEscapeRoomMode(browser, cfg, stamp) {
     /* 0) 방장 로그인 — 비로그인(게스트)은 방을 못 만든다(2026-12-18 로그인 필수).
        로그인 페이지는 한 번에 한 장씩(모드당) 띄운다 — 4코어 환경에서 여러 장을 동시에 열면
        첫 화면이 20초 안에 안 떠 로그인이 실패한다. 참가자·정원초과 계정도 필요할 때 하나씩 로그인한다. */
+    if (!QA_PASSWORD) {
+      add('로그인(검수 계정)', false, '환경변수 QA_PASSWORD 미설정 — 비공개 환경변수 파일(/workspace/.config/bmn-robot.env)에 QA_PASSWORD 를 넣어 주세요');
+      throw new Error('qa password env missing');
+    }
     const host = await newPage(browser, { viewport: { width: 1200, height: 900 } });
     contexts.push(host.ctx);
     const hp = host.page;
