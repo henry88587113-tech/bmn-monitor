@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-22T08:30:07.546+09:00",
-  "checked_at_label": "12-22 08:30",
+  "checked_at": "2026-12-23T06:07:50.917+09:00",
+  "checked_at_label": "12-23 06:07",
   "questions": {
     "state": "green",
     "sites_total": 4,
@@ -13,7 +13,7 @@
         "id": "battlelingo",
         "label": "배틀링고",
         "repo": "battlelingo-app",
-        "commit": "337db60",
+        "commit": "55426e2",
         "state": "green",
         "questions": 1104,
         "problems": 0,
@@ -24,14 +24,14 @@
           "영어 ENGLISH_BANK": 392,
           "영어 초보자 ENGLISH_BEGINNER_BANK": 300
         },
-        "ms": 3213,
+        "ms": 5450,
         "error": ""
       },
       {
         "id": "younggo",
         "label": "영고",
         "repo": "speak-young-go",
-        "commit": "ead5792",
+        "commit": "85015bb",
         "state": "green",
         "questions": 531,
         "problems": 0,
@@ -43,14 +43,14 @@
           "빈칸": 39,
           "패턴": 6
         },
-        "ms": 1462,
+        "ms": 2209,
         "error": ""
       },
       {
         "id": "malmun",
         "label": "말문클릭",
         "repo": "korean-click-flow",
-        "commit": "93bf1f0",
+        "commit": "7758a1c",
         "state": "green",
         "questions": 1232,
         "problems": 0,
@@ -73,14 +73,14 @@
           "그림 문장": 32,
           "그림 객관식": 24
         },
-        "ms": 1717,
+        "ms": 2992,
         "error": ""
       },
       {
         "id": "playon",
         "label": "플레이온",
         "repo": "younggo-academy",
-        "commit": "3171f7a",
+        "commit": "d43a54a",
         "state": "green",
         "questions": 1732,
         "problems": 0,
@@ -90,11 +90,11 @@
           "방탈출 풀(4코스)": 328,
           "방탈출 미션": 80
         },
-        "ms": 1729,
+        "ms": 5184,
         "error": ""
       }
     ],
-    "ms": 8123,
+    "ms": 15839,
     "note": "4개 사이트 공개 저장소의 문제은행을 매일 1회 전수 검사합니다(빈 보기·빈 정답·보기 중복·정답-보기 일치·말투 혼용 등). 문제가 1건이라도 있으면 🔴 로 바뀝니다."
   },
   "state": "green",
@@ -112,10 +112,10 @@
         "id": "bl-solo",
         "label": "배틀링고 방탈출 개인전(1:1)",
         "kind": "escape-mode",
-        "code": "39R88D",
+        "code": "F3MPY9",
         "cleaned": true,
         "state": "green",
-        "ms": 45306,
+        "ms": 38445,
         "total": 14,
         "passed": 14,
         "failed": 0,
@@ -124,13 +124,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "8089ms",
+            "detail": "8006ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 39R88D",
+            "detail": "방 코드 F3MPY9",
             "state": "pass"
           },
           {
@@ -178,7 +178,7 @@
           {
             "name": "시작 신호(카운트다운)",
             "ok": true,
-            "detail": "status=countdown · 출발 2.4초 후",
+            "detail": "status=countdown · 출발 2.6초 후",
             "state": "pass"
           },
           {
@@ -190,7 +190,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 39R88D·선수 표시",
+            "detail": "중계 화면에 방 F3MPY9·선수 표시",
             "state": "pass"
           },
           {
@@ -202,7 +202,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 39R88D · 문서 18개 삭제",
+            "detail": "방 F3MPY9 · 문서 18개 삭제",
             "state": "pass"
           }
         ]
@@ -211,10 +211,10 @@
         "id": "bl-2v2",
         "label": "배틀링고 방탈출 2:2 팀전",
         "kind": "escape-mode",
-        "code": "92FP7Y",
+        "code": "M33EVM",
         "cleaned": true,
         "state": "green",
-        "ms": 73440,
+        "ms": 68708,
         "total": 16,
         "passed": 16,
         "failed": 0,
@@ -223,13 +223,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "8110ms",
+            "detail": "7996ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 92FP7Y",
+            "detail": "방 코드 M33EVM",
             "state": "pass"
           },
           {
@@ -301,7 +301,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 92FP7Y·선수 표시",
+            "detail": "중계 화면에 방 M33EVM·선수 표시",
             "state": "pass"
           },
           {
@@ -313,7 +313,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 92FP7Y · 문서 20개 삭제",
+            "detail": "방 M33EVM · 문서 20개 삭제",
             "state": "pass"
           }
         ]
@@ -322,10 +322,10 @@
         "id": "bl-3v3",
         "label": "배틀링고 방탈출 3:3 팀전",
         "kind": "escape-mode",
-        "code": "EEUZCN",
+        "code": "SMU53P",
         "cleaned": true,
         "state": "green",
-        "ms": 83550,
+        "ms": 91277,
         "total": 16,
         "passed": 16,
         "failed": 0,
@@ -334,13 +334,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "8068ms",
+            "detail": "12761ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 EEUZCN",
+            "detail": "방 코드 SMU53P",
             "state": "pass"
           },
           {
@@ -400,7 +400,7 @@
           {
             "name": "시작 신호(카운트다운)",
             "ok": true,
-            "detail": "status=countdown · 출발 2.7초 후",
+            "detail": "status=countdown · 출발 2.6초 후",
             "state": "pass"
           },
           {
@@ -412,7 +412,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 EEUZCN·선수 표시",
+            "detail": "중계 화면에 방 SMU53P·선수 표시",
             "state": "pass"
           },
           {
@@ -424,7 +424,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 EEUZCN · 문서 22개 삭제",
+            "detail": "방 SMU53P · 문서 22개 삭제",
             "state": "pass"
           }
         ]
@@ -434,7 +434,7 @@
         "label": "영고 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 3941,
+        "ms": 5463,
         "total": 4,
         "passed": 4,
         "failed": 0,
@@ -449,7 +449,7 @@
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 후 피드백: 정답이에요! 🎉 +100점",
+            "detail": "선택 후 피드백: 아쉬워요! 정답은 \"am\" I am a student.",
             "state": "pass"
           },
           {
@@ -471,7 +471,7 @@
         "label": "말문클릭 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 1884,
+        "ms": 1832,
         "total": 4,
         "passed": 4,
         "failed": 0,
@@ -508,7 +508,7 @@
         "label": "플레이온 일반 학습 게임(공개 체험 GAME-003)",
         "kind": "game",
         "state": "green",
-        "ms": 20496,
+        "ms": 21180,
         "total": 5,
         "passed": 5,
         "failed": 0,
@@ -523,13 +523,13 @@
           {
             "name": "첫 문제 표시",
             "ok": true,
-            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 She asked me I had finished the",
+            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 The game because of the rain. A",
             "state": "pass"
           },
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 \"A whether\" → 정답 피드백",
+            "detail": "선택 \"A cancels\" → 오답 피드백",
             "state": "pass"
           },
           {
@@ -547,7 +547,7 @@
         ]
       }
     ],
-    "ms": 84920,
+    "ms": 92224,
     "note": "매일 1회 배틀링고 방탈출 1:1/2:2/3:3 실전 방(정원·팀 분배·시작 가드·중계, 테스트 방 즉시 삭제)과 영고·말문클릭·플레이온 일반 학습 게임 1회 풀이 결과입니다."
   }
 }
