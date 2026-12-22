@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v11" />
+<meta name="monitor-version" content="bmn-monitor-v12" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v12 (2026-12-22): 🧭 유입 경로 (?from=) 카드 — QR·링크 꼬리표별 방문 세션·앱 설치 집계(live_activity·app_installs) + 최근 유입(site_visits.from) · 최근 활동 피드에 🧭 from 칩 -->
 <!-- bmn-monitor-v11 (2026-12-22): 📊 「한영 입트임」(drive_tikitaka) 방문·설치 카운터 추가 — 방문자·가입자 현황 6개 사이트 + 앱 설치 현황 6번째 칸(🚗) · 문서가 아직 없으면 0명/0설치 · 실시간 활동 표에는 넣지 않음(이벤트 모양이 달라 최근 활동 피드에만 노출) -->
 <!-- bmn-monitor-v10 (2026-12-21): 👥 실제 사람 실시간 활동 — 비로그인 포함 익명 세션 추적(live_activity) · QA·로봇 자동 제외 · 사이트별 입장→시작→완주→전환 · 최근 15건 실시간 피드 -->
 <!-- bmn-monitor-v9 (2026-12-20): 🧹 해결된 오류 검수·정리 — 3D 월드 10곳 배포 시각 자동 판정 · 3D WebGL 2D 대체(봇/QA) 구분 · 기본 화면은 살아 있는 진짜 오류만 · 해결됨·무해 경고 접힘 토글 -->
@@ -15,7 +16,7 @@
 <!-- bmn-monitor-v7 (2026-12-20): 📊 5대 사이트 방문자 · 가입자 현황 카드(오늘·누적 방문 + 가입자) — 앱 설치 현황 카드 바로 아래 · 방문 카운터 site_visits(4개 사이트) · 가입자 계정 수(공개 집계) -->
 <!-- bmn-monitor-v6 (2026-12-20): 📲 앱 설치 현황 PLAY ON 3D 5번째 칸 + 🎮 PLAY ON 3D 실시간 점검 5번째 사이트 카드 · 헤더 5개 사이트 · 3D 월드 카드 심플화 · 캐시 즉시 갱신 -->
 <!-- 폰 홈 화면 설치(PWA) — 영업센터 앱과 별개로 설치된다 -->
-<link rel="manifest" href="./manifest.json?v=11" />
+<link rel="manifest" href="./manifest.json?v=12" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <meta name="application-name" content="배움누리 관제탑" />
@@ -299,8 +300,51 @@
     #visCard .c-name small{font-size:9.5px}
   }
 
-  /* ── 👥 실제 사람 실시간 활동 ─────────── */
-  #liveCard .c-name b,#liveCard .c-name small{word-break:keep-all}
+  /* ── 🧭 유입 경로 (?from=) ─────────── */
+  #fromCard .c-name b,#fromCard .c-name small{word-break:keep-all}
+  .from-list{padding:10px 12px 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .from-head,.fr-row{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr));gap:4px;align-items:center;min-width:0}
+  .from-head{padding:0 8px 1px;font-size:10px;font-weight:900;color:var(--ink2);letter-spacing:-.2px}
+  .from-head span{text-align:right}
+  .from-head span:first-child{text-align:left}
+  .fr-row{padding:8px;border:1.5px solid #eaf0f7;border-radius:12px;background:#fff;min-width:0}
+  .fr-tag{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+  .fr-tag .fr-ic{font-size:15px;line-height:1;flex:none}
+  .fr-tag b{font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.3px;overflow-wrap:anywhere;min-width:0}
+  .fr-tag code{font-size:9.5px;font-weight:800;color:#5b45b8;background:#f2f0ff;border:1px solid #ded8fa;border-radius:6px;padding:1px 5px;white-space:nowrap}
+  .fr-num{text-align:right;min-width:0}
+  .fr-num b{display:block;font-size:15px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.15}
+  .fr-num[data-zero="1"] b{color:#94a3b8}
+  .fr-num small{display:block;font-size:8.5px;font-weight:800;color:#8a99ad;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fr-empty{border:1.5px dashed var(--line);border-radius:12px;background:#fff;padding:14px 12px;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.6;word-break:keep-all}
+  .fr-zero{font-size:10px;font-weight:800;color:#8a99ad;line-height:1.55;padding:1px 4px 0;word-break:keep-all}
+  .fr-zero code{font-size:9.5px;font-weight:800;color:#55657c;background:var(--gray-bg);border:1px solid #dbe3ec;border-radius:6px;padding:1px 4px;white-space:nowrap}
+  .fr-recent{font-size:10px;font-weight:800;color:#5a6b82;line-height:1.55;padding:1px 4px 0;word-break:keep-all}
+  .fr-recent code{font-size:9.5px;font-weight:800;color:#047857;background:var(--green-bg);border:1px solid var(--green-line);border-radius:6px;padding:1px 4px;white-space:nowrap}
+  .from-note{font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.55;margin:9px 12px 0}
+  .from-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px}
+  .from-foot button{border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:900;font-size:11.5px;padding:8px 11px;cursor:pointer}
+  .from-foot span{font-size:10.5px;color:#94a3b8;font-weight:700}
+  @media(max-width:360px){
+    .fr-tag b{font-size:10.5px}
+    .fr-num b{font-size:13.5px}
+    .from-head{font-size:9px}
+  }
+  @media(max-width:300px){
+    .from-list{padding:9px 8px 0;gap:5px}
+    .fr-row{padding:7px 6px}
+    .fr-tag{gap:4px}
+    .fr-tag .fr-ic{font-size:13px}
+    .fr-tag b{font-size:10px}
+    .fr-num b{font-size:12.5px}
+    .fr-num small{font-size:7.5px}
+    .from-head{font-size:8.5px;padding:0 6px 1px}
+    #fromCard .c-head{gap:7px;padding:12px 10px}
+    #fromCard .c-name b{font-size:12.5px;letter-spacing:-.3px}
+    #fromCard .c-name small{font-size:9.5px}
+  }
+
+  /* ── 👥 실제 사람 실시간 활동 ─────────── */  #liveCard .c-name b,#liveCard .c-name small{word-break:keep-all}
   .live-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:11px 12px 4px;min-width:0}
   .lk{border:1.5px solid #eaf0f7;border-radius:13px;background:#fff;padding:10px 5px 8px;text-align:center;min-width:0}
   .lk b{display:block;font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
@@ -330,6 +374,7 @@
   .fe .eb[data-col="teal"]{background:#e6fbfa;color:#0e6e6b;border-color:#9fe3df}
   .fe .rt{flex:1;min-width:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px;font-weight:800}
   .fe .dv{flex:none;font-size:10px;color:#5a6b82;font-weight:800;white-space:nowrap}
+  .fe .fr{flex:none;font-size:9.5px;font-weight:900;color:#047857;background:var(--green-bg);border:1px solid var(--green-line);border-radius:6px;padding:2px 5px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
   .live-empty{border:1.5px dashed var(--line);border-radius:12px;background:#fff;padding:14px 12px;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.6;word-break:keep-all}
   .live-note{font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.55;margin:9px 12px 0}
   .live-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px}
@@ -346,6 +391,7 @@
     .fe{gap:4px;padding:6px 6px;font-size:10px}
     .fe .t{min-width:32px;font-size:9.5px}
     .fe .sb,.fe .eb{font-size:9px;padding:2px 4px}
+    .fe .fr{font-size:9px;padding:2px 4px;max-width:76px}
     .fe .dv{font-size:9px}
   }
 
@@ -606,6 +652,26 @@
       <div class="vis-foot">
         <button type="button" id="visRefresh">↻ 숫자 새로고침</button>
         <span id="visWhen">—</span>
+      </div>
+    </section>
+
+    <!-- 🧭 유입 경로 (?from=) — QR·링크에 붙인 꼬리표별 방문 세션·앱 설치 요약 -->
+    <section class="card froms" id="fromCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">🧭</span>
+        <div class="c-name">
+          <b>유입 경로 (?from=)</b>
+          <small>QR · 링크에 붙인 꼬리표별 방문 세션 · 앱 설치 — 6개 사이트</small>
+        </div>
+        <span class="pill" data-state="gray" id="fromPill">불러오는 중</span>
+      </div>
+      <div class="from-list" id="fromList">
+        <p class="snap-note" style="padding:4px 2px">유입 경로를 불러오고 있어요…</p>
+      </div>
+      <p class="from-note" id="fromNote">사이트 주소에 <b>?from=qr_yt</b> 처럼 꼬리표를 붙이면 그 방문·설치가 여기에 집계됩니다(브라우저에 90일 기억 · 로봇·QA 자동 제외)</p>
+      <div class="from-foot">
+        <button type="button" id="fromRefresh">↻ 숫자 새로고침</button>
+        <span id="fromWhen">—</span>
       </div>
     </section>
 
@@ -897,6 +963,7 @@
     issues: { loaded: false, runtime: [], reports: [], error: '' },
     installs: { loaded: false, total: 0, bySite: {}, byPlat: {}, last: 0, at: 0, error: '', capped: false },
     visits: { loaded: false, visitsOk: false, at: 0, bySite: {}, members: {}, error: '' },
+    sources: { loaded: false, at: 0, tags: {}, error: '' },  // 유입 경로 (?from=) 꼬리표별 방문·설치
     live: { loaded: false, at: 0, day: '', feed: [], feedErr: '', counts: {}, countsOk: true, error: '' },
     audit: null,      // question-audit.json (4대 사이트 문항 품질 검수)
     worlds3d: null,   // worlds-3d.json (3D 월드 5곳 통합 관리)
@@ -2230,6 +2297,7 @@
             today: visInt(f.today),
             todayDate: (f.todayDate && f.todayDate.stringValue) || '',
             total: visInt(f.total),
+            from: (f.from && f.from.stringValue) || '',
             updatedAt: Date.parse((f.updated_at && f.updated_at.timestampValue) || '') || 0
           };
         });
@@ -2332,6 +2400,150 @@
     }
   }
 
+  /* ── 🧭 유입 경로 (?from=) ──────────────────────────────────────
+     QR·링크 주소에 붙인 ?from= 꼬리표를 사이트들이 visit·activity·install 문서의 from 필드로 남긴다.
+     여기서는 꼬리표별로:
+       · 방문 세션 = live_activity 에서 from == tag 이고 event == 'visit' 인 문서 수 (세션당 1번)
+       · 앱 설치   = app_installs 에서 from == tag 인 문서 수 (기기당 1번)
+     를 집계 쿼리(count)로 센다. 알려진 꼬리표 + 최근 활동 피드·site_visits.from 에서 발견한 꼬리표를 함께 본다.
+     문서가 없으면 0 — 숫자를 지어내지 않는다. */
+  var FROM_TAGS = [
+    { id: 'qr_yt', label: '유튜브 QR', icon: '▶️' },
+    { id: 'qr_reels', label: '릴스 QR', icon: '🎬' },
+    { id: 'qr_tiktok', label: '틱톡 QR', icon: '🎵' },
+    { id: 'qr_fb', label: '페이스북 QR', icon: '📘' },
+    { id: 'qr_pdf', label: 'PDF QR', icon: '📄' },
+    { id: 'yt_shorts', label: '유튜브 쇼츠', icon: '📺' },
+    { id: 'ig_reels', label: '인스타 릴스', icon: '📸' },
+    { id: 'tt_bio', label: '틱톡 프로필', icon: '🔗' },
+    { id: 'share', label: '친구 공유', icon: '📤' },
+    { id: 'wadiz_qr', label: '와디즈 QR', icon: '💚' }
+  ];
+  var FROM_MAX_TAGS = 24;
+  function fromMeta(id) {
+    for (var i = 0; i < FROM_TAGS.length; i++) if (FROM_TAGS[i].id === id) return FROM_TAGS[i];
+    return { id: id, label: id, icon: '🧭' };
+  }
+  function fromTagList() {
+    var seen = {};
+    FROM_TAGS.forEach(function (t) { seen[t.id] = 1; });
+    ((state.live && state.live.feed) || []).forEach(function (e) { if (e && e.from) seen[e.from] = 1; });
+    var bySite = (state.visits && state.visits.bySite) || {};
+    Object.keys(bySite).forEach(function (id) { if (bySite[id] && bySite[id].from) seen[bySite[id].from] = 1; });
+    Object.keys((state.sources && state.sources.tags) || {}).forEach(function (t) { seen[t] = 1; });
+    return Object.keys(seen).slice(0, FROM_MAX_TAGS);
+  }
+  function fromCount(collection, tag, event) {
+    var filters = [
+      { fieldFilter: { field: { fieldPath: 'from' }, op: 'EQUAL', value: { stringValue: tag } } }
+    ];
+    if (event) filters.push({ fieldFilter: { field: { fieldPath: 'event' }, op: 'EQUAL', value: { stringValue: event } } });
+    var where = filters.length > 1 ? { compositeFilter: { op: 'AND', filters: filters } } : filters[0];
+    var body = {
+      structuredAggregationQuery: {
+        structuredQuery: { from: [{ collectionId: collection }], where: where },
+        aggregations: [{ alias: 'n', count: {} }]
+      }
+    };
+    return req(LIVE_BASE + ':runAggregationQuery?key=' + encodeURIComponent(FB.playon.key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      if (!r.res || !r.res.ok) return null;
+      return r.res.json().catch(function () { return null; }).then(function (rows) {
+        var row = Array.isArray(rows) ? rows[0] : null;
+        var af = row && row.result && row.result.aggregateFields;
+        if (!af || !af.n) return null;
+        var v = af.n.integerValue != null ? af.n.integerValue : af.n.doubleValue;
+        var n = Number(v);
+        return isFinite(n) ? n : null;
+      });
+    }, function () { return null; });
+  }
+  function loadFromSources() {
+    var tags = fromTagList();
+    var jobs = [];
+    tags.forEach(function (tag) {
+      jobs.push(fromCount(LIVE_COLLECTION, tag, 'visit').then(function (n) { return { tag: tag, kind: 'visits', n: n }; }));
+      jobs.push(fromCount('app_installs', tag, '').then(function (n) { return { tag: tag, kind: 'installs', n: n }; }));
+    });
+    return Promise.all(jobs).then(function (arr) {
+      var out = {}, anyOk = false, anyErr = false;
+      arr.forEach(function (x) {
+        if (!out[x.tag]) out[x.tag] = { visits: null, installs: null };
+        out[x.tag][x.kind] = x.n;
+        if (x.n === null) anyErr = true; else anyOk = true;
+      });
+      state.sources = { loaded: true, at: Date.now(), tags: out, error: (anyErr && !anyOk) ? '유입 경로를 읽지 못했습니다' : '' };
+      renderFromSources();
+      return state.sources;
+    }, function (e) {
+      state.sources = { loaded: true, at: Date.now(), tags: {}, error: String((e && e.message) || e) };
+      renderFromSources();
+      return state.sources;
+    });
+  }
+  function renderFromSources() {
+    var st = state.sources || {}, pill = $('fromPill'), box = $('fromList'), whenEl = $('fromWhen');
+    if (!pill || !box) return;
+    if (!st.loaded) {
+      pill.setAttribute('data-state', st.error ? 'red' : 'gray');
+      pill.textContent = st.error ? '읽지 못함' : '불러오는 중';
+      return;
+    }
+    if (st.error) {
+      pill.setAttribute('data-state', 'red');
+      pill.textContent = '읽지 못함';
+      box.innerHTML = '<div class="fr-empty">유입 경로 집계를 읽지 못했어요.<br/>' + esc(st.error) + '</div>';
+      if (whenEl) whenEl.textContent = '오류: ' + esc(st.error);
+      return;
+    }
+    var tags = Object.keys(st.tags || {});
+    var rows = [];
+    var sumVisits = 0, sumInstalls = 0;
+    tags.forEach(function (tag) {
+      var c = st.tags[tag] || {};
+      var v = Number(c.visits) || 0;
+      var ins = Number(c.installs) || 0;
+      sumVisits += v;
+      sumInstalls += ins;
+      if (v > 0 || ins > 0) rows.push({ tag: tag, visits: v, installs: ins, hasVisit: c.visits != null, hasInstall: c.installs != null });
+    });
+    rows.sort(function (a, b) { return (b.visits + b.installs) - (a.visits + a.installs) || (a.tag < b.tag ? -1 : 1); });
+    var h = '';
+    if (rows.length) {
+      h += '<div class="from-head"><span>유입 꼬리표</span><span>방문 세션</span><span>앱 설치</span></div>';
+      rows.forEach(function (r) {
+        var m = fromMeta(r.tag);
+        h += '<div class="fr-row" data-tag="' + esc(r.tag) + '">' +
+          '<div class="fr-tag"><span class="fr-ic" aria-hidden="true">' + m.icon + '</span><b>' + esc(m.label) + '</b><code>' + esc(r.tag) + '</code></div>' +
+          '<div class="fr-num"' + (r.visits ? '' : ' data-zero="1"') + '><b>' + (r.hasVisit ? instNum(r.visits) : '—') + '</b><small>방문 세션</small></div>' +
+          '<div class="fr-num"' + (r.installs ? '' : ' data-zero="1"') + '><b>' + (r.hasInstall ? instNum(r.installs) : '—') + '</b><small>앱 설치</small></div>' +
+          '</div>';
+      });
+    } else {
+      h += '<div class="fr-empty">아직 <b>?from=</b> 꼬리표로 들어온 방문이 없어요.<br/>QR·링크 뒤에 <b>?from=qr_yt</b> 처럼 붙이면 여기에 바로 집계됩니다.</div>';
+    }
+    var zero = tags.filter(function (t) { var c = st.tags[t] || {}; return !(Number(c.visits) || 0) && !(Number(c.installs) || 0); }).map(function (t) { return '<code>' + esc(t) + '</code>'; });
+    if (rows.length && zero.length) h += '<div class="fr-zero">아직 0건인 꼬리표: ' + zero.join(' ') + '</div>';
+    var bySite = (state.visits && state.visits.bySite) || {};
+    var recent = [];
+    VIS_SITES.forEach(function (s) {
+      var f = bySite[s.id] && bySite[s.id].from;
+      if (f) recent.push(s.icon + ' ' + esc(s.label) + ' <code>' + esc(f) + '</code>');
+    });
+    if (recent.length) h += '<div class="fr-recent">최근 유입(site_visits): ' + recent.join(' · ') + '</div>';
+    box.innerHTML = h;
+    var total = sumVisits + sumInstalls;
+    if (total > 0) {
+      pill.setAttribute('data-state', 'green');
+      pill.textContent = '방문 ' + instNum(sumVisits) + ' · 설치 ' + instNum(sumInstalls);
+    } else {
+      pill.setAttribute('data-state', 'gray');
+      pill.textContent = '아직 0건';
+    }
+    if (whenEl) whenEl.textContent = st.at ? ('마지막 확인 ' + hhmmss(new Date(st.at))) : '';
+  }
+
   /* ── 👥 실제 사람 실시간 활동 (Firestore playon-academy · live_activity) ────────
      5개 사이트가 게임 시작·완주·로그인/설치 클릭마다 남기는 익명 활동 문서 1건을 읽는다.
      · 개인정보 0 — 무작위 익명 세션 ID + 기기 구분(mobile/desktop)만 있다.
@@ -2393,7 +2605,7 @@
         feed.push({
           id: String(d.name || '').split('/').pop(),
           site: liveStr(f.site), event: liveStr(f.event), route: liveStr(f.route),
-          device: liveStr(f.device), day: liveStr(f.day),
+          device: liveStr(f.device), day: liveStr(f.day), from: liveStr(f.from),
           ts: Date.parse((f.ts && f.ts.timestampValue) || d.createTime || '') || 0
         });
       });
@@ -2516,6 +2728,7 @@
           '<span class="t">' + esc(liveAgo(e.ts)) + '</span>' +
           '<span class="sb">' + sm.icon + ' ' + esc(sm.label) + '</span>' +
           '<span class="eb" data-col="' + em.col + '">' + em.icon + ' ' + esc(em.label) + '</span>' +
+          (e.from ? '<span class="fr" title="유입 경로 (?from=)">🧭 ' + esc(e.from) + '</span>' : '') +
           '<span class="rt" title="' + esc(e.route) + '">' + esc(e.route || '/') + '</span>' +
           '<span class="dv">' + dev + '</span></div>';
       });
@@ -2783,6 +2996,7 @@
   $('installBtnTop').addEventListener('click', handleInstallClick);
   if ($('instRefresh')) $('instRefresh').addEventListener('click', function () { loadInstalls().then(function () { toast('📲 설치 숫자를 새로 읽었습니다.'); }); });
   if ($('visRefresh')) $('visRefresh').addEventListener('click', function () { loadVisits().then(function () { toast('📊 방문자·가입자 숫자를 새로 읽었습니다.'); }); });
+  if ($('fromRefresh')) $('fromRefresh').addEventListener('click', function () { loadFromSources().then(function () { toast('🧭 유입 경로 숫자를 새로 읽었습니다.'); }); });
   if ($('liveRefresh')) $('liveRefresh').addEventListener('click', function () { loadLiveActivity(true).then(function () { toast('👥 실제 사람 활동을 새로 읽었습니다.'); }); });
   $('ihOk').addEventListener('click', closeInstallHelp);
   $('ihBack').addEventListener('click', closeInstallHelp);
@@ -2809,6 +3023,8 @@
   } catch (e) {}
   // 로봇 결과·사용자 오류를 먼저 읽어 두고, 스냅샷 → 실시간 점검 순서로 진행한다.
   Promise.all([loadPlayRobot(), loadFullQa(), loadIssues(), loadInstalls(), loadVisits(), loadAudit(), loadWorlds3d(), loadLiveActivity(true)]).then(function () {
+    return loadFromSources();
+  }).then(function () {
     return loadSnapshot();
   }).then(function () {
     return runAll();
@@ -2823,6 +3039,7 @@
     loadInstalls();
     loadVisits();
     loadWorlds3d();
+    loadFromSources();
   }, 90 * 1000);
 
   // 👥 실제 사람 실시간 활동 — 화면을 보고 있을 때만 15초마다 새 활동 · 숫자 집계는 45초마다
