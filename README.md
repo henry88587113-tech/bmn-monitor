@@ -211,6 +211,20 @@ WORLDS_3D_OUT="$TMP/worlds-3d.json" "$NODE" robot/qa-3d-worlds.mjs > "$TMP/.qa-3
 git add worlds-3d.json
 ```
 
+## 📊 「한영 입트임」(drive_tikitaka) 방문·설치 카운터 추가 (2026-12-22 · `bmn-monitor-v11`)
+
+운전 티키타카 앱이 이름을 **「한영 입트임」**(`drive-tikitaka` 저장소)으로 바꾸면서, 관제탑의 **📲 앱 설치(다운로드) 현황**·**📊 방문자 · 가입자 현황** 카드에 6번째 사이트로 넣었습니다. 사이트 키(`id`)는 `drive_tikitaka` 그대로입니다.
+
+| 무엇 | 어디 | 방식 |
+| --- | --- | --- |
+| 방문 | Firestore `playon-academy` → `site_visits/drive_tikitaka` (`today`·`todayDate`·`total`) | 같은 기기 하루 1회 · 문서가 아직 없으면 0명 |
+| 설치 | 같은 프로젝트 → `app_stats/drive_tikitaka` (`count`·`android`·`ios`·`desktop`) | `app_installs/{site}_{device_id}` 와 한 커밋에서 +1 |
+| 가입자 | 없음(비로그인 핸즈프리 PWA) | `—` · 비로그인 체험 |
+| 실시간 활동 | `live_activity` (이벤트 `visit`·`start_click`·`install_click`·`share_click`·`leave`) | 실시간 활동 표(입장→시작→완주→전환)에는 넣지 않고 **최근 활동 피드에만** 표시 |
+
+- 설치는 「앱 설치 현황」 6개 사이트 합계에 포함됩니다. 기존 5대 사이트의 실시간 점검 카드·신호등 집계는 그대로입니다.
+- 모바일 설치는 6개 타일 **3+3** 배치, 데스크톱은 6칸 한 줄입니다.
+
 ## 구성
 
 | 파일 | 역할 |
