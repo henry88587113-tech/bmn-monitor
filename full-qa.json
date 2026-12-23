@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-23T06:07:50.917+09:00",
-  "checked_at_label": "12-23 06:07",
+  "checked_at": "2026-12-24T06:05:24.214+09:00",
+  "checked_at_label": "12-24 06:05",
   "questions": {
     "state": "green",
     "sites_total": 4,
@@ -13,7 +13,7 @@
         "id": "battlelingo",
         "label": "배틀링고",
         "repo": "battlelingo-app",
-        "commit": "55426e2",
+        "commit": "de5bbab",
         "state": "green",
         "questions": 1104,
         "problems": 0,
@@ -24,14 +24,14 @@
           "영어 ENGLISH_BANK": 392,
           "영어 초보자 ENGLISH_BEGINNER_BANK": 300
         },
-        "ms": 5450,
+        "ms": 5433,
         "error": ""
       },
       {
         "id": "younggo",
         "label": "영고",
         "repo": "speak-young-go",
-        "commit": "85015bb",
+        "commit": "37d9513",
         "state": "green",
         "questions": 531,
         "problems": 0,
@@ -43,14 +43,14 @@
           "빈칸": 39,
           "패턴": 6
         },
-        "ms": 2209,
+        "ms": 2336,
         "error": ""
       },
       {
         "id": "malmun",
         "label": "말문클릭",
         "repo": "korean-click-flow",
-        "commit": "7758a1c",
+        "commit": "10a0649",
         "state": "green",
         "questions": 1232,
         "problems": 0,
@@ -73,7 +73,7 @@
           "그림 문장": 32,
           "그림 객관식": 24
         },
-        "ms": 2992,
+        "ms": 9223,
         "error": ""
       },
       {
@@ -90,119 +90,52 @@
           "방탈출 풀(4코스)": 328,
           "방탈출 미션": 80
         },
-        "ms": 5184,
+        "ms": 11152,
         "error": ""
       }
     ],
-    "ms": 15839,
+    "ms": 28147,
     "note": "4개 사이트 공개 저장소의 문제은행을 매일 1회 전수 검사합니다(빈 보기·빈 정답·보기 중복·정답-보기 일치·말투 혼용 등). 문제가 1건이라도 있으면 🔴 로 바뀝니다."
   },
-  "state": "green",
-  "red": 0,
+  "state": "red",
+  "red": 2,
   "amber": 0,
   "note": "매일 1회 4개 사이트 전 문항 검수 + 방탈출 1:1/2:2/3:3 실전 모드 + 일반 학습 게임 1회 풀이 결과입니다. 실패가 1건이라도 있으면 관제탑이 🔴 로 바뀝니다.",
   "modes": {
-    "state": "green",
+    "state": "red",
     "items_total": 6,
-    "red": 0,
+    "red": 2,
     "amber": 0,
-    "green": 6,
+    "green": 4,
     "items": [
       {
         "id": "bl-solo",
         "label": "배틀링고 방탈출 개인전(1:1)",
         "kind": "escape-mode",
-        "code": "F3MPY9",
+        "code": "",
         "cleaned": true,
-        "state": "green",
-        "ms": 38445,
-        "total": 14,
-        "passed": 14,
-        "failed": 0,
-        "failures": [],
-        "cases": [
-          {
-            "name": "방탈출 입구 화면 열림",
-            "ok": true,
-            "detail": "8006ms",
-            "state": "pass"
-          },
-          {
-            "name": "방 만들기·대기실 입장",
-            "ok": true,
-            "detail": "방 코드 F3MPY9",
-            "state": "pass"
-          },
-          {
-            "name": "모드·정원 설정",
-            "ok": true,
-            "detail": "teamMode=solo teamSize=0 maxPlayers=8 (기대 solo/0/8)",
-            "state": "pass"
-          },
-          {
-            "name": "25문항 구성",
-            "ok": true,
-            "detail": "문항 25개",
-            "state": "pass"
-          },
-          {
-            "name": "대기실 화면 표시",
-            "ok": true,
-            "detail": "정원 표시 \"1/8명\"",
-            "state": "pass"
-          },
-          {
-            "name": "참가자 입장",
-            "ok": true,
-            "detail": "2명 (qa-bl-solo-2, qa-bl-solo-1)",
-            "state": "pass"
-          },
-          {
-            "name": "개인전(팀 없음)",
-            "ok": true,
-            "detail": "2명 · 팀 배정 없음",
-            "state": "pass"
-          },
+        "state": "red",
+        "ms": 31865,
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "failures": [
           {
             "name": "로그인(검수 계정)",
-            "ok": true,
-            "detail": "호스트 qa-bl-solo-1@test.battlelingo.app · 참가자 1명",
-            "state": "pass"
-          },
+            "detail": "호스트 qa-bl-solo-1@test.battlelingo.app 로그인 실패"
+          }
+        ],
+        "cases": [
           {
-            "name": "시작 버튼 활성",
-            "ok": true,
-            "detail": "모든 참가자 입장 후 시작 가능",
-            "state": "pass"
-          },
-          {
-            "name": "시작 신호(카운트다운)",
-            "ok": true,
-            "detail": "status=countdown · 출발 2.6초 후",
-            "state": "pass"
-          },
-          {
-            "name": "게임 화면(출발)",
-            "ok": true,
-            "detail": "status=live · 게임 화면 표시됨",
-            "state": "pass"
-          },
-          {
-            "name": "중계 화면 연결",
-            "ok": true,
-            "detail": "중계 화면에 방 F3MPY9·선수 표시",
-            "state": "pass"
-          },
-          {
-            "name": "페이지 오류 0건",
-            "ok": true,
-            "detail": "",
-            "state": "pass"
+            "name": "로그인(검수 계정)",
+            "ok": false,
+            "detail": "호스트 qa-bl-solo-1@test.battlelingo.app 로그인 실패",
+            "state": "fail"
           },
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 F3MPY9 · 문서 18개 삭제",
+            "detail": "만들어진 방 없음",
             "state": "pass"
           }
         ]
@@ -211,10 +144,10 @@
         "id": "bl-2v2",
         "label": "배틀링고 방탈출 2:2 팀전",
         "kind": "escape-mode",
-        "code": "M33EVM",
+        "code": "CRX24E",
         "cleaned": true,
         "state": "green",
-        "ms": 68708,
+        "ms": 58821,
         "total": 16,
         "passed": 16,
         "failed": 0,
@@ -223,13 +156,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "7996ms",
+            "detail": "7109ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 M33EVM",
+            "detail": "방 코드 CRX24E",
             "state": "pass"
           },
           {
@@ -289,117 +222,6 @@
           {
             "name": "시작 신호(카운트다운)",
             "ok": true,
-            "detail": "status=countdown · 출발 2.4초 후",
-            "state": "pass"
-          },
-          {
-            "name": "게임 화면(출발)",
-            "ok": true,
-            "detail": "status=live · 게임 화면 표시됨",
-            "state": "pass"
-          },
-          {
-            "name": "중계 화면 연결",
-            "ok": true,
-            "detail": "중계 화면에 방 M33EVM·선수 표시",
-            "state": "pass"
-          },
-          {
-            "name": "페이지 오류 0건",
-            "ok": true,
-            "detail": "",
-            "state": "pass"
-          },
-          {
-            "name": "테스트 방 즉시 삭제",
-            "ok": true,
-            "detail": "방 M33EVM · 문서 20개 삭제",
-            "state": "pass"
-          }
-        ]
-      },
-      {
-        "id": "bl-3v3",
-        "label": "배틀링고 방탈출 3:3 팀전",
-        "kind": "escape-mode",
-        "code": "SMU53P",
-        "cleaned": true,
-        "state": "green",
-        "ms": 91277,
-        "total": 16,
-        "passed": 16,
-        "failed": 0,
-        "failures": [],
-        "cases": [
-          {
-            "name": "방탈출 입구 화면 열림",
-            "ok": true,
-            "detail": "12761ms",
-            "state": "pass"
-          },
-          {
-            "name": "방 만들기·대기실 입장",
-            "ok": true,
-            "detail": "방 코드 SMU53P",
-            "state": "pass"
-          },
-          {
-            "name": "모드·정원 설정",
-            "ok": true,
-            "detail": "teamMode=team3v3 teamSize=3 maxPlayers=6 (기대 team3v3/3/6)",
-            "state": "pass"
-          },
-          {
-            "name": "25문항 구성",
-            "ok": true,
-            "detail": "문항 25개",
-            "state": "pass"
-          },
-          {
-            "name": "대기실 화면 표시",
-            "ok": true,
-            "detail": "정원 표시 \"1/6명\"",
-            "state": "pass"
-          },
-          {
-            "name": "시작 가드(한 팀 빈 상태)",
-            "ok": true,
-            "detail": "차단됨 — ⚠ 레드 팀에 선수가 없습니다 · 두 팀 모두 최소 1명이 필요합니다 (지금 🔵 1 · 🔴 0)",
-            "state": "pass"
-          },
-          {
-            "name": "참가자 입장",
-            "ok": true,
-            "detail": "6명 (qa-bl-3v3-6, qa-bl-3v3-1, qa-bl-3v3-3, qa-bl-3v3-4, qa-bl-3v3-2, qa-bl-3v3-5)",
-            "state": "pass"
-          },
-          {
-            "name": "팀 분배",
-            "ok": true,
-            "detail": "블루 3/3 · 레드 3/3",
-            "state": "pass"
-          },
-          {
-            "name": "정원 초과 입장 차단",
-            "ok": true,
-            "detail": "\"가득 찼습니다(정원 6명)\" · 인원 6/6",
-            "state": "pass"
-          },
-          {
-            "name": "로그인(검수 계정)",
-            "ok": true,
-            "detail": "호스트 qa-bl-3v3-1@test.battlelingo.app · 참가자 5명 · 정원초과 1명",
-            "state": "pass"
-          },
-          {
-            "name": "시작 버튼 활성",
-            "ok": true,
-            "detail": "모든 참가자 입장 후 시작 가능",
-            "state": "pass"
-          },
-          {
-            "name": "시작 신호(카운트다운)",
-            "ok": true,
             "detail": "status=countdown · 출발 2.6초 후",
             "state": "pass"
           },
@@ -412,7 +234,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 SMU53P·선수 표시",
+            "detail": "중계 화면에 방 CRX24E·선수 표시",
             "state": "pass"
           },
           {
@@ -424,7 +246,39 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 SMU53P · 문서 22개 삭제",
+            "detail": "방 CRX24E · 문서 20개 삭제",
+            "state": "pass"
+          }
+        ]
+      },
+      {
+        "id": "bl-3v3",
+        "label": "배틀링고 방탈출 3:3 팀전",
+        "kind": "escape-mode",
+        "code": "",
+        "cleaned": true,
+        "state": "red",
+        "ms": 32501,
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "failures": [
+          {
+            "name": "로그인(검수 계정)",
+            "detail": "호스트 qa-bl-3v3-1@test.battlelingo.app 로그인 실패"
+          }
+        ],
+        "cases": [
+          {
+            "name": "로그인(검수 계정)",
+            "ok": false,
+            "detail": "호스트 qa-bl-3v3-1@test.battlelingo.app 로그인 실패",
+            "state": "fail"
+          },
+          {
+            "name": "테스트 방 즉시 삭제",
+            "ok": true,
+            "detail": "만들어진 방 없음",
             "state": "pass"
           }
         ]
@@ -434,7 +288,7 @@
         "label": "영고 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 5463,
+        "ms": 5118,
         "total": 4,
         "passed": 4,
         "failed": 0,
@@ -449,7 +303,7 @@
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 후 피드백: 아쉬워요! 정답은 \"am\" I am a student.",
+            "detail": "선택 후 피드백: 아쉬워요! 정답은 \"are\" We are happy today.",
             "state": "pass"
           },
           {
@@ -471,7 +325,7 @@
         "label": "말문클릭 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 1832,
+        "ms": 1957,
         "total": 4,
         "passed": 4,
         "failed": 0,
@@ -508,7 +362,7 @@
         "label": "플레이온 일반 학습 게임(공개 체험 GAME-003)",
         "kind": "game",
         "state": "green",
-        "ms": 21180,
+        "ms": 19917,
         "total": 5,
         "passed": 5,
         "failed": 0,
@@ -523,13 +377,13 @@
           {
             "name": "첫 문제 표시",
             "ok": true,
-            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 The game because of the rain. A",
+            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 Neither the teacher nor the stu",
             "state": "pass"
           },
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 \"A cancels\" → 오답 피드백",
+            "detail": "선택 \"A is\" → 오답 피드백",
             "state": "pass"
           },
           {
@@ -547,7 +401,7 @@
         ]
       }
     ],
-    "ms": 92224,
+    "ms": 58902,
     "note": "매일 1회 배틀링고 방탈출 1:1/2:2/3:3 실전 방(정원·팀 분배·시작 가드·중계, 테스트 방 즉시 삭제)과 영고·말문클릭·플레이온 일반 학습 게임 1회 풀이 결과입니다."
   }
 }

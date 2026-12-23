@@ -1,19 +1,19 @@
 {
-  "checked_at": "2026-12-23T06:06:17.696+09:00",
-  "checked_at_label": "12-23 06:06",
+  "checked_at": "2026-12-24T06:04:25.107+09:00",
+  "checked_at_label": "12-24 06:04",
   "total": 90,
   "sites_total": 4,
-  "failed": 0,
-  "red": 0,
+  "failed": 2,
+  "red": 1,
   "amber": 0,
-  "green": 4,
+  "green": 3,
   "sites": [
     {
       "id": "younggo",
       "label": "영고 방탈출",
       "url": "https://henry88587113-tech.github.io/speak-young-go/#/escape",
       "state": "green",
-      "ms": 12076,
+      "ms": 10294,
       "total": 22,
       "passed": 22,
       "failed": 0,
@@ -23,7 +23,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "2013ms",
+          "detail": "1761ms",
           "state": "pass"
         },
         {
@@ -47,13 +47,13 @@
         {
           "name": "첫 문 출발 바로 옆 아님",
           "ok": true,
-          "detail": "첫 문 d1 (2,6) — 출발 (0,0)에서 실제 10칸 · 맨해튼 8",
+          "detail": "첫 문 d1 (1,3) — 출발 (0,0)에서 실제 4칸 · 맨해튼 4",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (0, 4)",
+          "detail": "4칸 이동 · 위치 (1, 2)",
           "state": "pass"
         },
         {
@@ -89,13 +89,13 @@
         {
           "name": "오답 후 1.5초 잠금 해제",
           "ok": true,
-          "detail": "[확인]을 누른 뒤 0.26초 만에 창이 닫힘(잠금 해제)",
+          "detail": "[확인]을 누른 뒤 0.22초 만에 창이 닫힘(잠금 해제)",
           "state": "pass"
         },
         {
           "name": "잠금 해제 후 재도전",
           "ok": true,
-          "detail": "잠금 해제 뒤 1.7초에 같은 문 문제가 다시 열림(문제 e2-g03 · 같은 문제)",
+          "detail": "잠금 해제 뒤 1.6초에 같은 문 문제가 다시 열림(문제 e2-c03 · 같은 문제)",
           "state": "pass"
         },
         {
@@ -131,19 +131,19 @@
         {
           "name": "로그인 안쪽 마이페이지",
           "ok": true,
-          "detail": "2146ms · \"이하늘님, 안녕하세요! 👋\"",
+          "detail": "2069ms · \"이하늘님, 안녕하세요! 👋\"",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 학습 이력",
           "ok": true,
-          "detail": "95ms · 내 학습 성적표",
+          "detail": "72ms · 내 학습 성적표",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 오답노트(망각곡선)",
           "ok": true,
-          "detail": "44ms · \"오답노트\"",
+          "detail": "51ms · \"오답노트\"",
           "state": "pass"
         },
         {
@@ -159,7 +159,7 @@
       "label": "말문클릭 방탈출",
       "url": "https://henry88587113-tech.github.io/korean-click-flow/#/escape",
       "state": "green",
-      "ms": 13447,
+      "ms": 13312,
       "total": 22,
       "passed": 22,
       "failed": 0,
@@ -169,7 +169,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "2555ms",
+          "detail": "2917ms",
           "state": "pass"
         },
         {
@@ -193,13 +193,13 @@
         {
           "name": "첫 문 출발 바로 옆 아님",
           "ok": true,
-          "detail": "첫 문 d1 (3,0) — 출발 (0,0)에서 실제 3칸 · 맨해튼 3",
+          "detail": "첫 문 d1 (2,0) — 출발 (0,0)에서 실제 4칸 · 맨해튼 2",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "3칸 이동 · 위치 (2, 0)",
+          "detail": "4칸 이동 · 위치 (2, 1)",
           "state": "pass"
         },
         {
@@ -235,13 +235,13 @@
         {
           "name": "오답 후 1.5초 잠금 해제",
           "ok": true,
-          "detail": "[확인]을 누른 뒤 0.26초 만에 창이 닫힘(잠금 해제)",
+          "detail": "[확인]을 누른 뒤 0.17초 만에 창이 닫힘(잠금 해제)",
           "state": "pass"
         },
         {
           "name": "잠금 해제 후 재도전",
           "ok": true,
-          "detail": "잠금 해제 뒤 1.7초에 같은 문 문제가 다시 열림(문제 l001 · 같은 문제)",
+          "detail": "잠금 해제 뒤 1.6초에 같은 문 문제가 다시 열림(문제 v050 · 같은 문제)",
           "state": "pass"
         },
         {
@@ -277,19 +277,19 @@
         {
           "name": "로그인 안쪽 로그인(QA 계정)",
           "ok": true,
-          "detail": "1828ms · admin@malmunclick.com",
+          "detail": "1557ms · admin@malmunclick.com",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 마이페이지·학습 이력",
           "ok": true,
-          "detail": "2088ms · 나의 학습(admin@malmunclick.com)",
+          "detail": "2436ms · 나의 학습(admin@malmunclick.com)",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 오답노트(망각곡선)",
           "ok": true,
-          "detail": "250ms · 내 오답노트",
+          "detail": "308ms · 내 오답노트",
           "state": "pass"
         },
         {
@@ -305,7 +305,7 @@
       "label": "플레이온 방탈출",
       "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
       "state": "green",
-      "ms": 18444,
+      "ms": 15840,
       "total": 21,
       "passed": 21,
       "failed": 0,
@@ -315,7 +315,7 @@
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1931ms",
+          "detail": "1691ms",
           "state": "pass"
         },
         {
@@ -339,13 +339,13 @@
         {
           "name": "첫 문 출발 바로 옆 아님",
           "ok": true,
-          "detail": "첫 문 d1 (4,4) — 출발 (0,0)에서 실제 14칸 · 맨해튼 8",
+          "detail": "첫 문 d1 (1,0) — 출발 (0,0)에서 실제 7칸 · 맨해튼 1 (좌표 맨해튼 1이지만 벽으로 막힌 길목이라 1칸에 못 감)",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (2, 0)",
+          "detail": "6칸 이동 · 위치 (1, 1)",
           "state": "pass"
         },
         {
@@ -381,13 +381,13 @@
         {
           "name": "오답 후 1.5초 잠금 해제",
           "ok": true,
-          "detail": "[확인]을 누른 뒤 0.25초 만에 창이 닫힘(잠금 해제)",
+          "detail": "[확인]을 누른 뒤 0.21초 만에 창이 닫힘(잠금 해제)",
           "state": "pass"
         },
         {
           "name": "잠금 해제 후 재도전",
           "ok": true,
-          "detail": "잠금 해제 뒤 1.7초에 같은 문 문제가 다시 열림(문제 qb_elementary_007_12 · 새 문제)",
+          "detail": "잠금 해제 뒤 1.6초에 같은 문 문제가 다시 열림(문제 qb_elementary_006_24 · 새 문제)",
           "state": "pass"
         },
         {
@@ -417,19 +417,19 @@
         {
           "name": "로그인 안쪽 플레이온 학원 포털",
           "ok": true,
-          "detail": "3913ms · 에이스 영어학원 Dashboard(원장)",
+          "detail": "3376ms · 에이스 영어학원 Dashboard(원장)",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 플레이온 학생 오답노트",
           "ok": true,
-          "detail": "44ms · 학생 오답노트",
+          "detail": "34ms · 학생 오답노트",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 학생 학습 이력",
           "ok": true,
-          "detail": "4426ms · \"학습 이력\"",
+          "detail": "4435ms · \"학습 이력\"",
           "state": "pass"
         },
         {
@@ -444,18 +444,27 @@
       "id": "battlelingo",
       "label": "배틀링고 방탈출",
       "url": "https://henry88587113-tech.github.io/battlelingo-app/escape/practice?e2e=1",
-      "state": "green",
-      "ms": 37813,
+      "state": "red",
+      "ms": 33774,
       "total": 25,
-      "passed": 25,
-      "failed": 0,
+      "passed": 23,
+      "failed": 2,
       "skipped": 0,
-      "failures": [],
+      "failures": [
+        {
+          "name": "콘솔 에러 0건",
+          "detail": "Failed to load resource: the server responded with a status of 404 () | Failed to load resource: the server responded with a status of 404 ()"
+        },
+        {
+          "name": "공개 화면 battlelingo.com/1219",
+          "detail": "404 · 3명만 모이면 출전! · 배틀링고 3:3 영어 배틀 대"
+        }
+      ],
       "cases": [
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "2686ms",
+          "detail": "2453ms",
           "state": "pass"
         },
         {
@@ -473,19 +482,19 @@
         {
           "name": "미로 생성",
           "ok": true,
-          "detail": "미로 서명 1835자",
+          "detail": "미로 서명 1834자",
           "state": "pass"
         },
         {
           "name": "첫 문 출발 바로 옆 아님",
           "ok": true,
-          "detail": "첫 문 D01 (12,1) — 출발 (1,1)에서 실제 11칸 · 맨해튼 11",
+          "detail": "첫 문 D01 (1,3) — 출발 (1,1)에서 실제 6칸 · 맨해튼 2",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "6칸 이동 · 위치 (7, 1)",
+          "detail": "6칸 이동 · 위치 (2, 3)",
           "state": "pass"
         },
         {
@@ -515,7 +524,7 @@
         {
           "name": "오답 후 1.5초 잠금 해제",
           "ok": true,
-          "detail": "오답 해설을 [확인] 전까지 유지(유지됨) · [확인] 뒤 0.16초 만에 창이 닫힘(잠금 해제)",
+          "detail": "오답 해설을 [확인] 전까지 유지(유지됨) · [확인] 뒤 0.13초 만에 창이 닫힘(잠금 해제)",
           "state": "pass"
         },
         {
@@ -550,9 +559,9 @@
         },
         {
           "name": "콘솔 에러 0건",
-          "ok": true,
-          "detail": "",
-          "state": "pass"
+          "ok": false,
+          "detail": "Failed to load resource: the server responded with a status of 404 () | Failed to load resource: the server responded with a status of 404 ()",
+          "state": "fail"
         },
         {
           "name": "공개 화면 henry88587113-tech.github.io/battlelingo-app/",
@@ -568,14 +577,14 @@
         },
         {
           "name": "공개 화면 battlelingo.com/1219",
-          "ok": true,
-          "detail": "200 · 3명만 모이면 출전! · 배틀링고 3:3 영어 배틀 대",
-          "state": "pass"
+          "ok": false,
+          "detail": "404 · 3명만 모이면 출전! · 배틀링고 3:3 영어 배틀 대",
+          "state": "fail"
         },
         {
           "name": "버그 신고 버튼",
           "ok": true,
-          "detail": "1/3개 화면에 🐛 버그 신고 버튼",
+          "detail": "3/3개 화면에 🐛 버그 신고 버튼",
           "state": "pass"
         },
         {
@@ -587,13 +596,13 @@
         {
           "name": "로그인 안쪽 로그인(QA 계정)",
           "ok": true,
-          "detail": "4701ms · admin@battlelingo.app",
+          "detail": "3307ms · admin@battlelingo.app",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 마이페이지·게임 이력",
           "ok": true,
-          "detail": "3116ms · 마이페이지(운영진 · 최근 경기/최고 기록)",
+          "detail": "3142ms · 마이페이지(운영진 · 최근 경기/최고 기록)",
           "state": "pass"
         },
         {
