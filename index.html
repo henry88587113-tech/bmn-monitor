@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v13" />
+<meta name="monitor-version" content="bmn-monitor-v14" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v14 (2026-12-24): 🚨 사용자 실시간 막힘(로그인·게임·저장 실패) 카드 — runtime_errors category:'user_block' 전용 요약 · 단순 사용자 취소/입력 오류는 노란 참고/접힘으로 분리 -->
 <!-- bmn-monitor-v13 (2026-12-24): 🧭 유입 경로 꼬리표에 와디즈 베타(wadiz_beta)·교실/학원(classroom) 추가 — 12/23 실측 4·3방문이 카드에 안 보이던 것 -->
 <!-- bmn-monitor-v12 (2026-12-22): 🧭 유입 경로 (?from=) 카드 — QR·링크 꼬리표별 방문 세션·앱 설치 집계(live_activity·app_installs) + 최근 유입(site_visits.from) · 최근 활동 피드에 🧭 from 칩 -->
 <!-- bmn-monitor-v11 (2026-12-22): 📊 「한영 입트임」(drive_tikitaka) 방문·설치 카운터 추가 — 방문자·가입자 현황 6개 사이트 + 앱 설치 현황 6번째 칸(🚗) · 문서가 아직 없으면 0명/0설치 · 실시간 활동 표에는 넣지 않음(이벤트 모양이 달라 최근 활동 피드에만 노출) -->
@@ -528,6 +529,34 @@
   .more{width:100%;border:1.5px dashed var(--line);background:#fff;color:var(--ink2);border-radius:12px;padding:12px;font-size:12.5px;font-weight:900;margin:2px 0 10px;cursor:pointer}
   .aq-empty{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px 14px;text-align:center;font-size:12.5px;font-weight:800;color:var(--ink2);line-height:1.6}
 
+  /* ── 🚨 사용자 실시간 막힘 (로그인·게임·저장 실패) ─────────── */
+  #ublockCard .c-name b,#ublockCard .c-name small{word-break:keep-all}
+  #ublockCard[data-state="red"]{border-color:var(--red-line);background:linear-gradient(180deg,#fff8fa,#fff)}
+  .ub-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-width:0}
+  .ub-list li{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1.5px solid var(--red-line);background:var(--red-bg);border-radius:12px;min-width:0;flex-wrap:wrap}
+  .ub-list li.info{border-color:var(--amber-line);background:var(--amber-bg)}
+  .ub-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11.5px;font-weight:800;color:#9f1239;overflow-wrap:anywhere}
+  .ub-list li.info .ub-main{color:#8a5300}
+  .ub-main b{font-size:12.5px;font-weight:900;color:#be123c}
+  .ub-list li.info .ub-main b{color:#8a5300}
+  .ub-act{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:7px;background:#fff;border:1px solid var(--red-line);color:#be123c;white-space:nowrap}
+  .ub-list li.info .ub-act{border-color:var(--amber-line);color:#8a5300}
+  .ub-code{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:#0f172a;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .ub-dev{font-size:10.5px;font-weight:900;color:#55657c;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .ub-when{font-size:10.5px;font-weight:800;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ub-msg{flex-basis:100%;font-size:11px;font-weight:700;color:#7f1d3a;line-height:1.5;word-break:break-word}
+  .ub-list li.info .ub-msg{color:#8a5300}
+  .ub-clear{margin:0;padding:10px 12px;border-radius:11px;background:var(--green-bg);border:1.5px solid var(--green-line);color:#047857;font-weight:900;font-size:11.5px}
+  .ub-foot{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .ub-foot button{border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:900;font-size:12px;padding:9px 12px;cursor:pointer}
+  .ub-foot button.ghost{border:1.5px solid #dbe3ec;background:#fff;color:#5a6b82}
+  .ub-soft{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  .ub-soft summary{cursor:pointer;font-size:11.5px;font-weight:900;color:#8a5300;list-style:none;display:flex;align-items:center;gap:5px;padding:3px 0;user-select:none}
+  .ub-soft summary::-webkit-details-marker{display:none}
+  .ub-soft summary::before{content:'▸';font-size:10px;color:#b45309}
+  .ub-soft[open] summary::before{content:'▾'}
+  .ub-soft .ub-list{margin-top:6px}
+
   @media(max-width:420px){
     .filters{flex-wrap:wrap;overflow-x:visible}
     .filters button{padding:7px 10px;font-size:11px}
@@ -576,6 +605,21 @@
     </div>
 
     <div class="alerts hidden" id="alertList"></div>
+
+    <!-- 🚨 사용자 실시간 막힘 (로그인·게임·저장 실패) — 조용히 막힌 사용자 실패(runtime_errors · category:'user_block') 전용 요약 카드 -->
+    <section class="card ublock" id="ublockCard" data-state="pending">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">🚨</span>
+        <div class="c-name">
+          <b>사용자 실시간 막힘 (로그인·게임·저장 실패)</b>
+          <small>빨간 오류 창 없이 조용히 막힌 사용자 실패 — 사이트 · 기능 · 에러 코드 · 기종 · 시각</small>
+        </div>
+        <span class="pill" data-state="gray" id="ublockPill">불러오는 중</span>
+      </div>
+      <div class="snap-body" id="ublockBody">
+        <p class="snap-note">사용자 막힘 신고를 불러오고 있어요…</p>
+      </div>
+    </section>
 
     <!-- 👥 실제 사람 실시간 활동 — 비로그인 포함 익명 세션(개인정보 0) · QA·로봇 자동 제외 · 입장 → 시작 → 완주 → 전환 -->
     <section class="card live" id="liveCard">
@@ -933,6 +977,7 @@
     {
       id: 'issues', icon: '🐛', name: '사용자 오류 · 버그 제보', sub: '4개 사이트 자동 수집 · 미해결 신규',
       checks: [
+        { id: 'issue-userblock', label: '사용자 실시간 막힘 (로그인·게임·저장)', type: 'issues', kind: 'userblock' },
         { id: 'issue-runtime', label: '자동 수집된 실행 오류 (신규)', type: 'issues', kind: 'runtime' },
         { id: 'issue-reports', label: '사용자 버그 신고 (미해결)', type: 'issues', kind: 'report' }
       ]
@@ -1350,10 +1395,78 @@
   function isNoiseIssue(x) { return issueSkipReason(x) !== ''; }
   var SKIP_LABEL = { noise: '무해', resolved: '해결', deploy: '이전배포', webgl_qa: '3D QA·봇', webgl_2d: '2D 대체' };
 
+  /* ── 🚨 사용자 실시간 막힘 (로그인·게임·저장 실패) ───────────────
+   * 각 사이트가 reportUserBlock({ site, action, code, message }) 으로 runtime_errors 에
+   * category:'user_block' 1줄을 보낸다(개인정보 0 · 30초 중복 차단 · QA/localhost 제외).
+   *   · action : login · signup · game_start · score_save · room_join · room_create ·
+   *              door · voice · mic · tikitaka · broadcast
+   *   · code   : auth/network-request-failed · permission-denied · not-allowed …
+   *   · device : mobile | pc (UA 로 계산해 저장)
+   * 단순 사용자 취소·입력 오류(popup-closed-by-user · wrong-password · room not found …)는
+   * 진짜 막힘이 아니므로 여기서는 노란 참고/접힘으로 분리한다. */
+  var UB_ACTION = {
+    login: '로그인', signup: '회원가입', game_start: '게임 시작', score_save: '점수 저장',
+    result_save: '결과 저장', room_join: '방 입장', room_create: '방 만들기', door: '문제·문',
+    voice: '음성', mic: '마이크', tikitaka: 'AI 대화', broadcast: '16:9 중계', save: '저장'
+  };
+  /* 진짜 막힘이 아닌 '사용자 취소·입력 오류' 코드 — 노란 참고/접힘으로 */
+  var UB_SOFT_RE = /(^|[\/_:])(popup-closed-by-user|popup_closed_by_user|cancelled-popup-request|popup_closed|popup-blocked|wrong-password|user-not-found|invalid-credential|invalid-login-credentials|invalid-email|missing-password|missing-email|weak-password|email-already-in-use|email-exists|error-credential-already-in-use|not-found|not_found|room-not-found|invalid-code|auth-required|auth-requires-login|room-full|full|already-started|already_started|expired|not-host|not_host|need-players|not-enough|not_enough)$/i;
+
+  function isUserBlock(x) {
+    if (!x) return false;
+    return String(x.category || '') === 'user_block' || String(x.source || '') === 'user_block';
+  }
+  function userBlockSoft(x) {
+    var code = String((x && x.code) || '').trim();
+    if (code && UB_SOFT_RE.test(code)) return true;
+    return false;
+  }
+  function userBlockDevice(x) {
+    var d = String((x && x.device) || '').toLowerCase();
+    if (d === 'mobile' || d === 'pc') return d;
+    var ua = String((x && x.ua) || '');
+    return /Mobile|Android|iPhone|iPad|iPod/i.test(ua) ? 'mobile' : 'pc';
+  }
+  function userBlockAction(x) {
+    var a = String((x && x.action) || '').trim();
+    return UB_ACTION[a] || a || '기능';
+  }
+  function userBlockWhen(x) {
+    if (!x || !x.ts) return '—';
+    try {
+      var d = new Date(x.ts);
+      var p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    } catch (e) { return '—'; }
+  }
+
+  /* 사용자 막힘 기록을 '진짜 막힘'과 '참고(사용자 취소·입력 오류)'로 나눔 */
+  function userBlockSets() {
+    var it = state.issues;
+    var blocks = ((it && it.runtime) || []).filter(isUserBlock).filter(function (x) { return !issueSkipReason(x); });
+    var real = [], info = [];
+    blocks.forEach(function (x) { if (userBlockSoft(x)) info.push(x); else real.push(x); });
+    real.sort(function (a, b) { return b.ts - a.ts; });
+    info.sort(function (a, b) { return b.ts - a.ts; });
+    return { real: real, info: info };
+  }
+
   function issueResult(kind) {
     var it = state.issues;
     if (!it.loaded) return unknown('오류 수집 기록을 불러오지 못했습니다' + (it.error ? ' — ' + it.error : ''), null);
-    var list = kind === 'report' ? it.reports : it.runtime;
+    if (kind === 'userblock') {
+      var sets = userBlockSets();
+      var freshB = sets.real.filter(function (x) { return x.ts > state.issueAck; });
+      if (freshB.length) {
+        var hb = freshB[0];
+        return bad('사용자 막힘 ' + freshB.length + '건 — ' + (hb.site_label || hb.site) + ' · ' + userBlockAction(hb) + (hb.code ? ' (' + String(hb.code).slice(0, 30) + ')' : ''), null);
+      }
+      if (sets.real.length) return ok('사용자 막힘 ' + sets.real.length + '건 확인 처리됨', null);
+      if (sets.info.length) return warn('사용자 취소·입력 오류 참고 ' + sets.info.length + '건 (진짜 막힘 없음)', null);
+      return ok('사용자 막힘 없음', null);
+    }
+    /* user_block 은 전용 카드에서 따로 보므로 일반 실행 오류 목록에서는 뺀다 */
+    var list = kind === 'report' ? it.reports : it.runtime.filter(function (x) { return !isUserBlock(x); });
     var live = list.filter(function (x) { return !isNoiseIssue(x); });
     var fresh = live.filter(function (x) { return x.ts > state.issueAck; });
     if (fresh.length) {
@@ -1768,6 +1881,97 @@
   function issueIcon(x) { return x.kind === 'report' ? '📮' : '⚠️'; }
   function issueWhen(x) { return x.ts ? mmddhhmm(new Date(x.ts).toISOString()) : '—'; }
 
+  /* ── 🚨 사용자 실시간 막힘 카드 그리기 ─────────── */
+  function renderUblock() {
+    var it = state.issues, pill = $('ublockPill'), body = $('ublockBody'), card = $('ublockCard');
+    if (!pill || !body || !card) return;
+    if (!it.loaded) {
+      pill.setAttribute('data-state', 'gray');
+      pill.textContent = '불러오지 못함';
+      body.innerHTML = '<p class="snap-note">사용자 막힘 기록을 불러오지 못했습니다. ' + esc(it.error || '') + '</p>';
+      card.setAttribute('data-state', 'pending');
+      return;
+    }
+    var sets = userBlockSets();
+    var real = sets.real, info = sets.info;
+    var fresh = real.filter(function (x) { return x.ts > state.issueAck; });
+
+    if (fresh.length) {
+      pill.setAttribute('data-state', 'red');
+      pill.textContent = '🚨 막힘 ' + fresh.length + '건';
+      card.setAttribute('data-state', 'red');
+    } else if (real.length) {
+      pill.setAttribute('data-state', 'amber');
+      pill.textContent = '확인됨 ' + real.length + '건';
+      card.setAttribute('data-state', 'amber');
+    } else if (info.length) {
+      pill.setAttribute('data-state', 'amber');
+      pill.textContent = '참고 ' + info.length + '건';
+      card.setAttribute('data-state', 'green');
+    } else {
+      pill.setAttribute('data-state', 'green');
+      pill.textContent = '막힘 0건';
+      card.setAttribute('data-state', 'green');
+    }
+
+    function ubRow(x, cls) {
+      var dev = userBlockDevice(x);
+      var devTxt = dev === 'mobile' ? '📱 모바일' : '💻 PC';
+      var code = String(x.code || '').trim();
+      var msg = String(x.message || '').trim();
+      return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' +
+        '<span class="dot" data-state="' + (cls === 'info' ? 'amber' : (x.ts > state.issueAck ? 'red' : 'gray')) + '"></span>' +
+        '<span class="ub-main">' +
+          '<b>' + esc(x.site_label || x.site || '—') + '</b>' +
+          '<span class="ub-act">' + esc(userBlockAction(x)) + '</span>' +
+          (code ? '<span class="ub-code" title="에러 코드">' + esc(code.slice(0, 60)) + '</span>' : '') +
+          '<span class="ub-dev">' + devTxt + '</span>' +
+          '<span class="ub-when">' + esc(userBlockWhen(x)) + '</span>' +
+          (msg ? '<span class="ub-msg">' + esc(msg.slice(0, 200)) + '</span>' : '') +
+        '</span></li>';
+    }
+
+    var realRows = real.slice(0, 20).map(function (x) { return ubRow(x, ''); }).join('');
+    var infoRows = info.slice(0, 20).map(function (x) { return ubRow(x, 'info'); }).join('');
+    var softTxt = real.length === 0 && info.length
+      ? '<p class="snap-note">노란 참고 ' + info.length + '건은 사용자 취소·입력 오류(팝업 닫힘·비밀번호 오타·없는 방 코드 등)로, 진짜 막힘이 아니라 빨간불을 켜지 않습니다.</p>'
+      : '';
+
+    body.innerHTML =
+      (realRows
+        ? '<ul class="ub-list">' + realRows + '</ul>'
+        : '<p class="ub-clear">✅ 지금 사용자 막힘 0건 — 로그인·게임·저장 모두 정상입니다.</p>') +
+      softTxt +
+      (real.length
+        ? '<div class="ub-foot">' +
+            (fresh.length ? '<button type="button" id="ubAckBtn">🧹 막힘 확인 처리</button>' : '') +
+            (state.issueAck ? '<button type="button" class="ghost" id="ubAckUndo">확인 취소</button>' : '') +
+          '</div>'
+        : (state.issueAck ? '<div class="ub-foot"><button type="button" class="ghost" id="ubAckUndo">확인 취소</button></div>' : '')) +
+      (info.length
+        ? '<details class="ub-soft" id="ubSoftDetails">' +
+            '<summary>사용자 취소·입력 오류 (노란 참고) <b>' + info.length + '건</b> 보기</summary>' +
+            '<ul class="ub-list">' + infoRows + '</ul>' +
+          '</details>'
+        : '') +
+      '<p class="snap-note" style="margin-top:8px">각 사이트가 조용히 막힘을 보고할 때마다 <b>runtime_errors(category: user_block)</b>에 1줄로 자동 신고됩니다 — 이메일·이름·비번·토큰 없음(개인정보 0), 같은 오류 30초 중복 차단, QA·localhost 제외.</p>';
+
+    var ackBtn = $('ubAckBtn');
+    if (ackBtn) ackBtn.addEventListener('click', function () {
+      state.issueAck = Date.now();
+      try { localStorage.setItem('bmn-issue-ack', String(state.issueAck)); } catch (e) {}
+      renderUblock(); renderIssues(); refreshDerivedChecks();
+      toast('🧹 사용자 막힘을 모두 확인 처리했습니다. 이 뒤에 새로 생기는 것만 빨간불입니다.');
+    });
+    var ubUndo = $('ubAckUndo');
+    if (ubUndo) ubUndo.addEventListener('click', function () {
+      state.issueAck = 0;
+      try { localStorage.removeItem('bmn-issue-ack'); } catch (e) {}
+      renderUblock(); renderIssues(); refreshDerivedChecks();
+      toast('확인 처리를 되돌렸습니다.');
+    });
+  }
+
   function renderIssues() {
     var it = state.issues, pill = $('issuePill'), body = $('issueBody');
     if (!pill || !body) return;
@@ -1775,9 +1979,10 @@
       pill.setAttribute('data-state', 'gray');
       pill.textContent = '불러오지 못함';
       body.innerHTML = '<p class="snap-note">오류 수집함(Firestore)을 읽지 못했습니다. ' + esc(it.error || '') + '</p>';
+      renderUblock();
       return;
     }
-    var all = (it.runtime || []).map(function (x) { x.kind = 'runtime'; return x; })
+    var all = (it.runtime || []).filter(function (x) { return !isUserBlock(x); }).map(function (x) { x.kind = 'runtime'; return x; })
       .concat((it.reports || []).map(function (x) { x.kind = 'report'; return x; }))
       .sort(function (a, b) { return b.ts - a.ts; });
     var live = all.filter(function (x) { return !isNoiseIssue(x); });   // 살아 있는 진짜 오류/신고
@@ -1871,6 +2076,7 @@
       refreshDerivedChecks();
       toast('확인 처리를 되돌렸습니다.');
     });
+    renderUblock();
   }
 
   /* ── 모의 고장 ────────────────────────── */
@@ -2022,12 +2228,12 @@
 
   /* 사용자 오류·버그 제보 — Firestore(playon-academy) 공개 읽기 */
   var ISSUE_BASE = 'https://firestore.googleapis.com/v1/projects/playon-academy/databases/(default)/documents';
-  function fetchCollection(name) {
+  function fetchCollection(name, limit) {
     var body = {
       structuredQuery: {
         from: [{ collectionId: name }],
         orderBy: [{ field: { fieldPath: 'ts' }, direction: 'DESCENDING' }],
-        limit: 20
+        limit: limit || 20
       }
     };
     return req(ISSUE_BASE + ':runQuery?key=' + FB.playon.key, {
@@ -2044,6 +2250,7 @@
             site: get('site'), site_label: get('site_label'), route: get('route'),
             message: get('message'), contact: get('contact'), status: get('status') || 'new',
             source: get('source'), ua: get('ua'), stack_top: get('stack_top'),
+            category: get('category'), action: get('action'), code: get('code'), device: get('device'),
             ts: Date.parse(get('ts')) || 0
           };
         });
@@ -2076,7 +2283,7 @@
   }
 
   function loadIssues() {
-    return Promise.all([fetchCollection('runtime_errors'), fetchCollection('bug_reports')]).then(function (arr) {
+    return Promise.all([fetchCollection('runtime_errors', 60), fetchCollection('bug_reports')]).then(function (arr) {
       state.issues = { loaded: true, runtime: arr[0] || [], reports: arr[1] || [], error: '' };
       renderIssues();
       refreshDerivedChecks();
