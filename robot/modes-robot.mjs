@@ -242,22 +242,31 @@ const qaEmail = (key, n) => `qa-bl-${key}-${n}@test.battlelingo.app`;
  *  로그인 뒤에는 about:blank 로 내려 둔다 — 무거운 홈 화면을 열어 둔 채로 다른 로그인·방 화면을 기다리면
  *  4코어 작업 환경에서 페이지가 늦게 떠 시간 초과가 난다. */
 async function loginQa(page, email) {
-  let form = false;
-  for (let attempt = 1; attempt <= 2 && !form; attempt += 1) {
-    await page.goto(`${BL}/login`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
-    form = await page.locator('#login-email').waitFor({ state: 'visible', timeout: attempt === 1 ? 20000 : 25000 }).then(() => true).catch(() => false);
+  // 12/24 06:00 로봇에서 1:1·3:3 호스트 로그인이 간헐적으로 '화면 이동 없음'으로 실패했다(같은 코드로 재실행하면 통과).
+  // 실패하면 오류 문구를 남기고 로그인 화면을 새로 열어 한 번 더 시도한다.
+  for (let round = 1; round <= 2; round += 1) {
+    let form = false;
+    for (let attempt = 1; attempt <= 2 && !form; attempt += 1) {
+      await page.goto(`${BL}/login`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      form = await page.locator('#login-email').waitFor({ state: 'visible', timeout: attempt === 1 ? 20000 : 25000 }).then(() => true).catch(() => false);
+    }
+    if (!form) {
+      console.log(`   [loginQa] ${email} — 로그인 폼이 뜨지 않음 (${page.url()})${round === 1 ? ' — 한 번 더 시도' : ''}`);
+      continue;
+    }
+    await page.locator('#login-email').fill(email);
+    await page.locator('#login-password').fill(QA_PASSWORD);
+    await page.locator('button[type="submit"]').first().click({ timeout: 8000 }).catch(() => {});
+    const ok = await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 30000 }).then(() => true).catch(() => false);
+    if (ok) {
+      await page.goto('about:blank').catch(() => {});
+      return true;
+    }
+    const errText = (await page.locator('form, body').first().innerText().catch(() => '') || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    console.log(`   [loginQa] ${email} — 로그인 후 화면 이동 없음 (${page.url()})${round === 1 ? ' — 한 번 더 시도' : ''}${errText ? ` · ${errText}` : ''}`);
+    await sleep(800);
   }
-  if (!form) {
-    console.log(`   [loginQa] ${email} — 로그인 폼이 뜨지 않음 (${page.url()})`);
-    return false;
-  }
-  await page.locator('#login-email').fill(email);
-  await page.locator('#login-password').fill(QA_PASSWORD);
-  await page.locator('button[type="submit"]').first().click({ timeout: 8000 }).catch(() => {});
-  const ok = await page.waitForURL((u) => !u.pathname.endsWith('/login'), { timeout: 30000 }).then(() => true).catch(() => false);
-  if (!ok) console.log(`   [loginQa] ${email} — 로그인 후 화면 이동 없음 (${page.url()})`);
-  if (ok) await page.goto('about:blank').catch(() => {});
-  return ok;
+  return false;
 }
 
 /* ── A) 배틀링고 방탈출 실전 방 모드 ─────────────────────────── */

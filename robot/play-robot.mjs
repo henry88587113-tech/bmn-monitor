@@ -337,11 +337,13 @@ async function playEscape(browser, id, cfg) {
     if (/(firestore\.googleapis\.com|identitytoolkit\.googleapis\.com)/i.test(where)) return;
     // GitHub Pages 는 SPA 경로(/escape/practice)에 404.html(index 복사본)을 돌려준다.
     // 그 문서 자체의 404 는 화면이 정상으로 뜨면 오류가 아니므로, 같은 주소의 404 만 건너뛴다.
+    // 2026-12-24: 12/23 정식 도메인(battlelingo.com) 전환 후 github.io→battlelingo.com 리다이렉트를 거치므로
+    // cfg.url(옛 github.io 주소)이 아니라 지금 보고 있는 페이지 주소(page.url())와 비교한다.
     if (/status of 404/i.test(t)) {
       try {
         const where = m.location?.()?.url || '';
         const failed = new URL(where);
-        const pageUrl = new URL(cfg.url);
+        const pageUrl = new URL(page.url() || cfg.url);
         if (failed.origin === pageUrl.origin && failed.pathname === pageUrl.pathname) return;
       } catch { /* 주소를 못 읽으면 오류로 남긴다 */ }
     }
