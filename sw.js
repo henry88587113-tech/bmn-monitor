@@ -11,7 +11,8 @@
    · 이 파일은 /monitor/ 아래에 있으므로 적용 범위(scope)도 /monitor/ 다.
      메인 플레이온 앱의 /sw.js, 영업센터 /sales/sw.js 와는 별개로 동작한다. */
 
-/* v12 — 🧭 유입 경로 (?from=) 카드(2026-12-22): QR·링크 꼬리표별 방문 세션·앱 설치 집계(live_activity·app_installs) + 최근 유입(site_visits.from) · 최근 활동 피드 🧭 from 칩.
+/* v13 — 🧭 유입 경로 꼬리표에 와디즈 베타(wadiz_beta)·교실·학원(classroom) 추가(2026-12-24).
+   v12 — 🧭 유입 경로 (?from=) 카드(2026-12-22): QR·링크 꼬리표별 방문 세션·앱 설치 집계(live_activity·app_installs) + 최근 유입(site_visits.from) · 최근 활동 피드 🧭 from 칩.
    v11 — 📊 「한영 입트임」(drive_tikitaka) 방문·설치 카운터 추가(2026-12-22): 방문자·가입자 현황 6개 사이트 + 앱 설치 현황 6번째 칸(🚗) · 문서가 아직 없으면 0명/0설치 · 실시간 활동 표에는 넣지 않음(최근 활동 피드에만 노출).
    v10 — 👥 실제 사람 실시간 활동(2026-12-21): 비로그인 포함 익명 세션 추적(live_activity) · QA·로봇 자동 제외 · 사이트별 입장→시작→완주→전환 · 최근 15건 실시간 피드(15초).
    v9 — 🧹 해결된 오류 검수·정리(2026-12-20): 3D 월드 10곳 배포 시각 자동 판정 + 3D WebGL 2D 대체(봇·QA) 구분 + 기본 화면 '살아 있는 진짜 오류'만 + '해결됨·무해 경고 N건 보기' 접힘 토글.
@@ -22,7 +23,7 @@
    v4 — 🌐 3D 월드 통합 관리(5곳) 카드 추가(2026-12-20) · worlds-3d.json 은 *.json 이라 캐시 금지 그대로.
    v3 — 앱 설치(다운로드) 현황 카드 추가(2026-12-17). 껍데기만 캐시하고 상태 JSON 은 늘 실서버.
    v2 — 상태 JSON 캐시 금지 + 오래된 껍데기 캐시 정리. 버전을 올리면 폰의 앱이 즉시 새 SW 로 교체된다. */
-const VERSION = 'bmn-monitor-v12';
+const VERSION = 'bmn-monitor-v13';
 const CACHE = 'bmn-monitor-shell-' + VERSION;
 const CACHE_PREFIX = 'bmn-monitor-shell-';
 const NAV_TIMEOUT = 5000;

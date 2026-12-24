@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v12" />
+<meta name="monitor-version" content="bmn-monitor-v13" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v13 (2026-12-24): 🧭 유입 경로 꼬리표에 와디즈 베타(wadiz_beta)·교실/학원(classroom) 추가 — 12/23 실측 4·3방문이 카드에 안 보이던 것 -->
 <!-- bmn-monitor-v12 (2026-12-22): 🧭 유입 경로 (?from=) 카드 — QR·링크 꼬리표별 방문 세션·앱 설치 집계(live_activity·app_installs) + 최근 유입(site_visits.from) · 최근 활동 피드에 🧭 from 칩 -->
 <!-- bmn-monitor-v11 (2026-12-22): 📊 「한영 입트임」(drive_tikitaka) 방문·설치 카운터 추가 — 방문자·가입자 현황 6개 사이트 + 앱 설치 현황 6번째 칸(🚗) · 문서가 아직 없으면 0명/0설치 · 실시간 활동 표에는 넣지 않음(이벤트 모양이 달라 최근 활동 피드에만 노출) -->
 <!-- bmn-monitor-v10 (2026-12-21): 👥 실제 사람 실시간 활동 — 비로그인 포함 익명 세션 추적(live_activity) · QA·로봇 자동 제외 · 사이트별 입장→시작→완주→전환 · 최근 15건 실시간 피드 -->
@@ -2417,7 +2418,9 @@
     { id: 'ig_reels', label: '인스타 릴스', icon: '📸' },
     { id: 'tt_bio', label: '틱톡 프로필', icon: '🔗' },
     { id: 'share', label: '친구 공유', icon: '📤' },
-    { id: 'wadiz_qr', label: '와디즈 QR', icon: '💚' }
+    { id: 'wadiz_qr', label: '와디즈 QR', icon: '💚' },
+    { id: 'wadiz_beta', label: '와디즈 베타 QR', icon: '💚' },
+    { id: 'classroom', label: '교실·학원', icon: '🏫' }
   ];
   var FROM_MAX_TAGS = 24;
   function fromMeta(id) {
