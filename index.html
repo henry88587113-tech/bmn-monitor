@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v14" />
+<meta name="monitor-version" content="bmn-monitor-v15" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v15 (2026-12-25): 오류 필터 수리 — ① 교차 출처(opaque) 사이트(배틀링고)도 Last-Modified 를 CORS 로 읽어 배포 시각을 자동 갱신('이전배포' 정리) ② 말문클릭 구 경로 /korean-click-flow/… 에서 난 오류는 '구경로·구SW'로 접기(도메인 전환 뒤 구 SW 캐시 기기 잔여 기록) ③ 배포 기준표 최신화 -->
 <!-- bmn-monitor-v14 (2026-12-24): 🚨 사용자 실시간 막힘(로그인·게임·저장 실패) 카드 — runtime_errors category:'user_block' 전용 요약 · 단순 사용자 취소/입력 오류는 노란 참고/접힘으로 분리 -->
 <!-- bmn-monitor-v13 (2026-12-24): 🧭 유입 경로 꼬리표에 와디즈 베타(wadiz_beta)·교실/학원(classroom) 추가 — 12/23 실측 4·3방문이 카드에 안 보이던 것 -->
 <!-- bmn-monitor-v12 (2026-12-22): 🧭 유입 경로 (?from=) 카드 — QR·링크 꼬리표별 방문 세션·앱 설치 집계(live_activity·app_installs) + 최근 유입(site_visits.from) · 최근 활동 피드에 🧭 from 칩 -->
@@ -1118,7 +1119,23 @@
     var url = cacheBust(c.url);
     return req(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }, TIMEOUT).then(function (r) {
       if (!r.res) return bad(errText(r), r.ms);
-      return ok('연결됨 (교차 출처라 상세 상태는 숨김)', r.ms);
+      /* 교차 출처(opaque) 사이트(배틀링고 battlelingo.com)도 '지금 라이브 배포 시각'만은 CORS 로 따로 읽는다.
+         Last-Modified 는 CORS 안전 응답 헤더라 Access-Control-Allow-Origin 만 있으면 읽힌다.
+         이 값이 없으면 배틀링고 오류는 12/19 기준표에 묶여, 고쳐서 새로 배포해도 옛 오류가 계속 빨간불로 남는다
+         (2026-12-24 23:00 대회 submitScore 타임아웃 12건이 00:09 재배포 뒤에도 빨간불이던 원인).
+         못 읽어도 연결 확인에는 영향 없다 — 기준표(FIXED_BEFORE) 값으로 조용히 넘어간다. */
+      var key = c.siteKey || c.id;
+      var probe = req(c.url, { mode: 'cors', cache: 'no-store', credentials: 'omit' }, TIMEOUT).then(function (x) {
+        try {
+          if (x && x.res && x.res.ok) {
+            var lm = x.res.headers.get('last-modified');
+            var lmMs = lm ? Date.parse(lm) : NaN;
+            if (lmMs > 0 && !(state.deployAt[key] > lmMs)) state.deployAt[key] = lmMs;
+            if (x.res.body && x.res.body.cancel) x.res.body.cancel().catch(function () {});
+          }
+        } catch (e) {}
+      }, function () {});
+      return probe.then(function () { return ok('연결됨 (교차 출처라 상세 상태는 숨김)', r.ms); });
     });
   }
 
@@ -1356,9 +1373,9 @@
    */
   var FIXED_BEFORE = {
     younggo: '2026-12-20T05:27:31Z',
-    malmun: '2026-12-20T05:28:11Z',
+    malmun: '2026-12-24T13:35:06Z',      // 2026-12-24 22:35 KST malmoonclick.com v1.1.41 배포(구 경로 리다이렉트 포함)
     playon: '2026-12-20T03:19:16Z',
-    battlelingo: '2026-12-19T01:58:58Z',
+    battlelingo: '2026-12-24T15:09:36Z',  // 2026-12-25 00:09 KST battlelingo.com 배포(35240e0e)
     // 3D 월드 10곳 — 2026-12-20 라이브 Last-Modified 기준(못 읽었을 때만 쓰는 보조 기준)
     playon3d: '2026-12-20T11:37:20Z',
     malmun3d: '2026-12-20T11:37:17Z',
@@ -1380,6 +1397,14 @@
     return p > 0 ? p : 0;
   }
 
+  /* 말문클릭 구 주소(github.io/korean-click-flow/…)에서 난 오류 — 2026-12-24 malmoonclick.com 도메인 전환 뒤
+     구 SW 캐시가 남은 기기가 옛 index.html·옛 청크를 섞어 열 때만 나는 기록이다. 새 도메인에는 이 경로가 없고
+     서버는 구 경로를 새 도메인으로 301 리다이렉트하므로, 코드 버그로 세지 않고 '구경로·구SW'로 접는다. */
+  function oldMalmunPath(x) {
+    if (!x || x.site !== 'malmun') return false;
+    return /^\/?korean-click-flow(\/|$|#)/i.test(String(x.route || ''));
+  }
+
   /* '' = 아직 살아 있는 오류 / 그 밖의 값 = 빨간불에서 빼는 이유 */
   function issueSkipReason(x) {
     if (!x) return 'noise';
@@ -1388,12 +1413,13 @@
     if (w) return w; // 3D 폴백은 resolved 로 정리된 뒤에도 라벨이 보이도록 먼저 판정
     var st = String(x.status || 'new').toLowerCase();
     if (st === 'resolved' || st === 'ignored' || st === 'done') return 'resolved';
+    if (oldMalmunPath(x)) return 'oldpath';
     var b = deployBaseline(x.site);
     if (b > 0 && x.ts > 0 && x.ts < b) return 'deploy';
     return '';
   }
   function isNoiseIssue(x) { return issueSkipReason(x) !== ''; }
-  var SKIP_LABEL = { noise: '무해', resolved: '해결', deploy: '이전배포', webgl_qa: '3D QA·봇', webgl_2d: '2D 대체' };
+  var SKIP_LABEL = { noise: '무해', resolved: '해결', deploy: '이전배포', webgl_qa: '3D QA·봇', webgl_2d: '2D 대체', oldpath: '구경로·구SW' };
 
   /* ── 🚨 사용자 실시간 막힘 (로그인·게임·저장 실패) ───────────────
    * 각 사이트가 reportUserBlock({ site, action, code, message }) 으로 runtime_errors 에
@@ -1482,7 +1508,7 @@
     var out = [];
     GROUPS.forEach(function (g) {
       g.checks.forEach(function (c) {
-        if (c.type === 'page' && !c.siteKey) c.siteKey = g.id;
+        if ((c.type === 'page' || c.type === 'opaque') && !c.siteKey) c.siteKey = g.id;
         out.push(c);
       });
     });
@@ -2002,11 +2028,12 @@
         '<span style="color:#94a3b8"> · ' + esc(issueWhen(x)) + '</span></span></li>';
     }).join('');
 
-    var byReason = { noise: 0, resolved: 0, deploy: 0, webgl_qa: 0, webgl_2d: 0 };
+    var byReason = { noise: 0, resolved: 0, deploy: 0, webgl_qa: 0, webgl_2d: 0, oldpath: 0 };
     skipped.forEach(function (x) { var r = issueSkipReason(x); byReason[r] = (byReason[r] || 0) + 1; });
     var reasonTxt = [];
     if (byReason.resolved) reasonTxt.push('해결 ' + byReason.resolved);
     if (byReason.deploy) reasonTxt.push('이전배포 ' + byReason.deploy);
+    if (byReason.oldpath) reasonTxt.push('구경로·구SW ' + byReason.oldpath);
     if (byReason.webgl_qa) reasonTxt.push('3D QA·봇 ' + byReason.webgl_qa);
     if (byReason.webgl_2d) reasonTxt.push('2D 대체 ' + byReason.webgl_2d);
     if (byReason.noise) reasonTxt.push('무해 ' + byReason.noise);
@@ -2051,7 +2078,7 @@
             '<summary>해결됨·무해 경고 <b>' + skipped.length + '건</b> 보기</summary>' +
             '<p class="snap-note" style="margin-top:2px">' + esc(reasonTxt.join(' · ')) + '</p>' +
             '<ul class="snap-list skip-list">' + skipRows + '</ul>' +
-            '<p class="snap-note" style="margin-top:8px">해결·이전배포·무해·3D 폴백으로 정리된 기록입니다. 3D를 못 여는 기기·검색봇·QA 테스트는 2D 대체 화면으로 정상 전환되며(3D QA·봇 / 2D 대체), 처리되지 않은 WebGL 크래시는 숨기지 않고 빨간불로 잡습니다.</p>' +
+            '<p class="snap-note" style="margin-top:8px">해결·이전배포·무해·3D 폴백·구경로로 정리된 기록입니다. 3D를 못 여는 기기·검색봇·QA 테스트는 2D 대체 화면으로 정상 전환되며(3D QA·봇 / 2D 대체), 처리되지 않은 WebGL 크래시는 숨기지 않고 빨간불로 잡습니다. 말문클릭 구 경로(/korean-click-flow/…) 오류는 도메인 전환 뒤 구 SW 캐시가 남은 기기의 기록이라 접습니다(구경로·구SW).</p>' +
           '</details>'
         : '') +
       '<p class="snap-note" style="margin-top:8px">4개 사이트 + 3D 월드 10곳이 보낸 실행 오류(runtime_errors)와 사용자가 남긴 신고(bug_reports)입니다.' +
