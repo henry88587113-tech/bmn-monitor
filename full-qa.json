@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-26T15:45:08.251+09:00",
-  "checked_at_label": "12-26 15:45",
+  "checked_at": "2026-12-26T15:46:40.252+09:00",
+  "checked_at_label": "12-26 15:46",
   "questions": {
     "state": "green",
     "sites_total": 4,
@@ -97,16 +97,16 @@
     "ms": 10773,
     "note": "4개 사이트 공개 저장소의 문제은행을 매일 1회 전수 검사합니다(빈 보기·빈 정답·보기 중복·정답-보기 일치·말투 혼용 등). 문제가 1건이라도 있으면 🔴 로 바뀝니다."
   },
-  "state": "red",
-  "red": 1,
+  "state": "green",
+  "red": 0,
   "amber": 0,
   "note": "매일 1회 4개 사이트 전 문항 검수 + 방탈출 1:1/2:2/3:3 실전 모드 + 일반 학습 게임 1회 풀이 결과입니다. 실패가 1건이라도 있으면 관제탑이 🔴 로 바뀝니다.",
   "modes": {
-    "state": "red",
+    "state": "green",
     "items_total": 6,
-    "red": 1,
+    "red": 0,
     "amber": 0,
-    "green": 5,
+    "green": 6,
     "items": [
       {
         "id": "bl-solo",
@@ -519,17 +519,12 @@
         "id": "pa-game",
         "label": "플레이온 일반 학습 게임(공개 체험 GAME-003)",
         "kind": "game",
-        "state": "red",
-        "ms": 33033,
-        "total": 3,
-        "passed": 2,
-        "failed": 1,
-        "failures": [
-          {
-            "name": "플레이온 게임 풀이",
-            "detail": "locator.click: Timeout 6000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"demo-trial-dialog\"]').first().locator('[data-testid"
-          }
-        ],
+        "state": "green",
+        "ms": 42038,
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "failures": [],
         "cases": [
           {
             "name": "18종 전체 보기 펼치기",
@@ -544,15 +539,39 @@
             "state": "pass"
           },
           {
-            "name": "플레이온 게임 풀이",
-            "ok": false,
-            "detail": "locator.click: Timeout 6000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"demo-trial-dialog\"]').first().locator('[data-testid",
-            "state": "fail"
+            "name": "튜토리얼 닫기(건너뛰기)",
+            "ok": true,
+            "detail": "\"확인 빈칸이 있는 문장을 잘 읽고 문법 힌트를 봐요! 1/2 다음 › 건너뛰기 ›\" → [건너뛰기 ›] 클릭 후 닫힘",
+            "state": "pass"
+          },
+          {
+            "name": "첫 문제 표시",
+            "ok": true,
+            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 This is the boy won the contest",
+            "state": "pass"
+          },
+          {
+            "name": "정답/오답 피드백 표시",
+            "ok": true,
+            "detail": "선택 \"A who\" → 정답 피드백",
+            "state": "pass"
+          },
+          {
+            "name": "다음 문제 진행",
+            "ok": true,
+            "detail": "\"다음 문제\" → 2 / 5",
+            "state": "pass"
+          },
+          {
+            "name": "콘솔 오류 0건",
+            "ok": true,
+            "detail": "",
+            "state": "pass"
           }
         ]
       }
     ],
-    "ms": 72878,
+    "ms": 42880,
     "note": "매일 1회 배틀링고 방탈출 1:1/2:2/3:3 실전 방(정원·팀 분배·시작 가드·중계, 테스트 방 즉시 삭제)과 영고·말문클릭·플레이온 일반 학습 게임 1회 풀이 결과입니다."
   }
 }
