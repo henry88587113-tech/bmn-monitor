@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v16" />
+<meta name="monitor-version" content="bmn-monitor-v17" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v17 (2026-12-27): 👥 실제 사람 실시간 활동 — 배틀링고 live_activity 의 is_internal(운영진·테스트·QA·로봇)을 빼고 '실사용'만 셈 · 표 아래 오늘 운영진·QA 제외 N건 · 재방문(D1+) N건(visit 문서 returning) · 피드도 내부 활동을 걸러 최신 15건 -->
 <!-- bmn-monitor-v16 (2026-12-26): 👥 실제 사람 실시간 활동 표에 6번째 줄 🚗 한영 입트임(drive_tikitaka) 추가 — 입장(visit)·시작(start_click)·전환(install_click), 완주 없음(공유 클릭 share_click 은 표 아래 한 줄로 별도 표기) · 📲 앱 설치 현황 6개 사이트 타일에 누적 '설치 클릭 N회' 보조 표시 + 아이폰·PC 홈 화면 추가 안내 한 줄 -->
 <!-- bmn-monitor-v15 (2026-12-25): 오류 필터 수리 — ① 교차 출처(opaque) 사이트(배틀링고)도 Last-Modified 를 CORS 로 읽어 배포 시각을 자동 갱신('이전배포' 정리) ② 말문클릭 구 경로 /korean-click-flow/… 에서 난 오류는 '구경로·구SW'로 접기(도메인 전환 뒤 구 SW 캐시 기기 잔여 기록) ③ 배포 기준표 최신화 -->
 <!-- bmn-monitor-v14 (2026-12-24): 🚨 사용자 실시간 막힘(로그인·게임·저장 실패) 카드 — runtime_errors category:'user_block' 전용 요약 · 단순 사용자 취소/입력 오류는 노란 참고/접힘으로 분리 -->
@@ -636,7 +637,7 @@
         <span class="c-ico" aria-hidden="true">👥</span>
         <div class="c-name">
           <b>실제 사람 실시간 활동</b>
-          <small>로그인 없이도 익명으로 집계 · 로봇·QA 자동 제외 · 개인정보 0</small>
+          <small>로그인 없이도 익명으로 집계 · 로봇·QA·운영진 자동 제외 · 개인정보 0</small>
         </div>
         <span class="pill" data-state="gray" id="livePill">불러오는 중</span>
       </div>
@@ -651,7 +652,7 @@
       </div>
       <div class="live-feed-h">최근 활동 (최신 15건)</div>
       <div class="live-feed" id="liveFeed"><p class="snap-note" style="padding:2px">최근 활동을 불러오고 있어요…</p></div>
-      <p class="live-note" id="liveNote">무작위 익명 세션 ID(탭을 닫으면 사라짐) + 기기 구분(📱 모바일 / 💻 PC)만 셉니다 · QA 로봇·헤드리스·개발(localhost)·내 기기(?me=1)는 자동 제외 · 15초마다 새 활동 · 🚗 한영 입트임은 입장(visit)·시작 클릭·공유 클릭·설치 클릭 기준(완주 없음)으로도 위 숫자에 합산됩니다</p>
+      <p class="live-note" id="liveNote">무작위 익명 세션 ID(탭을 닫으면 사라짐) + 기기 구분(📱 모바일 / 💻 PC)만 셉니다 · QA 로봇·헤드리스·개발(localhost)·내 기기(?me=1)는 자동 제외 · 🥊 배틀링고는 운영진·테스트 계정·로봇(is_internal)을 뺀 실사용만 세고, 같은 브라우저의 재방문(D1+, vid)을 따로 셉니다 · 15초마다 새 활동 · 🚗 한영 입트임은 입장(visit)·시작 클릭·공유 클릭·설치 클릭 기준(완주 없음)으로도 위 숫자에 합산됩니다</p>
       <div class="live-foot">
         <button type="button" id="liveRefresh">↻ 지금 새로고침</button>
         <span id="liveWhen">—</span>
@@ -1019,7 +1020,7 @@
     installs: { loaded: false, total: 0, bySite: {}, byPlat: {}, last: 0, at: 0, error: '', capped: false },
     visits: { loaded: false, visitsOk: false, at: 0, bySite: {}, members: {}, error: '' },
     sources: { loaded: false, at: 0, tags: {}, error: '' },  // 유입 경로 (?from=) 꼬리표별 방문·설치
-    live: { loaded: false, at: 0, day: '', feed: [], feedErr: '', counts: {}, countsOk: true, error: '' },
+    live: { loaded: false, at: 0, day: '', feed: [], feedErr: '', counts: {}, internal: {}, returning: {}, countsOk: true, error: '' },
     audit: null,      // question-audit.json (4대 사이트 문항 품질 검수)
     worlds3d: null,   // worlds-3d.json (3D 월드 5곳 통합 관리)
     auditFilter: 'all',
@@ -2506,7 +2507,7 @@
              · PLAY ON 3D → 비로그인 체험(계정 없음) */
   var VIS_SITES = [
     /* 2026-12-21 배틀링고 보안 규칙 강화(User = 실제 로그인 회원만 읽기) → 익명으로는 계정 수를 셀 수 없어 요청하지 않고 '비공개'로 정직 표시 */
-    { id: 'battlelingo', icon: '🥊', label: '배틀링고', member: { project: 'battlelingo-app-gh', key: 'AIzaSyC8pjfIjxip0xc-PY9Dl-HSU4YHv-raXGM', collection: 'User', skip: true } },
+    { id: 'battlelingo', icon: '🥊', label: '배틀링고', liveInternal: true, member: { project: 'battlelingo-app-gh', key: 'AIzaSyC8pjfIjxip0xc-PY9Dl-HSU4YHv-raXGM', collection: 'User', skip: true } },
     { id: 'younggo', icon: '🎓', label: '영고', member: { project: 'speak-young-go-live', key: 'AIzaSyBUDg34BilICTAVUHBr4NTVMwHUXSP9mRI', collection: 'records', filter: { field: '__entity', value: 'User' }, anon: true } },
     { id: 'malmun', icon: '👆', label: '말문클릭', member: { project: 'korean-click-flow', key: 'AIzaSyClwPnSFcLPbn3-urvwyhShoa_hBb-QlRQ', collection: 'users' } },
     { id: 'playon', icon: '🏫', label: '플레이온', member: { project: 'playon-academy', key: FB.playon.key, collection: 'User' } },
@@ -2847,10 +2848,14 @@
      5개 사이트가 게임 시작·완주·로그인/설치 클릭마다 남기는 익명 활동 문서 1건을 읽는다.
      · 개인정보 0 — 무작위 익명 세션 ID + 기기 구분(mobile/desktop)만 있다.
      · QA 로봇·헤드리스·개발 기기·?me=1 기기는 사이트 쪽 제외 가드가 아예 쓰지 않는다 → 진짜 사람만 보인다.
+     · v17(2026-12-27) 배틀링고: 로봇·운영진·테스트 계정은 이제 is_internal:true 로 남기고, 여기서 빼서 센다(오늘 제외 N건 · 재방문(D1+) N건).
      · 활동 문서가 없으면 정직하게 0 (숫자를 지어내지 않는다).
      · 최근 15건(feed) + 오늘 사이트·이벤트별 집계(bucket 단일 필드 색인)만 읽는다 — 가볍다. */
   var LIVE_COLLECTION = 'live_activity';
-  var LIVE_FEED_LIMIT = 15;
+  /* v17 — 배틀링고는 2026-12-27부터 is_internal(true=운영진·테스트·QA·로봇) · vid(익명 방문자 ID) · returning(D1+ 재방문, visit 문서)을 남긴다.
+     내부 활동(is_internal:true)을 걸러내고도 최신 15건이 남도록 30건을 읽는다. */
+  var LIVE_FEED_LIMIT = 30;
+  var LIVE_FEED_SHOW = 15;
   /* 기본 5개 사이트의 오늘 집계 이벤트. 한영 입트임(drive_tikitaka)처럼 이벤트 모양이 다른 사이트는
      VIS_SITES 의 live.events 로 따로 정한다(v16) */
   var LIVE_COUNT_EVENTS = ['visit', 'game_start', 'game_complete', 'login_click', 'install_click'];
@@ -2908,18 +2913,26 @@
           id: String(d.name || '').split('/').pop(),
           site: liveStr(f.site), event: liveStr(f.event), route: liveStr(f.route),
           device: liveStr(f.device), day: liveStr(f.day), from: liveStr(f.from),
+          internal: !!(f.is_internal && f.is_internal.booleanValue === true),
           ts: Date.parse((f.ts && f.ts.timestampValue) || d.createTime || '') || 0
         });
       });
-      return feed;
+      /* v17 — 운영진·테스트·QA·로봇(is_internal:true)은 '실제 사람' 피드에 보이지 않는다 */
+      return feed.filter(function (e) { return !e.internal; }).slice(0, LIVE_FEED_SHOW);
     });
   }
-  function liveCountOne(site, day, event) {
+  /* 집계 1칸 — extra 를 주면 그 필드가 true 인 문서만 센다(예: is_internal · returning).
+     bucket==… + 불리언==true 는 둘 다 동등(EQUAL) 필터라 복합 색인 없이 그대로 동작한다(2026-12-27 실측). */
+  function liveCountOne(site, day, event, extraField) {
+    var bucketFilter = { fieldFilter: { field: { fieldPath: 'bucket' }, op: 'EQUAL', value: { stringValue: site + '|' + day + '|' + event } } };
+    var where = extraField
+      ? { compositeFilter: { op: 'AND', filters: [bucketFilter, { fieldFilter: { field: { fieldPath: extraField }, op: 'EQUAL', value: { booleanValue: true } } }] } }
+      : bucketFilter;
     var body = {
       structuredAggregationQuery: {
         structuredQuery: {
           from: [{ collectionId: LIVE_COLLECTION }],
-          where: { fieldFilter: { field: { fieldPath: 'bucket' }, op: 'EQUAL', value: { stringValue: site + '|' + day + '|' + event } } }
+          where: where
         },
         aggregations: [{ alias: 'n', count: {} }]
       }
@@ -2943,16 +2956,39 @@
     LIVE_SITES.forEach(function (s) {
       liveEventsOf(s).forEach(function (ev) {
         jobs.push(liveCountOne(s.id, day, ev).then(function (n) { return { site: s.id, event: ev, n: n }; }));
+        if (s.liveInternal) {
+          jobs.push(liveCountOne(s.id, day, ev, 'is_internal').then(function (n) { return { site: s.id, event: ev, n: n, internal: true }; }));
+        }
       });
+      if (s.liveInternal) {
+        jobs.push(liveCountOne(s.id, day, 'visit', 'returning').then(function (n) { return { site: s.id, returning: n }; }));
+      }
     });
     return Promise.all(jobs).then(function (arr) {
-      var counts = {}, ok = true;
+      var counts = {}, internal = {}, returning = {}, ok = true;
       arr.forEach(function (x) {
+        if (x.returning !== undefined) { returning[x.site] = x.returning; return; }
         if (!counts[x.site]) counts[x.site] = {};
+        if (x.internal) {
+          if (!internal[x.site]) internal[x.site] = {};
+          internal[x.site][x.event] = x.n;
+          if (x.n === null) ok = false;
+          return;
+        }
         counts[x.site][x.event] = x.n;
         if (x.n === null) ok = false;
       });
-      return { counts: counts, ok: ok };
+      /* v17 — 배틀링고: 전체 문서 수에서 is_internal:true(운영진·테스트·QA·로봇)를 빼고 '실사용'만 남긴다 */
+      LIVE_SITES.forEach(function (s) {
+        if (!s.liveInternal || !internal[s.id]) return;
+        liveEventsOf(s).forEach(function (ev) {
+          var total = counts[s.id] && counts[s.id][ev];
+          var hidden = internal[s.id][ev];
+          if (total == null || hidden == null) return;
+          counts[s.id][ev] = Math.max(0, Number(total) - Number(hidden));
+        });
+      });
+      return { counts: counts, ok: ok, internal: internal, returning: returning };
     });
   }
   function loadLiveActivity(withCounts) {
@@ -2970,6 +3006,8 @@
         feed: Array.isArray(feed) ? feed : (prev.feed || []),
         feedErr: feedErr,
         counts: cnt && cnt.counts ? cnt.counts : (prev.counts || {}),
+        internal: cnt && cnt.internal ? cnt.internal : (prev.internal || {}),
+        returning: cnt && cnt.returning ? cnt.returning : (prev.returning || {}),
         countsOk: cnt ? !!cnt.ok : (prev.countsOk !== false),
         error: feedErr
       };
@@ -3031,6 +3069,18 @@
     });
     /* v16 — 한영 입트임은 완주(game_complete)가 없어 공유 클릭을 표 아래 한 줄로 따로 적는다 */
     f += '<p class="lf-foot">🚗 한영 입트임은 완주 대신 <b>공유 클릭 ' + (shareNull ? '—' : instNum(shareSum) + '회') + '</b> · 전환 = 설치 클릭(오늘)</p>';
+    /* v17 — 배틀링고는 운영진·테스트·QA·로봇(is_internal:true)을 뺀 실사용만 셉니다 + D1+ 재방문(returning) */
+    var blSite = liveSiteMeta('battlelingo');
+    if (blSite && blSite.liveInternal) {
+      var blInt = (st.internal && st.internal.battlelingo) || null;
+      var blIntSum = null;
+      if (blInt) {
+        blIntSum = 0;
+        liveEventsOf(blSite).forEach(function (ev) { if (blInt[ev] == null) blIntSum = null; else if (blIntSum != null) blIntSum += Number(blInt[ev]) || 0; });
+      }
+      var blRet = st.returning && st.returning.battlelingo != null ? st.returning.battlelingo : null;
+      f += '<p class="lf-foot">🥊 배틀링고는 운영진·테스트·QA·로봇을 뺀 <b>실사용</b>만 셉니다 — 오늘 제외 <b>' + (blIntSum == null ? '—' : instNum(blIntSum) + '건') + '</b> · 재방문(D1+) <b>' + (blRet == null ? '—' : instNum(blRet) + '건') + '</b></p>';
+    }
     funnel.innerHTML = f;
     var feed = st.feed || [];
     var fh = '';
