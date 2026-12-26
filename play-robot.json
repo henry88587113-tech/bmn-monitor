@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-26T15:43:54.111+09:00",
-  "checked_at_label": "12-26 15:43",
+  "checked_at": "2026-12-26T16:00:39.001+09:00",
+  "checked_at_label": "12-26 16:00",
   "total": 92,
   "sites_total": 4,
-  "failed": 1,
-  "red": 1,
+  "failed": 0,
+  "red": 0,
   "amber": 0,
-  "green": 3,
+  "green": 4,
   "sites": [
     {
       "id": "younggo",
@@ -304,23 +304,18 @@
       "id": "playon",
       "label": "플레이온 방탈출",
       "url": "https://henry88587113-tech.github.io/younggo-academy/#/escape",
-      "state": "red",
-      "ms": 16611,
+      "state": "green",
+      "ms": 16444,
       "total": 23,
-      "passed": 22,
-      "failed": 1,
+      "passed": 23,
+      "failed": 0,
       "skipped": 0,
-      "failures": [
-        {
-          "name": "콘솔 에러 0건",
-          "detail": "Failed to load resource: the server responded with a status of 404 () (/younggo-academy/asset-DYLBOXP2.png) | Failed to load resource: the server responded with a status of 404 () (/younggo-academy/asset-DYLBOXP2.png)"
-        }
-      ],
+      "failures": [],
       "cases": [
         {
           "name": "화면 열림",
           "ok": true,
-          "detail": "1438ms",
+          "detail": "1441ms",
           "state": "pass"
         },
         {
@@ -350,13 +345,13 @@
         {
           "name": "첫 문 출발 바로 옆 아님",
           "ok": true,
-          "detail": "첫 문 d1 (0,1) — 출발 (0,0)에서 실제 3칸 · 맨해튼 1 (좌표 맨해튼 1이지만 벽으로 막힌 길목이라 1칸에 못 감)",
+          "detail": "첫 문 d1 (3,0) — 출발 (0,0)에서 실제 3칸 · 맨해튼 3",
           "state": "pass"
         },
         {
           "name": "이동",
           "ok": true,
-          "detail": "3칸 이동 · 위치 (1, 1)",
+          "detail": "3칸 이동 · 위치 (2, 0)",
           "state": "pass"
         },
         {
@@ -392,13 +387,13 @@
         {
           "name": "오답 후 1.5초 잠금 해제",
           "ok": true,
-          "detail": "[확인]을 누른 뒤 0.20초 만에 창이 닫힘(잠금 해제)",
+          "detail": "[확인]을 누른 뒤 0.15초 만에 창이 닫힘(잠금 해제)",
           "state": "pass"
         },
         {
           "name": "잠금 해제 후 재도전",
           "ok": true,
-          "detail": "잠금 해제 뒤 1.6초에 같은 문 문제가 다시 열림(문제 qb_elementary_007_24 · 새 문제)",
+          "detail": "잠금 해제 뒤 1.5초에 같은 문 문제가 다시 열림(문제 qb_elementary_003_01 · 새 문제)",
           "state": "pass"
         },
         {
@@ -427,26 +422,26 @@
         },
         {
           "name": "콘솔 에러 0건",
-          "ok": false,
-          "detail": "Failed to load resource: the server responded with a status of 404 () (/younggo-academy/asset-DYLBOXP2.png) | Failed to load resource: the server responded with a status of 404 () (/younggo-academy/asset-DYLBOXP2.png)",
-          "state": "fail"
+          "ok": true,
+          "detail": "",
+          "state": "pass"
         },
         {
           "name": "로그인 안쪽 플레이온 학원 포털",
           "ok": true,
-          "detail": "4282ms · 에이스 영어학원 Dashboard(원장)",
+          "detail": "4236ms · 에이스 영어학원 Dashboard(원장)",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 플레이온 학생 오답노트",
           "ok": true,
-          "detail": "31ms · 학생 오답노트",
+          "detail": "28ms · 학생 오답노트",
           "state": "pass"
         },
         {
           "name": "로그인 안쪽 학생 학습 이력",
           "ok": true,
-          "detail": "4810ms · \"학습 이력\"",
+          "detail": "4790ms · \"학습 이력\"",
           "state": "pass"
         },
         {
