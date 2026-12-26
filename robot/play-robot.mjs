@@ -74,6 +74,8 @@ const SITES = {
     startTestId: 'escape-solo-start',
     courseLabel: '초등',
     requirePage: 'escape-setup',
+    // 2026-12-26: 방탈출 설정 화면에 처음 1번 뜨는 인터랙티브 튜토리얼 오버레이 — [건너뛰기]를 직접 눌러 닫는다
+    tutorialCase: '튜토리얼 닫기(건너뛰기)',
     insideCheck: checkInsidePlayon,
   },
   battlelingo: {
@@ -135,6 +137,32 @@ async function waitQuizClosed(page, maxMs = 4000) {
     await page.waitForTimeout(200);
   }
   return !(await quizVisible(page));
+}
+
+/**
+ * 2026-12-26 🎮 새 인터랙티브 튜토리얼 오버레이 대응 (플레이온 공통 — GameTutorialOverlay).
+ *
+ * 12-26 새벽 배포로 처음 방문한 화면에 어두운 백드롭 + 노란 스포트라이트 + [건너뛰기 ›] 튜토리얼이 뜬다.
+ * 오버레이가 아래 버튼(방탈출이면 [시작] 버튼)을 덮어 로봇 클릭이 막히므로, 실제 사용자처럼
+ *   data-testid="tutorial-skip" ([건너뛰기 ›]) 버튼을 직접 클릭해 닫고, 오버레이가 실제로 사라졌는지 확인한다.
+ * (오버레이를 CSS/JS 로 숨기거나 클릭을 강제(force)하는 우회는 하지 않는다 — 사람이 누르는 그 버튼을 누른다)
+ */
+async function dismissGameTutorial(page, { waitMs = 5000 } = {}) {
+  const tutorial = page.locator('[data-testid="game-tutorial"]').first();
+  const seen = await tutorial.waitFor({ state: 'visible', timeout: waitMs }).then(() => true).catch(() => false);
+  if (!seen) return { seen: false, closed: false, skipText: '', text: '' };
+  const text = (await tutorial.innerText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 70);
+  const skip = page.locator('[data-testid="tutorial-skip"]').first();
+  const skipVisible = await skip.waitFor({ state: 'visible', timeout: 2500 }).then(() => true).catch(() => false);
+  if (!skipVisible) return { seen: true, closed: false, skipText: '', text, detail: '건너뛰기 버튼이 보이지 않음' };
+  const skipText = (await skip.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  let clickErr = '';
+  await skip.click({ timeout: 5000 }).catch((e) => { clickErr = String(e && e.message ? e.message : e).split('\n')[0].slice(0, 80); });
+  const closed = await tutorial.waitFor({ state: 'hidden', timeout: 5000 }).then(() => true).catch(() => false);
+  const detail = closed
+    ? `"${text}" → [${skipText || '건너뛰기'}] 클릭 후 닫힘`
+    : `[${skipText || '건너뛰기'}] 클릭했지만 튜토리얼이 닫히지 않음${clickErr ? ` — ${clickErr}` : ''}`;
+  return { seen: true, closed, skipText, text, detail, clickErr };
 }
 
 /**
@@ -347,7 +375,10 @@ async function playEscape(browser, id, cfg) {
         if (failed.origin === pageUrl.origin && failed.pathname === pageUrl.pathname) return;
       } catch { /* 주소를 못 읽으면 오류로 남긴다 */ }
     }
-    errors.push(t.slice(0, 160));
+    // 어떤 리소스가 실패했는지 바로 보이게 실패 주소(경로)를 함께 남긴다 — 예: 404 () (/younggo-academy/asset-….png)
+    let resPath = '';
+    try { if (where && /Failed to load resource/i.test(t)) resPath = ` (${new URL(where).pathname})`; } catch { /* 주소를 못 읽으면 생략 */ }
+    errors.push(`${t.slice(0, 160)}${resPath}`);
   });
 
   const t0 = Date.now();
@@ -359,6 +390,14 @@ async function playEscape(browser, id, cfg) {
       ? `${screen.ms}ms${screen.attempt > 1 ? ' (2번째 시도에 성공 — 첫 시도는 화면이 안 떴음)' : ''}`
       : `방탈출 화면이 뜨지 않음 — ${screen.detail}`);
     if (!screen.ok) throw new Error(`escape screen missing — ${screen.detail}`);
+
+    // 0) 새 인터랙티브 튜토리얼 오버레이(2026-12-26) — 뜨면 실제 [건너뛰기] 버튼을 눌러 닫고 닫힘을 확인한다
+    if (cfg.tutorialCase) {
+      const tut = await dismissGameTutorial(page);
+      if (tut.seen) add(cfg.tutorialCase, tut.closed, tut.detail);
+      else add(cfg.tutorialCase, true, '튜토리얼 팝업 없음(이미 본 상태·자동 표시 꺼짐)');
+      if (tut.seen && !tut.closed) throw new Error(`tutorial overlay did not close — ${tut.detail}`);
+    }
 
     // 1) 방 만들기
     await page.click(`[data-testid="${cfg.courseTestId}"]`, { timeout: 10000 }).catch(() => {});

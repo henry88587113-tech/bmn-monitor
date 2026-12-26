@@ -514,6 +514,38 @@ async function waitOptions(page, selectors, timeoutMs = 30000) {
   return hit;
 }
 
+/**
+ * 2026-12-26 🎮 새 인터랙티브 튜토리얼 오버레이 대응 (영고·말문클릭·플레이온 공통 GameTutorialOverlay).
+ *
+ * 12-26 새벽 배포로 게임 화면을 처음 열면 어두운 백드롭 + 노란 스포트라이트 + [건너뛰기 ›] 튜토리얼이 뜬다.
+ * 오버레이가 보기 버튼을 덮어 로봇 클릭이 막히므로, 실제 사용자처럼 data-testid="tutorial-skip"
+ * ([건너뛰기 ›]) 버튼을 직접 클릭해 닫고, 오버레이가 실제로 사라졌는지 확인한다.
+ * (숨김 처리·강제 클릭(force) 같은 우회 없이 사람이 누르는 그 버튼을 누른다)
+ */
+async function dismissTutorial(page, { waitMs = 6000 } = {}) {
+  const tutorial = page.locator('[data-testid="game-tutorial"]').first();
+  const seen = await tutorial.waitFor({ state: 'visible', timeout: waitMs }).then(() => true).catch(() => false);
+  if (!seen) return { seen: false, closed: false, skipText: '', text: '' };
+  const text = (await tutorial.innerText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 70);
+  const skip = page.locator('[data-testid="tutorial-skip"]').first();
+  const skipVisible = await skip.waitFor({ state: 'visible', timeout: 2500 }).then(() => true).catch(() => false);
+  if (!skipVisible) return { seen: true, closed: false, skipText: '', text, detail: '건너뛰기 버튼이 보이지 않음' };
+  const skipText = (await skip.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  let clickErr = '';
+  await skip.click({ timeout: 5000 }).catch((e) => { clickErr = String(e && e.message ? e.message : e).split('\n')[0].slice(0, 80); });
+  const closed = await tutorial.waitFor({ state: 'hidden', timeout: 5000 }).then(() => true).catch(() => false);
+  const detail = closed
+    ? `"${text}" → [${skipText || '건너뛰기'}] 클릭 후 닫힘`
+    : `[${skipText || '건너뛰기'}] 클릭했지만 튜토리얼이 닫히지 않음${clickErr ? ` — ${clickErr}` : ''}`;
+  return { seen: true, closed, skipText, text, detail };
+}
+
+/** 튜토리얼 닫기 결과를 검사 항목으로 남긴다 — 떴으면 [건너뛰기] 클릭 후 닫힘까지, 안 떴으면 '팝업 없음' 통과 */
+function addTutorialCase(add, tut) {
+  if (!tut.seen) { add('튜토리얼 닫기(건너뛰기)', true, '튜토리얼 팝업 없음(이미 본 상태·자동 표시 꺼짐)'); return; }
+  add('튜토리얼 닫기(건너뛰기)', tut.closed, tut.detail);
+}
+
 /** 게임창(없으면 본문) 글자 — 진행률·피드백 판정에 쓴다 */
 async function stageText(page, selectors) {
   for (const sel of selectors) {
@@ -551,6 +583,10 @@ async function testYounggoGame(browser) {
     const p0 = opts ? parseProgress(await stageText(page, [YG_STAGE])) : null;
     add('영고 빈칸 채우기 화면', Boolean(opts) && Boolean(p0), opts ? `보기 ${opts.n}개 · 진행 ${p0 ? p0.label : '?'}` : `보기 버튼이 뜨지 않음 — ${await domHint(page, '.game-stage')}`);
     if (!opts) throw new Error('younggo game options missing');
+    // 2026-12-26 🎮 첫 방문 튜토리얼 오버레이가 보기 버튼을 덮는다 — 실제 [건너뛰기] 버튼을 눌러 닫는다
+    const tut = await dismissTutorial(page);
+    addTutorialCase(add, tut);
+    if (tut.seen && !tut.closed) throw new Error(`tutorial overlay did not close — ${tut.detail}`);
     await page.locator(opts.sel).first().click({ timeout: 6000 });
     const feedback = await waitUntil(async () => {
       const banner = (await page.locator('[data-testid="game-feedback"]').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
@@ -583,6 +619,10 @@ async function testMalmunGame(browser) {
     const p0 = opts ? parseProgress(await stageText(page, [MC_STAGE])) : null;
     add('말문클릭 빈칸 채우기 화면', Boolean(opts) && Boolean(p0), opts ? `보기 ${opts.n}개 · 진행 ${p0 ? p0.label : '?'}` : `보기 버튼이 뜨지 않음 — ${await domHint(page, '.game-stage')}`);
     if (!opts) throw new Error('malmun game options missing');
+    // 2026-12-26 🎮 첫 방문 튜토리얼 오버레이가 보기 버튼을 덮는다 — 실제 [건너뛰기] 버튼을 눌러 닫는다
+    const tut = await dismissTutorial(page);
+    addTutorialCase(add, tut);
+    if (tut.seen && !tut.closed) throw new Error(`tutorial overlay did not close — ${tut.detail}`);
     await page.locator(opts.sel).first().click({ timeout: 6000 });
     const feedback = await waitUntil(async () => {
       const t = (await stageText(page, [MC_STAGE])).replace(/\s+/g, ' ');
@@ -614,13 +654,38 @@ async function testPlayonGame(browser) {
   try {
     await page.goto(`${GH}/younggo-academy/#/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const card = page.locator('[data-testid="public-demo-card-GAME-003"]').first();
-    const cardSeen = await card.waitFor({ state: 'visible', timeout: 25000 }).then(() => true).catch(() => false);
-    if (cardSeen) { await card.scrollIntoViewIfNeeded().catch(() => {}); await card.click({ force: true, timeout: 6000 }).catch(() => {}); }
+    const toggle = page.locator('[data-testid="public-demo-toggle"]').first();
+    // 2026-12-26: 홈 공개 체험은 추천 TOP 3 + '18종 게임 전체 보기' 접기 UI 로 바뀌었다 — GAME-003 은 접힌 15종 안에 있다.
+    // 실제 사용자처럼 [18종 게임 전체 보기] 버튼을 눌러 펼친 뒤 카드를 누른다(접힌 채로는 카드가 화면에 없다).
+    let cardSeen = await card.waitFor({ state: 'visible', timeout: 25000 }).then(() => true).catch(() => false);
+    if (!cardSeen) {
+      const tgSeen = await toggle.waitFor({ state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
+      const tgText = tgSeen ? (await toggle.innerText().catch(() => '')).replace(/\s+/g, ' ').trim() : '';
+      let expanded = false;
+      if (tgSeen) {
+        await toggle.scrollIntoViewIfNeeded().catch(() => {});
+        await toggle.click({ timeout: 6000 }).catch(() => {});
+        expanded = await waitUntil(async () => ((await toggle.getAttribute('aria-expanded')) === 'true') ? true : null, 3000, 150).then(Boolean).catch(() => false);
+      }
+      cardSeen = expanded && await card.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false);
+      add('18종 전체 보기 펼치기', cardSeen, cardSeen
+        ? `[${tgText || '18종 게임 전체 보기'}] 클릭 → 펼쳐짐(aria-expanded=true) · GAME-003 카드 보임`
+        : `${tgSeen ? `[${tgText || '18종 게임 전체 보기'}] 클릭했지만 펼쳐지지 않음(aria-expanded=${await toggle.getAttribute('aria-expanded').catch(() => '?')})` : '18종 전체 보기 버튼이 보이지 않음'} — GAME-003 카드 없음`);
+    } else {
+      add('18종 전체 보기 펼치기', true, '접힘 UI 없이 GAME-003 카드가 바로 보임');
+    }
+    if (cardSeen) { await card.scrollIntoViewIfNeeded().catch(() => {}); await card.click({ timeout: 6000 }).catch(() => {}); }
     const dlg = page.locator('[data-testid="demo-trial-dialog"]').first();
     const dlgSeen = await dlg.waitFor({ state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
     add('공개 체험 창 열림(GAME-003)', dlgSeen, dlgSeen ? '문법 빈칸 채우기 체험 창' : '체험 창이 열리지 않음');
     if (!dlgSeen) throw new Error('demo dialog missing');
-    await dlg.locator('[data-testid="demo-start"]').click({ timeout: 6000 });
+    // 카드를 누르면 autoStart 로 바로 문제가 시작된다 — 설정 화면의 [체험 시작] 버튼이 있을 때만 누른다
+    const startBtn = dlg.locator('[data-testid="demo-start"]').first();
+    if (await startBtn.isVisible().catch(() => false)) await startBtn.click({ timeout: 6000 });
+    // 2026-12-26 🎮 GAME-003 첫 방문 튜토리얼 오버레이 — 실제 [건너뛰기] 버튼을 눌러 닫는다
+    const tut = await dismissTutorial(page);
+    addTutorialCase(add, tut);
+    if (tut.seen && !tut.closed) throw new Error(`tutorial overlay did not close — ${tut.detail}`);
     const dlgText = async () => (await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ');
     const optN = await waitUntil(async () => {
       const n = await dlg.locator(PA_OPTIONS).count().catch(() => 0);
