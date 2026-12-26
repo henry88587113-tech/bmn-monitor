@@ -679,9 +679,14 @@ async function testPlayonGame(browser) {
     const dlgSeen = await dlg.waitFor({ state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
     add('공개 체험 창 열림(GAME-003)', dlgSeen, dlgSeen ? '문법 빈칸 채우기 체험 창' : '체험 창이 열리지 않음');
     if (!dlgSeen) throw new Error('demo dialog missing');
-    // 카드를 누르면 autoStart 로 바로 문제가 시작된다 — 설정 화면의 [체험 시작] 버튼이 있을 때만 누른다
+    // 카드를 누르면 autoStart 로 바로 문제가 시작된다 — 선택 화면의 [체험 시작] 버튼은 한 프레임 그려졌다 사라진다.
+    // (12-26 15:43 재실행: 6종 병렬로 느릴 때 isVisible 이 그 한 프레임을 잡아 6초 클릭 타임아웃 → 2/3 실패)
+    // 바로 문제가 뜨지 않고 [체험 시작] 버튼이 남아 있을 때만 짧게 누른다(사라지는 버튼을 오래 기다리지 않게).
     const startBtn = dlg.locator('[data-testid="demo-start"]').first();
-    if (await startBtn.isVisible().catch(() => false)) await startBtn.click({ timeout: 6000 });
+    const startedByItself = await waitUntil(async () => ((await dlg.locator(PA_OPTIONS).count().catch(() => 0)) >= 2 ? true : null), 1500, 150);
+    if (!startedByItself && await startBtn.isVisible().catch(() => false)) {
+      await startBtn.click({ timeout: 3000 }).catch(() => {});
+    }
     // 2026-12-26 🎮 GAME-003 첫 방문 튜토리얼 오버레이 — 실제 [건너뛰기] 버튼을 눌러 닫는다
     const tut = await dismissTutorial(page);
     addTutorialCase(add, tut);
