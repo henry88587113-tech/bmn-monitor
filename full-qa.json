@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-26T22:06:19.776+09:00",
-  "checked_at_label": "12-26 22:06",
+  "checked_at": "2026-12-27T06:11:34.813+09:00",
+  "checked_at_label": "12-27 06:11",
   "questions": {
     "state": "green",
     "sites_total": 4,
@@ -13,7 +13,7 @@
         "id": "battlelingo",
         "label": "배틀링고",
         "repo": "battlelingo-app",
-        "commit": "725f0bd",
+        "commit": "b46e6d8",
         "state": "green",
         "questions": 1104,
         "problems": 0,
@@ -24,7 +24,7 @@
           "영어 ENGLISH_BANK": 392,
           "영어 초보자 ENGLISH_BEGINNER_BANK": 300
         },
-        "ms": 760,
+        "ms": 4697,
         "error": ""
       },
       {
@@ -43,14 +43,14 @@
           "빈칸": 39,
           "패턴": 6
         },
-        "ms": 593,
+        "ms": 1801,
         "error": ""
       },
       {
         "id": "malmun",
         "label": "말문클릭",
         "repo": "korean-click-flow",
-        "commit": "e4054a9",
+        "commit": "19a4223",
         "state": "green",
         "questions": 1294,
         "problems": 0,
@@ -73,7 +73,7 @@
           "그림 문장": 32,
           "그림 객관식": 24
         },
-        "ms": 627,
+        "ms": 2353,
         "error": ""
       },
       {
@@ -90,11 +90,11 @@
           "방탈출 풀(4코스)": 328,
           "방탈출 미션": 80
         },
-        "ms": 645,
+        "ms": 1581,
         "error": ""
       }
     ],
-    "ms": 2630,
+    "ms": 10436,
     "note": "4개 사이트 공개 저장소의 문제은행을 매일 1회 전수 검사합니다(빈 보기·빈 정답·보기 중복·정답-보기 일치·말투 혼용 등). 문제가 1건이라도 있으면 🔴 로 바뀝니다."
   },
   "state": "green",
@@ -112,10 +112,10 @@
         "id": "bl-solo",
         "label": "배틀링고 방탈출 개인전(1:1)",
         "kind": "escape-mode",
-        "code": "W76TEA",
+        "code": "NEJ4NF",
         "cleaned": true,
         "state": "green",
-        "ms": 35248,
+        "ms": 34442,
         "total": 14,
         "passed": 14,
         "failed": 0,
@@ -124,13 +124,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "7635ms",
+            "detail": "8035ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 W76TEA",
+            "detail": "방 코드 NEJ4NF",
             "state": "pass"
           },
           {
@@ -190,7 +190,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 W76TEA·선수 표시",
+            "detail": "중계 화면에 방 NEJ4NF·선수 표시",
             "state": "pass"
           },
           {
@@ -202,7 +202,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 W76TEA · 문서 18개 삭제",
+            "detail": "방 NEJ4NF · 문서 18개 삭제",
             "state": "pass"
           }
         ]
@@ -211,10 +211,10 @@
         "id": "bl-2v2",
         "label": "배틀링고 방탈출 2:2 팀전",
         "kind": "escape-mode",
-        "code": "S7NBCT",
+        "code": "JNK3SD",
         "cleaned": true,
         "state": "green",
-        "ms": 62589,
+        "ms": 58521,
         "total": 16,
         "passed": 16,
         "failed": 0,
@@ -223,13 +223,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "7690ms",
+            "detail": "8066ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 S7NBCT",
+            "detail": "방 코드 JNK3SD",
             "state": "pass"
           },
           {
@@ -301,7 +301,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 S7NBCT·선수 표시",
+            "detail": "중계 화면에 방 JNK3SD·선수 표시",
             "state": "pass"
           },
           {
@@ -313,7 +313,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 S7NBCT · 문서 20개 삭제",
+            "detail": "방 JNK3SD · 문서 20개 삭제",
             "state": "pass"
           }
         ]
@@ -322,10 +322,10 @@
         "id": "bl-3v3",
         "label": "배틀링고 방탈출 3:3 팀전",
         "kind": "escape-mode",
-        "code": "U33D8U",
+        "code": "EVKKM9",
         "cleaned": true,
         "state": "green",
-        "ms": 74573,
+        "ms": 74033,
         "total": 16,
         "passed": 16,
         "failed": 0,
@@ -334,13 +334,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "7679ms",
+            "detail": "8035ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 U33D8U",
+            "detail": "방 코드 EVKKM9",
             "state": "pass"
           },
           {
@@ -412,7 +412,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 U33D8U·선수 표시",
+            "detail": "중계 화면에 방 EVKKM9·선수 표시",
             "state": "pass"
           },
           {
@@ -424,7 +424,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 U33D8U · 문서 22개 삭제",
+            "detail": "방 EVKKM9 · 문서 22개 삭제",
             "state": "pass"
           }
         ]
@@ -434,7 +434,7 @@
         "label": "영고 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 5713,
+        "ms": 5359,
         "total": 5,
         "passed": 5,
         "failed": 0,
@@ -477,7 +477,7 @@
         "label": "말문클릭 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 4010,
+        "ms": 3881,
         "total": 5,
         "passed": 5,
         "failed": 0,
@@ -520,7 +520,7 @@
         "label": "플레이온 일반 학습 게임(공개 체험 GAME-003)",
         "kind": "game",
         "state": "green",
-        "ms": 43621,
+        "ms": 42988,
         "total": 7,
         "passed": 7,
         "failed": 0,
@@ -553,7 +553,7 @@
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 \"A studies\" → 오답 피드백",
+            "detail": "선택 \"A studying\" → 오답 피드백",
             "state": "pass"
           },
           {
@@ -571,7 +571,7 @@
         ]
       }
     ],
-    "ms": 75486,
+    "ms": 74868,
     "note": "매일 1회 배틀링고 방탈출 1:1/2:2/3:3 실전 방(정원·팀 분배·시작 가드·중계, 테스트 방 즉시 삭제)과 영고·말문클릭·플레이온 일반 학습 게임 1회 풀이 결과입니다."
   }
 }
