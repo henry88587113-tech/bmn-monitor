@@ -220,7 +220,8 @@ git add worlds-3d.json
 | 방문 | Firestore `playon-academy` → `site_visits/drive_tikitaka` (`today`·`todayDate`·`total`) | 같은 기기 하루 1회 · 문서가 아직 없으면 0명 |
 | 설치 | 같은 프로젝트 → `app_stats/drive_tikitaka` (`count`·`android`·`ios`·`desktop`) | `app_installs/{site}_{device_id}` 와 한 커밋에서 +1 |
 | 가입자 | 없음(비로그인 핸즈프리 PWA) | `—` · 비로그인 체험 |
-| 실시간 활동 | `live_activity` (이벤트 `visit`·`start_click`·`install_click`·`share_click`·`leave`) | 실시간 활동 표(입장→시작→완주→전환)에는 넣지 않고 **최근 활동 피드에만** 표시 |
+| 실시간 활동 | `live_activity` (이벤트 `visit`·`start_click`·`install_click`·`share_click`·`leave`) | v16(2026-12-26)부터 실시간 활동 표 **6번째 줄**에 입장(visit)·시작(start_click)·전환(install_click)으로 표시 · 완주 칸은 `—`(공유 클릭 share_click 은 표 아래 한 줄) · 최근 활동 피드에도 그대로 |
+| 설치 클릭 | 같은 `live_activity` 에서 `site=drive_tikitaka` · `event=install_click` 문서 수 (누적) | **앱 설치(다운로드) 현황** 6개 타일 모두 설치 완료 숫자 아래 `클릭 N회` 보조 표시 (v16) |
 
 - 설치는 「앱 설치 현황」 6개 사이트 합계에 포함됩니다. 기존 5대 사이트의 실시간 점검 카드·신호등 집계는 그대로입니다.
 - 모바일 설치는 6개 타일 **3+3** 배치, 데스크톱은 6칸 한 줄입니다.

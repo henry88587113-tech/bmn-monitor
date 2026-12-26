@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v15" />
+<meta name="monitor-version" content="bmn-monitor-v16" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v16 (2026-12-26): 👥 실제 사람 실시간 활동 표에 6번째 줄 🚗 한영 입트임(drive_tikitaka) 추가 — 입장(visit)·시작(start_click)·전환(install_click), 완주 없음(공유 클릭 share_click 은 표 아래 한 줄로 별도 표기) · 📲 앱 설치 현황 6개 사이트 타일에 누적 '설치 클릭 N회' 보조 표시 + 아이폰·PC 홈 화면 추가 안내 한 줄 -->
 <!-- bmn-monitor-v15 (2026-12-25): 오류 필터 수리 — ① 교차 출처(opaque) 사이트(배틀링고)도 Last-Modified 를 CORS 로 읽어 배포 시각을 자동 갱신('이전배포' 정리) ② 말문클릭 구 경로 /korean-click-flow/… 에서 난 오류는 '구경로·구SW'로 접기(도메인 전환 뒤 구 SW 캐시 기기 잔여 기록) ③ 배포 기준표 최신화 -->
 <!-- bmn-monitor-v14 (2026-12-24): 🚨 사용자 실시간 막힘(로그인·게임·저장 실패) 카드 — runtime_errors category:'user_block' 전용 요약 · 단순 사용자 취소/입력 오류는 노란 참고/접힘으로 분리 -->
 <!-- bmn-monitor-v13 (2026-12-24): 🧭 유입 경로 꼬리표에 와디즈 베타(wadiz_beta)·교실/학원(classroom) 추가 — 12/23 실측 4·3방문이 카드에 안 보이던 것 -->
@@ -242,6 +243,9 @@
   .it-cell .ic{font-size:15px;line-height:1}
   .it-cell b{display:block;font-size:23px;font-weight:900;letter-spacing:-1.1px;color:var(--ink);font-variant-numeric:tabular-nums;margin:1px 0 1px}
   .it-cell small{display:block;font-size:9.5px;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* v16 — 설치 완료(기기) 숫자 아래에 누적 설치 클릭 횟수를 작은 보조 글씨로 나란히 표시 */
+  .it-cell .it-click{display:block;font-size:9px;font-weight:900;color:#0e6e6b;line-height:1.25;margin:-1px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .it-cell .it-click[data-off="1"]{color:#94a3b8}
   .inst-plat{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
   .inst-plat .chip{font-size:10.5px;font-weight:800}
   .inst-note{font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1.55;margin:9px 12px 0}
@@ -252,6 +256,7 @@
   @media(max-width:360px){
     .it-cell b{font-size:19px}
     .it-cell small{font-size:8.5px}
+    .it-cell .it-click{font-size:8px}
     .inst-total b{font-size:38px}
   }
   @media(max-width:300px){
@@ -364,6 +369,9 @@
   .lf-site b{display:block;font-size:11.5px;font-weight:900;color:var(--ink);line-height:1.25;letter-spacing:-.3px;overflow-wrap:anywhere;min-width:0}
   .lf-n{text-align:center;font-size:14px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.4px;min-width:0}
   .lf-n[data-off="1"]{color:#94a3b8;font-size:11px}
+  /* v16 — 한영 입트임은 완주가 없어 공유 클릭을 표 아래 한 줄로 따로 보여 준다 */
+  .lf-foot{margin:0;padding:1px 4px 0;font-size:10px;font-weight:800;color:var(--ink2);line-height:1.5;word-break:keep-all}
+  .lf-foot b{color:#0e6e6b;font-weight:900}
   .live-feed-h{padding:11px 14px 2px;font-size:11.5px;font-weight:900;color:var(--navy);letter-spacing:-.2px}
   .live-feed{display:flex;flex-direction:column;gap:5px;padding:5px 12px 0;min-width:0}
   .fe{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1.5px solid #eaf0f7;border-radius:11px;background:#fff;min-width:0;font-size:10.5px;font-weight:800}
@@ -643,7 +651,7 @@
       </div>
       <div class="live-feed-h">최근 활동 (최신 15건)</div>
       <div class="live-feed" id="liveFeed"><p class="snap-note" style="padding:2px">최근 활동을 불러오고 있어요…</p></div>
-      <p class="live-note" id="liveNote">무작위 익명 세션 ID(탭을 닫으면 사라짐) + 기기 구분(📱 모바일 / 💻 PC)만 셉니다 · QA 로봇·헤드리스·개발(localhost)·내 기기(?me=1)는 자동 제외 · 15초마다 새 활동</p>
+      <p class="live-note" id="liveNote">무작위 익명 세션 ID(탭을 닫으면 사라짐) + 기기 구분(📱 모바일 / 💻 PC)만 셉니다 · QA 로봇·헤드리스·개발(localhost)·내 기기(?me=1)는 자동 제외 · 15초마다 새 활동 · 🚗 한영 입트임은 입장(visit)·시작 클릭·공유 클릭·설치 클릭 기준(완주 없음)으로도 위 숫자에 합산됩니다</p>
       <div class="live-foot">
         <button type="button" id="liveRefresh">↻ 지금 새로고침</button>
         <span id="liveWhen">—</span>
@@ -666,15 +674,15 @@
         <span class="it-u">대 (기기)</span>
       </div>
       <div class="inst-grid" id="instGrid">
-        <div class="it-cell"><span class="ic">🥊</span><b id="inst-battlelingo">—</b><small>배틀링고</small></div>
-        <div class="it-cell"><span class="ic">🎓</span><b id="inst-younggo">—</b><small>영고</small></div>
-        <div class="it-cell"><span class="ic">👆</span><b id="inst-malmun">—</b><small>말문클릭</small></div>
-        <div class="it-cell"><span class="ic">🏫</span><b id="inst-playon">—</b><small>플레이온</small></div>
-        <div class="it-cell"><span class="ic">🎮</span><b id="inst-playon3d">—</b><small>PLAY ON 3D</small></div>
-        <div class="it-cell"><span class="ic">🚗</span><b id="inst-drive_tikitaka">—</b><small>한영 입트임</small></div>
+        <div class="it-cell"><span class="ic">🥊</span><b id="inst-battlelingo">—</b><span class="it-click" id="inst-click-battlelingo" data-off="1">클릭 —</span><small>배틀링고</small></div>
+        <div class="it-cell"><span class="ic">🎓</span><b id="inst-younggo">—</b><span class="it-click" id="inst-click-younggo" data-off="1">클릭 —</span><small>영고</small></div>
+        <div class="it-cell"><span class="ic">👆</span><b id="inst-malmun">—</b><span class="it-click" id="inst-click-malmun" data-off="1">클릭 —</span><small>말문클릭</small></div>
+        <div class="it-cell"><span class="ic">🏫</span><b id="inst-playon">—</b><span class="it-click" id="inst-click-playon" data-off="1">클릭 —</span><small>플레이온</small></div>
+        <div class="it-cell"><span class="ic">🎮</span><b id="inst-playon3d">—</b><span class="it-click" id="inst-click-playon3d" data-off="1">클릭 —</span><small>PLAY ON 3D</small></div>
+        <div class="it-cell"><span class="ic">🚗</span><b id="inst-drive_tikitaka">—</b><span class="it-click" id="inst-click-drive_tikitaka" data-off="1">클릭 —</span><small>한영 입트임</small></div>
       </div>
       <div class="inst-plat" id="instPlat"><span class="chip">기기별 집계 준비 중…</span></div>
-      <p class="inst-note">"2026-12-17 적용 이후 설치·실행 기기 수 (1기기 1회)" — 같은 기기에서 여러 번 열어도 사이트마다 1번만 셉니다.</p>
+      <p class="inst-note">"2026-12-17 적용 이후 설치·실행 기기 수 (1기기 1회)" — 같은 기기에서 여러 번 열어도 사이트마다 1번만 셉니다.<br/>설치 클릭 N회 = 각 사이트의 설치 버튼을 누른 횟수(누적 · 설치 완료와 별도 집계).<br/>아이폰·일부 PC는 홈 화면 추가 후 아이콘으로 1회 열어야 설치 완료로 잡힙니다(설치 클릭과 별도 집계).</p>
       <div class="inst-foot">
         <button type="button" id="instRefresh">↻ 숫자 새로고침</button>
         <span id="instWhen">—</span>
@@ -2361,6 +2369,46 @@
     try { return v.toLocaleString('ko-KR'); } catch (e) { return String(v); }
   }
 
+  /* v16(2026-12-26) — 누적 '설치 클릭' 횟수: live_activity 에서 site == 사이트 · event == 'install_click' 인 문서 수.
+     둘 다 '같음(EQUAL)' 조건이라 복합 색인 없이 기존 단일 필드 색인만으로 집계된다. 실패하면 null → '클릭 —'.
+     설치 완료(app_stats.count, 1기기 1회)와는 별도 집계 — 눌렀는데 아직 홈 화면으로 열지 않은 경우가 클릭에만 남는다. */
+  var INST_AGG_URL = 'https://firestore.googleapis.com/v1/projects/' + FB.playon.pid + '/databases/(default)/documents:runAggregationQuery?key=' + encodeURIComponent(FB.playon.key);
+  function instClickTotal(site) {
+    var body = {
+      structuredAggregationQuery: {
+        structuredQuery: {
+          from: [{ collectionId: 'live_activity' }],
+          where: { compositeFilter: { op: 'AND', filters: [
+            { fieldFilter: { field: { fieldPath: 'site' }, op: 'EQUAL', value: { stringValue: site } } },
+            { fieldFilter: { field: { fieldPath: 'event' }, op: 'EQUAL', value: { stringValue: 'install_click' } } }
+          ] } }
+        },
+        aggregations: [{ alias: 'n', count: {} }]
+      }
+    };
+    return req(INST_AGG_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        if (!r.res || !r.res.ok) return null;
+        return r.res.json().catch(function () { return null; }).then(function (rows) {
+          var row = Array.isArray(rows) ? rows[0] : null;
+          var af = row && row.result && row.result.aggregateFields;
+          if (!af || !af.n) return null;
+          var v = af.n.integerValue != null ? af.n.integerValue : af.n.doubleValue;
+          var n = Number(v);
+          return isFinite(n) ? n : null;
+        });
+      }, function () { return null; });
+  }
+  function loadInstallClicks() {
+    return Promise.all(INST_SITES.map(function (s) {
+      return instClickTotal(s.id).then(function (n) { return { id: s.id, n: n }; }, function () { return { id: s.id, n: null }; });
+    })).then(function (arr) {
+      var clicks = {};
+      arr.forEach(function (x) { clicks[x.id] = x.n; });
+      return clicks;
+    });
+  }
+
   /* 합계는 app_stats/{site} 문서 5개(숫자만)만 읽는다 — 설치 기기가 늘어도 읽기 비용이 그대로다.
      (기기별 원본은 app_installs 에 남아 있지만 관제탑은 매번 세지 않는다)
      문서가 있는 사이트만 더하므로 '합계 = 타일 5개 값의 합'이 항상 맞는다. */
@@ -2385,15 +2433,17 @@
         if (t > last) last = t;
       });
       INST_SITES.forEach(function (s) { total += Number(bySite[s.id]) || 0; });
-      state.installs = {
-        loaded: true, total: total, bySite: bySite, byPlat: byPlat,
-        last: last, at: Date.now(), error: '', capped: false
-      };
-      renderInstalls();
-      return state.installs;
+      return loadInstallClicks().then(function (clicks) {
+        state.installs = {
+          loaded: true, total: total, bySite: bySite, byPlat: byPlat, clicks: clicks,
+          last: last, at: Date.now(), error: '', capped: false
+        };
+        renderInstalls();
+        return state.installs;
+      });
     }, function (e) {
       state.installs = {
-        loaded: false, total: 0, bySite: {}, byPlat: {}, last: 0, at: 0,
+        loaded: false, total: 0, bySite: {}, byPlat: {}, clicks: {}, last: 0, at: 0,
         error: String((e && e.message) || e), capped: false
       };
       renderInstalls();
@@ -2409,7 +2459,10 @@
       pill.setAttribute('data-state', st.error ? 'red' : 'gray');
       pill.textContent = st.error ? '읽지 못함' : '불러오는 중';
       if (totalEl) totalEl.textContent = '—';
-      INST_SITES.forEach(function (s) { var el = $('inst-' + s.id); if (el) el.textContent = '—'; });
+      INST_SITES.forEach(function (s) {
+        var el = $('inst-' + s.id); if (el) el.textContent = '—';
+        var cel = $('inst-click-' + s.id); if (cel) { cel.textContent = '클릭 —'; cel.setAttribute('data-off', '1'); }
+      });
       if (platEl) platEl.innerHTML = '<span class="chip">' + (st.error ? '설치 기록을 읽지 못했습니다' : '기기별 집계 준비 중…') + '</span>';
       if (whenEl) whenEl.textContent = st.error ? ('오류: ' + esc(st.error)) : '—';
       return;
@@ -2420,6 +2473,13 @@
     INST_SITES.forEach(function (s) {
       var el = $('inst-' + s.id);
       if (el) el.textContent = instNum(st.bySite[s.id] || 0);
+      /* v16 — 설치 완료 숫자 아래에 누적 설치 클릭 횟수를 나란히 */
+      var cel = $('inst-click-' + s.id);
+      if (cel) {
+        var cn = st.clicks ? st.clicks[s.id] : null;
+        if (cn == null) { cel.textContent = '클릭 —'; cel.setAttribute('data-off', '1'); }
+        else { cel.textContent = '클릭 ' + instNum(cn) + '회'; cel.setAttribute('data-off', '0'); }
+      }
     });
     pill.setAttribute('data-state', total ? 'green' : 'gray');
     pill.textContent = total ? ('합계 ' + instNum(total) + '대') : '아직 0대';
@@ -2453,11 +2513,13 @@
     { id: 'playon3d', icon: '🎮', label: 'PLAY ON 3D', noJoin: true },
     /* 2026-12-22 — 운전 티키타카 앱(이름 「한영 입트임」, 키는 drive_tikitaka 그대로) · 비로그인 체험(noJoin)
        · zeroIfMissing: 카운터는 살아 있지만 아직 방문 0건이라 site_visits 문서가 없을 때도 '집계 연결 전' 대신 0명
-       · noLive: 실시간 활동(입장→시작→완주→전환) 이벤트 모양이 달라(visit·start_click·install_click·share_click·leave)
-         실시간 활동 표에는 넣지 않고 최근 활동 피드에만 그대로 보인다 */
-    { id: 'drive_tikitaka', icon: '🚗', label: '한영 입트임', noJoin: true, noLive: true, zeroIfMissing: true }
+       · v16(2026-12-26): 실시간 활동 표 6번째 줄에도 넣는다. 이 앱의 이벤트 모양이 기존 5곳과 다르다(visit·start_click·install_click·share_click·leave)
+         → live.events 로 이 사이트에서 셀 이벤트를 따로 정하고, 시작 칸 = start_click, 완주 칸 = 없음(done:null → '—'),
+           전환 칸 = install_click 으로 맞춘다. 완주 대신 공유 클릭(share_click)은 표 아래 한 줄로 따로 보여 준다. */
+    { id: 'drive_tikitaka', icon: '🚗', label: '한영 입트임', noJoin: true, zeroIfMissing: true,
+      live: { events: ['visit', 'start_click', 'share_click', 'install_click'], start: 'start_click', done: null, conv: 'install_click', share: 'share_click' } }
   ];
-  /* 👥 실시간 활동 표·집계에 넣는 사이트(기존 5곳 그대로) — noLive 표시한 사이트는 뺀다 */
+  /* 👥 실시간 활동 표·집계에 넣는 사이트 — 기존 5곳 + v16부터 한영 입트임(drive_tikitaka) 6번째 줄 */
   var LIVE_SITES = VIS_SITES.filter(function (s) { return !s.noLive; });
   var VIS_COLLECTION = 'site_visits';
 
@@ -2789,7 +2851,10 @@
      · 최근 15건(feed) + 오늘 사이트·이벤트별 집계(bucket 단일 필드 색인)만 읽는다 — 가볍다. */
   var LIVE_COLLECTION = 'live_activity';
   var LIVE_FEED_LIMIT = 15;
+  /* 기본 5개 사이트의 오늘 집계 이벤트. 한영 입트임(drive_tikitaka)처럼 이벤트 모양이 다른 사이트는
+     VIS_SITES 의 live.events 로 따로 정한다(v16) */
   var LIVE_COUNT_EVENTS = ['visit', 'game_start', 'game_complete', 'login_click', 'install_click'];
+  function liveEventsOf(s) { return (s && s.live && s.live.events) || LIVE_COUNT_EVENTS; }
   var LIVE_EVENTS = [
     { id: 'visit', label: '입장', icon: '👋', col: 'blue' },
     /* 한영 입트임(drive_tikitaka)이 보내는 이벤트 — 최근 활동 피드에 이름 그대로 보여 준다 */
@@ -2876,7 +2941,7 @@
   function loadLiveCounts(day) {
     var jobs = [];
     LIVE_SITES.forEach(function (s) {
-      LIVE_COUNT_EVENTS.forEach(function (ev) {
+      liveEventsOf(s).forEach(function (ev) {
         jobs.push(liveCountOne(s.id, day, ev).then(function (n) { return { site: s.id, event: ev, n: n }; }));
       });
     });
@@ -2922,14 +2987,23 @@
     }
     var counts = st.counts || {};
     var sum = { visit: 0, start: 0, done: 0, conv: 0 };
-    var anyNull = false;
+    var shareSum = 0, shareNull = false, anyNull = false;
     LIVE_SITES.forEach(function (s) {
       var c = counts[s.id] || {};
-      if (c.visit == null || c.game_start == null || c.game_complete == null || c.login_click == null || c.install_click == null) anyNull = true;
+      var lv = s.live || null;
+      /* v16 — 사이트마다 이벤트 이름이 다를 수 있어 칸을 맞춰 읽는다(한영 입트임: 시작=start_click · 완주 없음 · 전환=install_click) */
+      liveEventsOf(s).forEach(function (ev) { if (c[ev] == null) anyNull = true; });
+      var startV = lv ? c[lv.start] : c.game_start;
+      var doneV = lv ? (lv.done ? c[lv.done] : null) : c.game_complete;
+      var convV = lv ? c[lv.conv] : ((c.login_click == null || c.install_click == null) ? null : (Number(c.login_click) || 0) + (Number(c.install_click) || 0));
       sum.visit += Number(c.visit) || 0;
-      sum.start += Number(c.game_start) || 0;
-      sum.done += Number(c.game_complete) || 0;
-      sum.conv += (Number(c.login_click) || 0) + (Number(c.install_click) || 0);
+      sum.start += Number(startV) || 0;
+      sum.done += Number(doneV) || 0;
+      sum.conv += Number(convV) || 0;
+      if (lv && lv.share) {
+        if (c[lv.share] == null) shareNull = true;
+        else shareSum += Number(c[lv.share]) || 0;
+      }
     });
     function setKpi(id, boxId, val, off) {
       var el = $(id), box = $(boxId);
@@ -2944,13 +3018,19 @@
     var f = '<div class="live-head"><span>사이트</span><span>입장</span><span>시작</span><span>완주</span><span>전환</span></div>';
     LIVE_SITES.forEach(function (s) {
       var c = counts[s.id] || {};
-      var conv = (c.login_click == null || c.install_click == null) ? null : (Number(c.login_click) || 0) + (Number(c.install_click) || 0);
+      var lv = s.live || null;
+      var startEv = lv ? lv.start : 'game_start';
+      var doneEv = lv ? lv.done : 'game_complete';
+      var conv = lv ? c[lv.conv] : ((c.login_click == null || c.install_click == null) ? null : (Number(c.login_click) || 0) + (Number(c.install_click) || 0));
       f += '<div class="lf-row" data-site="' + s.id + '">' +
         '<div class="lf-site"><span aria-hidden="true">' + s.icon + '</span><b>' + esc(s.label) + '</b></div>' +
-        cell(c, 'visit') + cell(c, 'game_start') + cell(c, 'game_complete') +
+        cell(c, 'visit') + cell(c, startEv) +
+        (doneEv ? cell(c, doneEv) : '<span class="lf-n" data-off="1" title="한영 입트임은 완주 대신 공유 클릭(' + esc(lv.share) + ')을 셉니다">—</span>') +
         (conv == null ? '<span class="lf-n" data-off="1">—</span>' : '<span class="lf-n">' + instNum(conv) + '</span>') +
         '</div>';
     });
+    /* v16 — 한영 입트임은 완주(game_complete)가 없어 공유 클릭을 표 아래 한 줄로 따로 적는다 */
+    f += '<p class="lf-foot">🚗 한영 입트임은 완주 대신 <b>공유 클릭 ' + (shareNull ? '—' : instNum(shareSum) + '회') + '</b> · 전환 = 설치 클릭(오늘)</p>';
     funnel.innerHTML = f;
     var feed = st.feed || [];
     var fh = '';
