@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-27T06:11:34.813+09:00",
-  "checked_at_label": "12-27 06:11",
+  "checked_at": "2026-12-28T06:09:00.688+09:00",
+  "checked_at_label": "12-28 06:09",
   "questions": {
     "state": "green",
     "sites_total": 4,
@@ -13,7 +13,7 @@
         "id": "battlelingo",
         "label": "배틀링고",
         "repo": "battlelingo-app",
-        "commit": "b46e6d8",
+        "commit": "2a78284",
         "state": "green",
         "questions": 1104,
         "problems": 0,
@@ -24,7 +24,7 @@
           "영어 ENGLISH_BANK": 392,
           "영어 초보자 ENGLISH_BEGINNER_BANK": 300
         },
-        "ms": 4697,
+        "ms": 3304,
         "error": ""
       },
       {
@@ -43,14 +43,14 @@
           "빈칸": 39,
           "패턴": 6
         },
-        "ms": 1801,
+        "ms": 1658,
         "error": ""
       },
       {
         "id": "malmun",
         "label": "말문클릭",
         "repo": "korean-click-flow",
-        "commit": "19a4223",
+        "commit": "d884ce5",
         "state": "green",
         "questions": 1294,
         "problems": 0,
@@ -73,7 +73,7 @@
           "그림 문장": 32,
           "그림 객관식": 24
         },
-        "ms": 2353,
+        "ms": 1621,
         "error": ""
       },
       {
@@ -90,11 +90,11 @@
           "방탈출 풀(4코스)": 328,
           "방탈출 미션": 80
         },
-        "ms": 1581,
+        "ms": 1591,
         "error": ""
       }
     ],
-    "ms": 10436,
+    "ms": 8181,
     "note": "4개 사이트 공개 저장소의 문제은행을 매일 1회 전수 검사합니다(빈 보기·빈 정답·보기 중복·정답-보기 일치·말투 혼용 등). 문제가 1건이라도 있으면 🔴 로 바뀝니다."
   },
   "state": "green",
@@ -112,10 +112,10 @@
         "id": "bl-solo",
         "label": "배틀링고 방탈출 개인전(1:1)",
         "kind": "escape-mode",
-        "code": "NEJ4NF",
+        "code": "TKZT23",
         "cleaned": true,
         "state": "green",
-        "ms": 34442,
+        "ms": 34980,
         "total": 14,
         "passed": 14,
         "failed": 0,
@@ -124,13 +124,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "8035ms",
+            "detail": "7708ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 NEJ4NF",
+            "detail": "방 코드 TKZT23",
             "state": "pass"
           },
           {
@@ -190,7 +190,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 NEJ4NF·선수 표시",
+            "detail": "중계 화면에 방 TKZT23·선수 표시",
             "state": "pass"
           },
           {
@@ -202,7 +202,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 NEJ4NF · 문서 18개 삭제",
+            "detail": "방 TKZT23 · 문서 18개 삭제",
             "state": "pass"
           }
         ]
@@ -211,10 +211,10 @@
         "id": "bl-2v2",
         "label": "배틀링고 방탈출 2:2 팀전",
         "kind": "escape-mode",
-        "code": "JNK3SD",
+        "code": "DGNMQL",
         "cleaned": true,
         "state": "green",
-        "ms": 58521,
+        "ms": 55175,
         "total": 16,
         "passed": 16,
         "failed": 0,
@@ -223,13 +223,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "8066ms",
+            "detail": "7720ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 JNK3SD",
+            "detail": "방 코드 DGNMQL",
             "state": "pass"
           },
           {
@@ -301,7 +301,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 JNK3SD·선수 표시",
+            "detail": "중계 화면에 방 DGNMQL·선수 표시",
             "state": "pass"
           },
           {
@@ -313,7 +313,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 JNK3SD · 문서 20개 삭제",
+            "detail": "방 DGNMQL · 문서 20개 삭제",
             "state": "pass"
           }
         ]
@@ -322,10 +322,10 @@
         "id": "bl-3v3",
         "label": "배틀링고 방탈출 3:3 팀전",
         "kind": "escape-mode",
-        "code": "EVKKM9",
+        "code": "4H342F",
         "cleaned": true,
         "state": "green",
-        "ms": 74033,
+        "ms": 69867,
         "total": 16,
         "passed": 16,
         "failed": 0,
@@ -334,13 +334,13 @@
           {
             "name": "방탈출 입구 화면 열림",
             "ok": true,
-            "detail": "8035ms",
+            "detail": "7676ms",
             "state": "pass"
           },
           {
             "name": "방 만들기·대기실 입장",
             "ok": true,
-            "detail": "방 코드 EVKKM9",
+            "detail": "방 코드 4H342F",
             "state": "pass"
           },
           {
@@ -412,7 +412,7 @@
           {
             "name": "중계 화면 연결",
             "ok": true,
-            "detail": "중계 화면에 방 EVKKM9·선수 표시",
+            "detail": "중계 화면에 방 4H342F·선수 표시",
             "state": "pass"
           },
           {
@@ -424,7 +424,7 @@
           {
             "name": "테스트 방 즉시 삭제",
             "ok": true,
-            "detail": "방 EVKKM9 · 문서 22개 삭제",
+            "detail": "방 4H342F · 문서 22개 삭제",
             "state": "pass"
           }
         ]
@@ -434,7 +434,7 @@
         "label": "영고 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 5359,
+        "ms": 4863,
         "total": 5,
         "passed": 5,
         "failed": 0,
@@ -455,7 +455,7 @@
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 후 피드백: 아쉬워요! 정답은 \"is\" There is some milk in the fridge.",
+            "detail": "선택 후 피드백: 정답이에요! 🎉 +100점",
             "state": "pass"
           },
           {
@@ -477,7 +477,7 @@
         "label": "말문클릭 일반 학습 게임(빈칸 채우기)",
         "kind": "game",
         "state": "green",
-        "ms": 3881,
+        "ms": 2836,
         "total": 5,
         "passed": 5,
         "failed": 0,
@@ -498,7 +498,7 @@
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "정답입니다",
+            "detail": "오답입니다",
             "state": "pass"
           },
           {
@@ -520,7 +520,7 @@
         "label": "플레이온 일반 학습 게임(공개 체험 GAME-003)",
         "kind": "game",
         "state": "green",
-        "ms": 42988,
+        "ms": 43320,
         "total": 7,
         "passed": 7,
         "failed": 0,
@@ -547,13 +547,13 @@
           {
             "name": "첫 문제 표시",
             "ok": true,
-            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 It is important English every d",
+            "detail": "1 / 5 · 보기 4개 · 문법 빈칸 알맞은 답을 고르세요 The book I borrowed from the li",
             "state": "pass"
           },
           {
             "name": "정답/오답 피드백 표시",
             "ok": true,
-            "detail": "선택 \"A studying\" → 오답 피드백",
+            "detail": "선택 \"A whose\" → 오답 피드백",
             "state": "pass"
           },
           {
@@ -571,7 +571,7 @@
         ]
       }
     ],
-    "ms": 74868,
+    "ms": 70849,
     "note": "매일 1회 배틀링고 방탈출 1:1/2:2/3:3 실전 방(정원·팀 분배·시작 가드·중계, 테스트 방 즉시 삭제)과 영고·말문클릭·플레이온 일반 학습 게임 1회 풀이 결과입니다."
   }
 }
