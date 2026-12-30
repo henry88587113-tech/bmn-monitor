@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v17" />
+<meta name="monitor-version" content="bmn-monitor-v18" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v18 (2026-12-30): 🌍 나라별 방문자 카드 — live_activity 의 브라우저 시간대(tz)로 나라 추정(IP 미저장) · 오늘/최근 7일 큰 토글 · 국기+이름+막대+세션 수(내림차순 · 미상(배포 전) 따로) · 유입 꼬리표 TOP 한 줄 · 내부/QA/아침 점검 PC/leave 단독 비콘 제외(21:00 리포트와 같은 규칙) -->
 <!-- bmn-monitor-v17 (2026-12-27): 👥 실제 사람 실시간 활동 — 배틀링고 live_activity 의 is_internal(운영진·테스트·QA·로봇)을 빼고 '실사용'만 셈 · 표 아래 오늘 운영진·QA 제외 N건 · 재방문(D1+) N건(visit 문서 returning) · 피드도 내부 활동을 걸러 최신 15건 -->
 <!-- bmn-monitor-v16 (2026-12-26): 👥 실제 사람 실시간 활동 표에 6번째 줄 🚗 한영 입트임(drive_tikitaka) 추가 — 입장(visit)·시작(start_click)·전환(install_click), 완주 없음(공유 클릭 share_click 은 표 아래 한 줄로 별도 표기) · 📲 앱 설치 현황 6개 사이트 타일에 누적 '설치 클릭 N회' 보조 표시 + 아이폰·PC 홈 화면 추가 안내 한 줄 -->
 <!-- bmn-monitor-v15 (2026-12-25): 오류 필터 수리 — ① 교차 출처(opaque) 사이트(배틀링고)도 Last-Modified 를 CORS 로 읽어 배포 시각을 자동 갱신('이전배포' 정리) ② 말문클릭 구 경로 /korean-click-flow/… 에서 난 오류는 '구경로·구SW'로 접기(도메인 전환 뒤 구 SW 캐시 기기 잔여 기록) ③ 배포 기준표 최신화 -->
@@ -407,6 +408,43 @@
     .fe .dv{font-size:9px}
   }
 
+  /* ── 🌍 나라별 방문자 (v18 · 2026-12-30) ─────────── */
+  #geoCard .c-name b,#geoCard .c-name small{word-break:keep-all}
+  .geo-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 12px 2px;min-width:0}
+  .geo-tab{border:2px solid #dbe3ec;border-radius:14px;background:#fff;color:var(--ink2);font-weight:900;font-size:15px;letter-spacing:-.3px;padding:12px 8px;min-height:48px;cursor:pointer}
+  .geo-tab.active{background:linear-gradient(135deg,#12335c,#1e4b7a);color:#fff;border-color:#12335c;box-shadow:0 4px 12px rgba(18,51,92,.28)}
+  .geo-tab:active{transform:translateY(1px)}
+  .geo-list{padding:10px 12px 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .geo-sum{font-size:11px;font-weight:800;color:var(--ink2);padding:0 2px 2px;line-height:1.5;word-break:keep-all}
+  .geo-sum b{color:var(--ink);font-weight:900}
+  .geo-row{display:grid;grid-template-columns:112px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 9px;border:1.5px solid #eaf0f7;border-radius:12px;background:#fff;min-width:0}
+  .geo-nm{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;font-weight:900;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .geo-nm .geo-fl{font-size:15px;line-height:1;flex:none}
+  .geo-track{display:block;height:14px;border-radius:7px;background:#eef2f7;overflow:hidden;min-width:0}
+  .geo-fill{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#22d3a6,#12b981);min-width:6px}
+  .geo-n{text-align:right;font-size:15px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.4px;line-height:1.2}
+  .geo-row.geo-unknown .geo-nm{color:#7c8ba1}
+  .geo-row.geo-unknown .geo-track{background:#f1f5f9}
+  .geo-row.geo-unknown .geo-fill{background:repeating-linear-gradient(135deg,#cbd5e1,#cbd5e1 4px,#e2e8f0 4px,#e2e8f0 8px)}
+  .geo-row.geo-unknown .geo-n{color:#7c8ba1}
+  .geo-empty{border:1.5px dashed var(--line);border-radius:12px;background:#fff;padding:14px 12px;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.6;word-break:keep-all}
+  .geo-tags{margin:8px 12px 0;font-size:11px;font-weight:800;color:var(--ink2);line-height:1.55;word-break:break-word}
+  .geo-tags b{color:#0e6e6b;font-weight:900}
+  .geo-note{font-size:10px;color:#8a99ad;font-weight:700;line-height:1.5;margin:5px 12px 0}
+  .geo-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px}
+  .geo-foot button{border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:900;font-size:11.5px;padding:8px 11px;cursor:pointer}
+  .geo-foot span{font-size:10.5px;color:#94a3b8;font-weight:700}
+  @media(min-width:421px){ .geo-row{grid-template-columns:150px minmax(0,1fr) 48px} }
+  @media(max-width:360px){
+    .geo-row{grid-template-columns:96px minmax(0,1fr) 38px;gap:6px;padding:7px 7px}
+    .geo-nm{font-size:11px}
+    .geo-n{font-size:13.5px}
+    .geo-tab{font-size:14px;padding:11px 6px}
+    #geoCard .c-head{gap:7px;padding:12px 10px}
+    #geoCard .c-name b{font-size:12.5px;letter-spacing:-.3px}
+    #geoCard .c-name small{font-size:9.5px}
+  }
+
   /* ── 🌐 3D 월드 (5곳) — 앱 설치 숫자만 심플하게 ─────────── */
   .w3d-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:11px 12px 4px;min-width:0}
   @media(max-width:600px){ .w3d-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
@@ -656,6 +694,31 @@
       <div class="live-foot">
         <button type="button" id="liveRefresh">↻ 지금 새로고침</button>
         <span id="liveWhen">—</span>
+      </div>
+    </section>
+
+    <!-- 🌍 나라별 방문자 — live_activity 의 브라우저 시간대(tz) 기반 추정 · IP 미저장 · 내부/QA/아침 점검 PC 제외 -->
+    <section class="card geo" id="geoCard">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true">🌍</span>
+        <div class="c-name">
+          <b>나라별 방문자</b>
+          <small>어느 나라에서 들어오는지 한눈에 · IP 미저장 · 시간대(tz) 기반 추정</small>
+        </div>
+        <span class="pill" data-state="gray" id="geoPill">불러오는 중</span>
+      </div>
+      <div class="geo-tabs" role="tablist" aria-label="나라별 방문자 기간">
+        <button type="button" class="geo-tab active" id="geoTabToday" data-geo-range="today" role="tab" aria-selected="true">오늘</button>
+        <button type="button" class="geo-tab" id="geoTabWeek" data-geo-range="week" role="tab" aria-selected="false">최근 7일</button>
+      </div>
+      <div class="geo-list" id="geoList">
+        <p class="snap-note" style="padding:4px 2px">나라별 방문자를 불러오고 있어요…</p>
+      </div>
+      <p class="geo-tags" id="geoTags"></p>
+      <p class="geo-note" id="geoNote">※ IP 미저장 · 브라우저 시간대(tz) 기반 추정 · 내부/QA/아침 점검 PC 제외 · 시간대 기록 전 방문은 '미상(배포 전)'</p>
+      <div class="geo-foot">
+        <button type="button" id="geoRefresh">↻ 지금 새로고침</button>
+        <span id="geoWhen">—</span>
       </div>
     </section>
 
@@ -1021,6 +1084,7 @@
     visits: { loaded: false, visitsOk: false, at: 0, bySite: {}, members: {}, error: '' },
     sources: { loaded: false, at: 0, tags: {}, error: '' },  // 유입 경로 (?from=) 꼬리표별 방문·설치
     live: { loaded: false, at: 0, day: '', feed: [], feedErr: '', counts: {}, internal: {}, returning: {}, countsOk: true, error: '' },
+    geo: { loaded: false, at: 0, sel: 'today', today: null, todayDay: '', week: null, weekDay: '', weekAt: 0, busyToday: false, busyWeek: false, errToday: '', errWeek: '' },  // 🌍 나라별 방문자 (v18)
     audit: null,      // question-audit.json (4대 사이트 문항 품질 검수)
     worlds3d: null,   // worlds-3d.json (3D 월드 5곳 통합 관리)
     auditFilter: 'all',
@@ -3115,6 +3179,304 @@
     if (whenEl) whenEl.textContent = (st.at ? '마지막 확인 ' + hhmmss(new Date(st.at)) : '') + (st.feedErr ? ' · ' + st.feedErr : '');
   }
 
+  /* ── 🌍 나라별 방문자 (v18 · 2026-12-30) ─────────────────────────────
+     live_activity 의 tz(브라우저 시간대) · src/from(유입 꼬리표) 를 읽어
+     세션(site+sid) 단위로 나라를 추정한다. IP 는 어디에도 저장하지 않는다.
+     필터는 21:00 리포트(final_numbers.py)와 같은 규칙으로 뺀 '진짜 사람' 세션만 센다:
+       · 내부 is_internal:true (운영진·테스트·QA·로봇)
+       · QA (qa=1 · from/src 가 qa_ 로 시작)
+       · 아침 점검 PC (첫 이벤트가 PC(desktop) 이고 KST 06:50~07:45)
+       · leave(나감) 비콘 단독 세션 (중복 비콘)
+     나라는 시간대(tz)→국가 추정표로만 정한다 — tz 기록 전(배포 전) 세션은 '미상(배포 전)'.
+     '오늘'은 day == 오늘(KST) 문서, '최근 7일'은 day >= 6일 전 문서를 필드 선택(select)으로 읽어 집계한다.
+     문서가 없으면 0 — 숫자를 지어내지 않는다. */
+  var GEO_TZ = {
+    'Asia/Seoul': ['🇰🇷', '한국'],
+    'Asia/Tokyo': ['🇯🇵', '일본'],
+    'Asia/Rangoon': ['🇲🇲', '미얀마'], 'Asia/Yangon': ['🇲🇲', '미얀마'],
+    'Asia/Ho_Chi_Minh': ['🇻🇳', '베트남'], 'Asia/Saigon': ['🇻🇳', '베트남'],
+    'Asia/Bangkok': ['🇹🇭', '태국'], 'Asia/Phnom_Penh': ['🇰🇭', '캄보디아'],
+    'Asia/Jakarta': ['🇮🇩', '인도네시아'], 'Asia/Makassar': ['🇮🇩', '인도네시아'],
+    'Asia/Kuala_Lumpur': ['🇲🇾', '말레이시아'], 'Asia/Singapore': ['🇸🇬', '싱가포르'],
+    'Asia/Manila': ['🇵🇭', '필리핀'], 'Asia/Kolkata': ['🇮🇳', '인도'], 'Asia/Calcutta': ['🇮🇳', '인도'],
+    'Asia/Dhaka': ['🇧🇩', '방글라데시'], 'Asia/Karachi': ['🇵🇰', '파키스탄'],
+    'Asia/Kathmandu': ['🇳🇵', '네팔'], 'Asia/Colombo': ['🇱🇰', '스리랑카'],
+    'Asia/Tashkent': ['🇺🇿', '우즈베키스탄'], 'Asia/Almaty': ['🇰🇿', '카자흐스탄'],
+    'Asia/Bishkek': ['🇰🇬', '키르기스스탄'], 'Asia/Dushanbe': ['🇹🇯', '타지키스탄'],
+    'Asia/Ashgabat': ['🇹🇲', '투르크메니스탄'], 'Asia/Baku': ['🇦🇿', '아제르바이잔'],
+    'Asia/Tbilisi': ['🇬🇪', '조지아'], 'Asia/Yerevan': ['🇦🇲', '아르메니아'],
+    'Asia/Ulaanbaatar': ['🇲🇳', '몽골'], 'Asia/Shanghai': ['🇨🇳', '중국'], 'Asia/Hong_Kong': ['🇭🇰', '홍콩'],
+    'Asia/Taipei': ['🇹🇼', '대만'], 'Asia/Dubai': ['🇦🇪', '아랍에미리트'], 'Asia/Riyadh': ['🇸🇦', '사우디'],
+    'Asia/Qatar': ['🇶🇦', '카타르'], 'Asia/Kuwait': ['🇰🇼', '쿠웨이트'], 'Asia/Baghdad': ['🇮🇶', '이라크'],
+    'Asia/Tehran': ['🇮🇷', '이란'], 'Asia/Jerusalem': ['🇮🇱', '이스라엘'], 'Asia/Beirut': ['🇱🇧', '레바논'],
+    'Asia/Amman': ['🇯🇴', '요르단'], 'Asia/Damascus': ['🇸🇾', '시리아'], 'Asia/Muscat': ['🇴🇲', '오만'],
+    'Asia/Bahrain': ['🇧🇭', '바레인'], 'Asia/Kabul': ['🇦🇫', '아프가니스탄'],
+    'Africa/Lagos': ['🇳🇬', '나이지리아'], 'Africa/Kampala': ['🇺🇬', '우간다'],
+    'Africa/Bamako': ['🇲🇱', '말리'], 'Africa/Accra': ['🇬🇭', '가나'], 'Africa/Nairobi': ['🇰🇪', '케냐'],
+    'Africa/Johannesburg': ['🇿🇦', '남아프리카공화국'], 'Africa/Addis_Ababa': ['🇪🇹', '에티오피아'],
+    'Africa/Dar_es_Salaam': ['🇹🇿', '탄자니아'], 'Africa/Kigali': ['🇷🇼', '르완다'],
+    'Africa/Douala': ['🇨🇲', '카메룬'], 'Africa/Abidjan': ['🇨🇮', '코트디부아르'],
+    'Africa/Dakar': ['🇸🇳', '세네갈'], 'Africa/Cairo': ['🇪🇬', '이집트'], 'Africa/Casablanca': ['🇲🇦', '모로코'],
+    'Africa/Algiers': ['🇩🇿', '알제리'], 'Africa/Tunis': ['🇹🇳', '튀니지'], 'Africa/Khartoum': ['🇸🇩', '수단'],
+    'Africa/Lusaka': ['🇿🇲', '잠비아'], 'Africa/Harare': ['🇿🇼', '짐바브웨'], 'Africa/Maputo': ['🇲🇿', '모잠비크'],
+    'Africa/Luanda': ['🇦🇴', '앙골라'], 'Africa/Libreville': ['🇬🇦', '가봉'],
+    'Africa/Kinshasa': ['🇨🇩', '콩고민주공화국'], 'Africa/Brazzaville': ['🇨🇬', '콩고'],
+    'Africa/Lome': ['🇹🇬', '토고'], 'Africa/Cotonou': ['🇧🇯', '베냉'], 'Africa/Ouagadougou': ['🇧🇫', '부르키나파소'],
+    'Africa/Niamey': ['🇳🇪', '니제르'], 'Africa/Juba': ['🇸🇸', '남수단'], 'Africa/Mogadishu': ['🇸🇴', '소말리아'],
+    'Africa/Asmara': ['🇪🇷', '에리트레아'], 'Africa/Djibouti': ['🇩🇯', '지부티'], 'Africa/Blantyre': ['🇲🇼', '말라위'],
+    'Africa/Gaborone': ['🇧🇼', '보츠와나'], 'Africa/Windhoek': ['🇳🇦', '나미비아'], 'Africa/Maseru': ['🇱🇸', '레소토'],
+    'Africa/Monrovia': ['🇱🇷', '라이베리아'], 'Africa/Freetown': ['🇸🇱', '시에라리온'], 'Africa/Conakry': ['🇬🇳', '기니'],
+    'Africa/Bissau': ['🇬🇼', '기니비사우'], 'Africa/Banjul': ['🇬🇲', '감비아'], 'Africa/Nouakchott': ['🇲🇷', '모리타니'],
+    'Africa/Ndjamena': ['🇹🇩', '차드'], 'Africa/Bangui': ['🇨🇫', '중앙아프리카공화국'],
+    'Europe/London': ['🇬🇧', '영국'], 'Europe/Dublin': ['🇮🇪', '아일랜드'], 'Europe/Paris': ['🇫🇷', '프랑스'],
+    'Europe/Berlin': ['🇩🇪', '독일'], 'Europe/Madrid': ['🇪🇸', '스페인'], 'Europe/Rome': ['🇮🇹', '이탈리아'],
+    'Europe/Amsterdam': ['🇳🇱', '네덜란드'], 'Europe/Brussels': ['🇧🇪', '벨기에'], 'Europe/Zurich': ['🇨🇭', '스위스'],
+    'Europe/Vienna': ['🇦🇹', '오스트리아'], 'Europe/Stockholm': ['🇸🇪', '스웨덴'], 'Europe/Oslo': ['🇳🇴', '노르웨이'],
+    'Europe/Copenhagen': ['🇩🇰', '덴마크'], 'Europe/Helsinki': ['🇫🇮', '핀란드'], 'Europe/Warsaw': ['🇵🇱', '폴란드'],
+    'Europe/Prague': ['🇨🇿', '체코'], 'Europe/Budapest': ['🇭🇺', '헝가리'], 'Europe/Athens': ['🇬🇷', '그리스'],
+    'Europe/Lisbon': ['🇵🇹', '포르투갈'], 'Europe/Moscow': ['🇷🇺', '러시아'], 'Europe/Istanbul': ['🇹🇷', '튀르키예'],
+    'Europe/Kyiv': ['🇺🇦', '우크라이나'], 'Europe/Bucharest': ['🇷🇴', '루마니아'], 'Europe/Sofia': ['🇧🇬', '불가리아'],
+    'America/Los_Angeles': ['🇺🇸', '미국'], 'America/New_York': ['🇺🇸', '미국'], 'America/Chicago': ['🇺🇸', '미국'],
+    'America/Denver': ['🇺🇸', '미국'], 'America/Phoenix': ['🇺🇸', '미국'], 'America/Anchorage': ['🇺🇸', '미국'],
+    'Pacific/Honolulu': ['🇺🇸', '미국'], 'America/Toronto': ['🇨🇦', '캐나다'], 'America/Vancouver': ['🇨🇦', '캐나다'],
+    'America/Mexico_City': ['🇲🇽', '멕시코'], 'America/Bogota': ['🇨🇴', '콜롬비아'], 'America/Lima': ['🇵🇪', '페루'],
+    'America/Sao_Paulo': ['🇧🇷', '브라질'], 'America/Argentina/Buenos_Aires': ['🇦🇷', '아르헨티나'],
+    'America/Santiago': ['🇨🇱', '칠레'], 'America/Caracas': ['🇻🇪', '베네수엘라'], 'America/Panama': ['🇵🇦', '파나마'],
+    'America/Guatemala': ['🇬🇹', '과테말라'], 'America/Guayaquil': ['🇪🇨', '에콰도르'], 'America/La_Paz': ['🇧🇴', '볼리비아'],
+    'America/Asuncion': ['🇵🇾', '파라과이'], 'America/Montevideo': ['🇺🇾', '우루과이'], 'America/Santo_Domingo': ['🇩🇴', '도미니카공화국'],
+    'America/Puerto_Rico': ['🇵🇷', '푸에르토리코'], 'America/Havana': ['🇨🇺', '쿠바'], 'America/Kingston': ['🇯🇲', '자메이카'],
+    'Australia/Sydney': ['🇦🇺', '호주'], 'Australia/Melbourne': ['🇦🇺', '호주'], 'Australia/Brisbane': ['🇦🇺', '호주'],
+    'Australia/Perth': ['🇦🇺', '호주'], 'Pacific/Auckland': ['🇳🇿', '뉴질랜드'], 'Pacific/Fiji': ['🇫🇯', '피지']
+  };
+  /* 나라별 방문자 집계에 읽는 필드(가벼운 필드 선택 query — select) */
+  var GEO_FIELDS = ['site', 'sid', 'event', 'day', 'tz', 'lang', 'from', 'src', 'qa', 'is_internal', 'device', 'ts'];
+  var GEO_MAX_COUNTRIES = 8;
+  var GEO_WEEK_MS = 7 * 24 * 3600 * 1000;
+
+  function geoCountry(tz) {
+    if (!tz) return { id: 'unknown', flag: '❔', name: '미상(배포 전)' };
+    var m = GEO_TZ[tz];
+    if (m) return { id: m[1], flag: m[0], name: m[1] };
+    if (tz.indexOf('America/') === 0) return { id: '미국', flag: '🇺🇸', name: '미국' };
+    return { id: 'tz:' + tz, flag: '🌐', name: tz };
+  }
+  function geoQaFlag(f) {
+    if (!f) return false;
+    if (f.integerValue != null) return Number(f.integerValue) === 1;
+    if (f.doubleValue != null) return Number(f.doubleValue) === 1;
+    if (f.booleanValue != null) return f.booleanValue === true;
+    if (f.stringValue != null) return String(f.stringValue) === '1' || String(f.stringValue).toLowerCase() === 'true';
+    return false;
+  }
+  function geoParseRows(rows) {
+    var out = [];
+    (Array.isArray(rows) ? rows : []).forEach(function (row) {
+      var d = row && row.document;
+      if (!d) return;
+      var f = d.fields || {};
+      out.push({
+        site: (f.site && f.site.stringValue) || '',
+        sid: (f.sid && f.sid.stringValue) || '',
+        event: (f.event && f.event.stringValue) || '',
+        day: (f.day && f.day.stringValue) || '',
+        tz: (f.tz && f.tz.stringValue) || '',
+        lang: (f.lang && f.lang.stringValue) || '',
+        from: (f.from && f.from.stringValue) || '',
+        src: (f.src && f.src.stringValue) || '',
+        qa: geoQaFlag(f.qa),
+        internal: !!(f.is_internal && f.is_internal.booleanValue === true),
+        device: (f.device && f.device.stringValue) || '',
+        ts: Date.parse((f.ts && f.ts.timestampValue) || d.createTime || '') || 0
+      });
+    });
+    return out;
+  }
+  /* 세션(site+sid) 묶음 → 내부·QA·아침 점검 PC·leave 단독 비콘 제외 → 나라별·유입 꼬리표별 집계 */
+  function geoSummarize(docs) {
+    var map = {}, i, d, k;
+    for (i = 0; i < docs.length; i++) {
+      d = docs[i];
+      if (!d.sid || !d.site) continue;
+      k = d.site + '|' + d.sid;
+      if (!map[k]) map[k] = [];
+      map[k].push(d);
+    }
+    var total = 0, unknown = 0, byCountry = {}, order = [], tagCount = {};
+    Object.keys(map).forEach(function (key) {
+      var ev = map[key].slice().sort(function (a, b) { return a.ts - b.ts; });
+      var first = ev[0], internal = false, qa = false, j, e;
+      for (j = 0; j < ev.length; j++) {
+        e = ev[j];
+        if (e.internal) internal = true;
+        if (e.qa || (e.from && e.from.indexOf('qa_') === 0) || (e.src && e.src.indexOf('qa_') === 0)) qa = true;
+      }
+      if (internal || qa) return;
+      /* 아침 점검 PC: 첫 이벤트가 PC(desktop) 이고 KST 06:50~07:45 (06:56~07:40 점검 창을 넉넉히 덮음) */
+      var kstMin = Math.floor((first.ts + 9 * 3600 * 1000) / 60000) % 1440;
+      if (first.device === 'desktop' && kstMin >= 6 * 60 + 50 && kstMin <= 7 * 60 + 45) return;
+      /* 나감(leave) 비콘만 있는 중복 세션 */
+      if (ev.length === 1 && first.event === 'leave') return;
+      total += 1;
+      var c = geoCountry(first.tz);
+      if (!byCountry[c.id]) { byCountry[c.id] = { id: c.id, flag: c.flag, name: c.name, n: 0 }; order.push(c.id); }
+      byCountry[c.id].n += 1;
+      if (c.id === 'unknown') unknown += 1;
+      var seen = {};
+      for (j = 0; j < ev.length; j++) {
+        var t = ev[j].src || ev[j].from;
+        if (t && !seen[t]) { seen[t] = 1; tagCount[t] = (tagCount[t] || 0) + 1; }
+      }
+    });
+    var countries = order.filter(function (id) { return id !== 'unknown'; })
+      .map(function (id) { return byCountry[id]; })
+      .sort(function (a, b) { return b.n - a.n || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)); });
+    var shown = countries.slice(0, GEO_MAX_COUNTRIES), rest = countries.slice(GEO_MAX_COUNTRIES);
+    if (rest.length) {
+      var rn = 0;
+      rest.forEach(function (c) { rn += c.n; });
+      shown.push({ id: 'other', flag: '🌏', name: '기타 ' + rest.length + '개 나라', n: rn });
+    }
+    var tags = Object.keys(tagCount).map(function (t) { return { tag: t, n: tagCount[t] }; })
+      .sort(function (a, b) { return b.n - a.n || (a.tag < b.tag ? -1 : (a.tag > b.tag ? 1 : 0)); });
+    return { total: total, countries: shown, countryCount: countries.length, unknown: unknown, tags: tags };
+  }
+  function geoQueryBody(day, exact) {
+    var where = exact
+      ? { fieldFilter: { field: { fieldPath: 'day' }, op: 'EQUAL', value: { stringValue: day } } }
+      : { fieldFilter: { field: { fieldPath: 'day' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: day } } };
+    return {
+      structuredQuery: {
+        from: [{ collectionId: LIVE_COLLECTION }],
+        where: where,
+        select: { fields: GEO_FIELDS.map(function (f) { return { fieldPath: f }; }) }
+      }
+    };
+  }
+  function geoQuery(day, exact) {
+    return req(LIVE_BASE + ':runQuery?key=' + encodeURIComponent(FB.playon.key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(geoQueryBody(day, exact)), cache: 'no-store', credentials: 'omit'
+    }, 30000).then(function (r) {
+      if (r.err) throw new Error(errText(r));
+      if (!r.res || !r.res.ok) throw new Error('HTTP ' + (r.res ? r.res.status : '?'));
+      return r.res.json().catch(function () { return []; });
+    }).then(function (rows) { return geoParseRows(rows); });
+  }
+  function loadGeoToday() {
+    var st = state.geo;
+    if (st.busyToday) return Promise.resolve(st);
+    st.busyToday = true;
+    var day = kstYmd();
+    return geoQuery(day, true).then(function (docs) {
+      st.busyToday = false; st.today = geoSummarize(docs); st.todayDay = day; st.at = Date.now(); st.loaded = true; st.errToday = '';
+      renderGeo();
+      return st;
+    }, function (e) {
+      st.busyToday = false; st.loaded = true; st.errToday = String((e && e.message) || e);
+      renderGeo();
+      return st;
+    });
+  }
+  function geoWeekStart() { return kstYmd(Date.now() - 6 * 24 * 3600 * 1000); }  // 오늘 포함 7일(오늘 + 6일 전)
+  function loadGeoWeek() {
+    var st = state.geo;
+    if (st.busyWeek) return Promise.resolve(st);
+    st.busyWeek = true;
+    renderGeo();
+    return geoQuery(geoWeekStart(), false).then(function (docs) {
+      st.busyWeek = false; st.week = geoSummarize(docs); st.weekDay = kstYmd(); st.weekAt = Date.now(); st.loaded = true; st.errWeek = '';
+      renderGeo();
+      return st;
+    }, function (e) {
+      st.busyWeek = false; st.loaded = true; st.errWeek = String((e && e.message) || e);
+      renderGeo();
+      return st;
+    });
+  }
+  function loadGeo() {
+    if (state.geo.sel === 'week') return loadGeoWeek();
+    return loadGeoToday();
+  }
+  function setGeoRange(range) {
+    if (range !== 'today' && range !== 'week') return;
+    state.geo.sel = range;
+    renderGeo();
+    if (range === 'week' && (!state.geo.week || state.geo.weekDay !== kstYmd() || Date.now() - state.geo.weekAt > 60 * 1000)) loadGeoWeek();
+  }
+  function loadGeoAuto() {
+    var st = state.geo;
+    if (st.sel === 'week') {
+      if (st.week && st.weekDay === kstYmd() && Date.now() - st.weekAt < 5 * 60 * 1000) return;
+      loadGeoWeek();
+      return;
+    }
+    if (st.todayDay && st.todayDay !== kstYmd()) { st.today = null; st.todayDay = ''; }
+    loadGeoToday();
+  }
+  function geoRowHtml(c, max, cls) {
+    var w = max > 0 ? Math.max(4, Math.round(c.n / max * 100)) : 0;
+    return '<div class="geo-row' + (cls ? ' ' + cls : '') + '" data-country="' + esc(c.id) + '">' +
+      '<span class="geo-nm"><span class="geo-fl" aria-hidden="true">' + c.flag + '</span>' + esc(c.name) + '</span>' +
+      '<span class="geo-track" aria-hidden="true"><i class="geo-fill" style="width:' + w + '%"></i></span>' +
+      '<b class="geo-n">' + instNum(c.n) + '</b></div>';
+  }
+  function renderGeo() {
+    var st = state.geo || {}, pill = $('geoPill'), listEl = $('geoList'), tagsEl = $('geoTags'), whenEl = $('geoWhen');
+    if (!pill || !listEl) return;
+    var tabT = $('geoTabToday'), tabW = $('geoTabWeek');
+    var week = st.sel === 'week';
+    if (tabT && tabW) {
+      tabT.classList.toggle('active', !week);
+      tabW.classList.toggle('active', week);
+      tabT.setAttribute('aria-selected', week ? 'false' : 'true');
+      tabW.setAttribute('aria-selected', week ? 'true' : 'false');
+    }
+    var sum = week ? st.week : st.today;
+    var busy = week ? (st.busyWeek || !st.week) : (st.busyToday || !st.today);
+    var err = week ? st.errWeek : st.errToday;
+    if (!sum && busy) {
+      pill.setAttribute('data-state', 'gray');
+      pill.textContent = '불러오는 중';
+    } else if (!sum) {
+      pill.setAttribute('data-state', 'red');
+      pill.textContent = '읽지 못함';
+    } else if (err) {
+      pill.setAttribute('data-state', 'amber');
+      pill.textContent = (week ? '7일 ' : '오늘 ') + instNum(sum.total) + '세션 · 오류';
+    } else {
+      pill.setAttribute('data-state', sum.total > 0 ? 'green' : 'gray');
+      pill.textContent = (week ? '7일 ' : '오늘 ') + instNum(sum.total) + '세션';
+    }
+    var h = '';
+    if (!sum) {
+      h = '<div class="geo-empty">' + (busy ? '나라별 방문자를 불러오고 있어요…' : '나라별 방문자를 읽지 못했어요.<br/>잠시 뒤 자동으로 다시 시도합니다.') + '</div>';
+    } else if (!sum.total) {
+      h = '<div class="geo-empty">' + (week ? '최근 7일' : '오늘') + '은 아직 진짜 방문 세션이 0개예요.<br/>손님이 들어오면 나라별로 여기에 바로 나타납니다.</div>';
+    } else {
+      var max = 0;
+      sum.countries.forEach(function (c) { if (c.n > max) max = c.n; });
+      h += '<div class="geo-sum"><span>' + (week ? '최근 7일' : '오늘') + ' 진짜 방문</span> <b>' + instNum(sum.total) + '세션</b>' +
+        (sum.countryCount ? ' · <b>' + instNum(sum.countryCount) + '개 나라</b>' : '') + '</div>';
+      sum.countries.forEach(function (c) { h += geoRowHtml(c, max, ''); });
+      if (sum.unknown > 0) {
+        h += '<div class="geo-row geo-unknown" data-country="unknown" title="시간대(tz) 기록 전(배포 전)에 들어온 세션 — 새 방문부터 나라가 보입니다">' +
+          '<span class="geo-nm"><span class="geo-fl" aria-hidden="true">❔</span>미상(배포 전)</span>' +
+          '<span class="geo-track" aria-hidden="true"><i class="geo-fill" style="width:' + (max > 0 ? Math.min(100, Math.max(4, Math.round(sum.unknown / max * 100))) : 100) + '%"></i></span>' +
+          '<b class="geo-n">' + instNum(sum.unknown) + '</b></div>';
+      }
+    }
+    listEl.innerHTML = h;
+    if (tagsEl) {
+      if (!sum) tagsEl.innerHTML = '';
+      else if (!sum.tags.length) tagsEl.innerHTML = '🧭 유입 꼬리표 <b>없음</b> — ?from=·?src= 링크로 들어온 방문이 아직 없어요';
+      else tagsEl.innerHTML = '🧭 유입 꼬리표 TOP · ' + sum.tags.slice(0, 5).map(function (t) { return '<b>' + esc(t.tag) + '</b> ' + instNum(t.n); }).join(' · ');
+    }
+    if (whenEl) {
+      var at = week ? st.weekAt : st.at;
+      whenEl.textContent = (at ? '마지막 확인 ' + hhmmss(new Date(at)) : '') + (err ? ' · ' + err : '');
+    }
+  }
+
   /** JSON·Firestore 를 읽은 뒤 해당 카드 항목만 다시 계산해 화면에 반영한다 */
   function refreshDerivedChecks() {
     allChecks().forEach(function (c) {
@@ -3364,7 +3726,10 @@
   if ($('instRefresh')) $('instRefresh').addEventListener('click', function () { loadInstalls().then(function () { toast('📲 설치 숫자를 새로 읽었습니다.'); }); });
   if ($('visRefresh')) $('visRefresh').addEventListener('click', function () { loadVisits().then(function () { toast('📊 방문자·가입자 숫자를 새로 읽었습니다.'); }); });
   if ($('fromRefresh')) $('fromRefresh').addEventListener('click', function () { loadFromSources().then(function () { toast('🧭 유입 경로 숫자를 새로 읽었습니다.'); }); });
-  if ($('liveRefresh')) $('liveRefresh').addEventListener('click', function () { loadLiveActivity(true).then(function () { toast('👥 실제 사람 활동을 새로 읽었습니다.'); }); });
+  if ($('liveRefresh')) $('liveRefresh').addEventListener('click', function () { loadLiveActivity(true); loadGeo(); toast('👥 실제 사람 활동을 새로 읽었습니다.'); });
+  if ($('geoRefresh')) $('geoRefresh').addEventListener('click', function () { loadGeo().then(function () { toast('🌍 나라별 방문자를 새로 읽었습니다.'); }); });
+  if ($('geoTabToday')) $('geoTabToday').addEventListener('click', function () { setGeoRange('today'); });
+  if ($('geoTabWeek')) $('geoTabWeek').addEventListener('click', function () { setGeoRange('week'); });
   $('ihOk').addEventListener('click', closeInstallHelp);
   $('ihBack').addEventListener('click', closeInstallHelp);
   document.addEventListener('keydown', function (e) {
@@ -3389,7 +3754,7 @@
     if (ack > 0) state.issueAck = ack;
   } catch (e) {}
   // 로봇 결과·사용자 오류를 먼저 읽어 두고, 스냅샷 → 실시간 점검 순서로 진행한다.
-  Promise.all([loadPlayRobot(), loadFullQa(), loadIssues(), loadInstalls(), loadVisits(), loadAudit(), loadWorlds3d(), loadLiveActivity(true)]).then(function () {
+  Promise.all([loadPlayRobot(), loadFullQa(), loadIssues(), loadInstalls(), loadVisits(), loadAudit(), loadWorlds3d(), loadLiveActivity(true), loadGeoToday()]).then(function () {
     return loadFromSources();
   }).then(function () {
     return loadSnapshot();
@@ -3407,6 +3772,7 @@
     loadVisits();
     loadWorlds3d();
     loadFromSources();
+    loadGeoAuto();
   }, 90 * 1000);
 
   // 👥 실제 사람 실시간 활동 — 화면을 보고 있을 때만 15초마다 새 활동 · 숫자 집계는 45초마다
