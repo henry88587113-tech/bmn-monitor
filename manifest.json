@@ -35,6 +35,20 @@
   ],
   "shortcuts": [
     {
+      "name": "👥 실시간 활동 보기",
+      "short_name": "실시간 활동",
+      "description": "지금 들어온 사람·게임 시작·완주·나감 실시간 피드",
+      "url": "./#live",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "⭐ 실제 리뷰 보기",
+      "short_name": "실제 리뷰",
+      "description": "코리언클릭·읽기클릭 학생 실제 후기 모음",
+      "url": "./#reviews",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "지금 전체 점검",
       "short_name": "전체 점검",
       "url": "./?check=1",
