@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v19" />
+<meta name="monitor-version" content="bmn-monitor-v20" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v20 (2027-01-01): 📱 리뷰 카드 모바일 가로 잘림 수정 — ⭐ 실제 리뷰 카드 헤더·이메일/시각 줄·태그 줄에 flex-wrap·min-width:0·overflow-wrap:anywhere 적용(배지 '🇰🇷 코리언클릭'·날짜 '… KST'·태그 칩이 좁은 폰/큰 글씨에서도 잘리지 않고 줄바꿈) · 좁은 폰(≤400·≤340)용 컴팩트 크기 · 화면 확대(핀치줌·크롬 페이지 확대) 시 visualViewport 폭에 맞춰 .wrap 폭을 줄여 보이는 화면 안에서 줄바꿈(오른쪽 잘림 0) · 기존 4탭·실시간 피드·5일 막대 그래프·리뷰 16건 필터 로직 무손상 · sw bmn-monitor-v20 -->
 <!-- bmn-monitor-v19 (2027-01-01): ⭐ 실제 리뷰 탭 + 👥 실시간 활동 탭 승격 + 📊 최근 5일 방문자 그래프 — 상단 탭 4개(시스템 현황·실시간 활동·문항 검수·실제 리뷰) · 실시간 활동에 최근 5일 일별(요일별) 실제 방문자 막대 그래프(live_activity 익명 세션 · is_internal·QA·아침 06:50~07:50 PC·나감만 제외 · 지난 4일 localStorage 캐시) · 실제 활동 피드가 내부 활동에 묻혀 비던 문제 수정(30→90→270→300건) · 실제 리뷰는 코리언클릭 kc2027_session_reviews + 읽기클릭 readclick_reviews 읽기 전용 · 총 실제 리뷰수·평균 별점·사이트별 카운트·최신 1건 요약 · 필터(전체/코리언클릭/읽기클릭/★2 이하 주의) · QA·테스트 자동 제외(이메일 kcfqa·qa, qa=true, QA 문구, 2026-12-28 읽기클릭 테스트 문구) + '테스트 제외됨 N건 보기' 토글 · 쓰기 0 · ₩0 -->
 <!-- bmn-monitor-v18 (2026-12-30): 🌍 나라별 방문자 카드 — live_activity 의 브라우저 시간대(tz)로 나라 추정(IP 미저장) · 오늘/최근 7일 큰 토글 · 국기+이름+막대+세션 수(내림차순 · 미상(배포 전) 따로) · 유입 꼬리표 TOP 한 줄 · 내부/QA/아침 점검 PC/leave 단독 비콘 제외(21:00 리포트와 같은 규칙) -->
 <!-- bmn-monitor-v17 (2026-12-27): 👥 실제 사람 실시간 활동 — 배틀링고 live_activity 의 is_internal(운영진·테스트·QA·로봇)을 빼고 '실사용'만 셈 · 표 아래 오늘 운영진·QA 제외 N건 · 재방문(D1+) N건(visit 문서 returning) · 피드도 내부 활동을 걸러 최신 15건 -->
@@ -64,19 +65,32 @@
     --shadow:0 8px 24px rgba(14,28,50,.08);
   }
   html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
+  html.vv-zoom .wrap{width:var(--vvw,100%);max-width:100%;margin-left:0;margin-right:0}
   body{
     font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
     background:var(--paper); color:var(--ink); line-height:1.5;
     padding-bottom:calc(28px + env(safe-area-inset-bottom));
   }
-  .wrap{max-width:720px;width:100%;margin:0 auto}
+  .wrap{max-width:720px;width:100%;margin:0 auto;min-width:0}
+  /* 📱 화면 확대(핀치줌·크롬 페이지 확대) 시 — 보이는 폭 안에서 줄바꿈되게(v20) */
+  html.vv-zoom header.top small{white-space:normal;line-height:1.35;overflow:visible}
+  html.vv-zoom .tabs{gap:5px;padding:9px 8px 7px}
+  html.vv-zoom .tabs button{padding:10px 2px;font-size:11px;line-height:1.2;white-space:nowrap;min-width:0;gap:4px}
+  html.vv-zoom .tabs button .t-full{display:none}
+  html.vv-zoom .tabs button .t-short{display:inline}
+  html.vv-zoom .tabs button .n{font-size:9px;padding:1px 4px}
+  html.vv-zoom .rev-card{padding:12px 12px 11px}
+  html.vv-zoom .rev-stars{font-size:17px;letter-spacing:.5px}
+  html.vv-zoom .rev-badge{font-size:10px;padding:2px 6px}
+  html.vv-zoom .rev-text{font-size:15.5px;padding:9px 10px}
+  html.vv-zoom .rev-meta .rm{font-size:10.5px;padding:4px 7px}
 
   /* ── 상단 ─────────────────────────────── */
   header.top{
     background:linear-gradient(135deg,#0b1220,#152a4a 60%,#0d2544);
     color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;
     display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;
-    box-shadow:0 4px 16px rgba(6,14,28,.28);
+    box-shadow:0 4px 16px rgba(6,14,28,.28);max-width:100%;min-width:0;
   }
   header.top .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
   header.top .brand > div:not(.logo){min-width:0;flex:1}
@@ -110,7 +124,7 @@
   .banner .b-ico{font-size:38px;line-height:1;flex:none}
   .banner .b-body{min-width:0;flex:1}
   .banner .b-title{font-size:20px;font-weight:900;letter-spacing:-.6px;display:block}
-  .banner .b-sub{font-size:12px;font-weight:700;color:var(--ink2);margin:3px 0 0}
+  .banner .b-sub{font-size:12px;font-weight:700;color:var(--ink2);margin:3px 0 0;overflow-wrap:anywhere}
   .banner[data-state="green"]{border-color:var(--green-line);background:linear-gradient(180deg,#f2fef9,#e6fbf3)}
   .banner[data-state="green"] .b-title{color:#047857}
   .banner[data-state="red"]{border-color:var(--red-line);background:linear-gradient(180deg,#fff5f7,#ffe9ee);animation:pulseRed 1.4s ease-in-out 3}
@@ -651,8 +665,9 @@
     .tabs button .n{font-size:9px;padding:1px 4px}
   }
 
-  /* ── ⭐ 실제 리뷰 (v19 · 2027-01-01) ─────────── */
-  .rev-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:11px}
+  /* ── ⭐ 실제 리뷰 (v19 · 2027-01-01 / 모바일 가로 잘림 수정 v20) ─────────── */
+  #revList,#revQaList,.rev-latest-body,.rev-qawrap{min-width:0;max-width:100%}
+  .rev-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:11px;min-width:0;max-width:100%}
   .rev-kpi .rk{background:#fff;border:1.5px solid #eaf0f7;border-radius:14px;padding:10px 3px 9px;text-align:center;box-shadow:0 4px 14px rgba(14,28,50,.05);min-width:0}
   .rev-kpi .rk b{display:block;font-size:25px;line-height:1.1;font-weight:900;letter-spacing:-1px;color:var(--navy);font-variant-numeric:tabular-nums}
   .rev-kpi .rk span{display:block;font-size:10.5px;font-weight:900;color:var(--ink2);letter-spacing:-.3px;margin-top:2px;word-break:keep-all}
@@ -660,54 +675,77 @@
   .rev-kpi .rk.kc b{color:#0e6e6b}
   .rev-kpi .rk.rc b{color:#2a4c7d}
   .rev-latest-body{padding:11px 12px 12px}
-  .rev-card{background:#fff;border:1.5px solid #eaf0f7;border-left:5px solid #12b981;border-radius:16px;padding:13px 14px 12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(14,28,50,.05);min-width:0}
+  .rev-card{background:#fff;border:1.5px solid #eaf0f7;border-left:5px solid #12b981;border-radius:16px;padding:13px 14px 12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(14,28,50,.05);min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
   .rev-latest-body .rev-card{margin-bottom:0}
   .rev-card[data-site="rc"]{border-left-color:#3b82f6}
   .rev-card[data-rating="1"],.rev-card[data-rating="2"]{border-left-color:var(--red);background:linear-gradient(180deg,#fff8fa,#fff)}
   .rev-card.qa{border-style:dashed;border-left-style:solid;border-left-color:var(--amber);background:#fffdf8;box-shadow:none}
-  .rev-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;min-width:0}
-  .rev-stars{font-size:19px;line-height:1;letter-spacing:1px;color:#f59e0b;font-weight:900;white-space:nowrap}
+  .rev-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;min-width:0;max-width:100%}
+  .rev-stars{flex:0 1 auto;max-width:100%;font-size:19px;line-height:1;letter-spacing:1px;color:#f59e0b;font-weight:900;white-space:nowrap}
   .rev-stars .off{color:#dbe3ec}
-  .rev-score{font-size:13px;font-weight:900;color:#b45309;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rev-score{flex:none;font-size:13px;font-weight:900;color:#b45309;font-variant-numeric:tabular-nums;white-space:nowrap}
   .rev-score.none{color:#8a99ad}
-  .rev-badge{margin-left:auto;flex:none;font-size:10.5px;font-weight:900;border-radius:7px;padding:3px 7px;border:1px solid;white-space:nowrap}
+  .rev-badge{margin-left:auto;flex:0 1 auto;min-width:0;max-width:100%;font-size:10.5px;font-weight:900;border-radius:7px;padding:3px 7px;border:1px solid;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.25;text-align:center}
   .rev-badge.kc{color:#0e6e6b;background:#e6fbfa;border-color:#9fe3df}
   .rev-badge.rc{color:#2a4c7d;background:#eef4ff;border-color:#d4e2f8}
   .rev-badge.qa{color:#8a5300;background:var(--amber-bg);border-color:var(--amber-line);margin-left:0}
-  .rev-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;min-width:0}
-  .rev-who b{font-size:15.5px;font-weight:900;color:var(--ink);letter-spacing:-.3px;overflow-wrap:anywhere}
-  .rev-who span{font-size:11.5px;font-weight:800;color:#7b8aa0;overflow-wrap:anywhere}
-  .rev-text{margin:8px 0 0;font-size:16.5px;line-height:1.62;font-weight:700;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f8fafd;border-radius:11px;padding:10px 12px}
+  .rev-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;min-width:0;max-width:100%}
+  .rev-who b{flex:0 1 auto;min-width:0;max-width:100%;font-size:15.5px;font-weight:900;color:var(--ink);letter-spacing:-.3px;overflow-wrap:anywhere;word-break:break-word}
+  .rev-who span{flex:0 1 auto;min-width:0;max-width:100%;font-size:11.5px;font-weight:800;color:#7b8aa0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  .rev-text{margin:8px 0 0;max-width:100%;font-size:16.5px;line-height:1.62;font-weight:700;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f8fafd;border-radius:11px;padding:10px 12px}
   .rev-text.empty{font-size:12.5px;font-weight:800;color:#8a99ad;background:#f6f8fb}
-  .rev-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-  .rev-meta .rm{font-size:11px;font-weight:900;color:#44556c;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:4px 8px;white-space:nowrap}
-  .rev-qareason{display:inline-block;margin-top:8px;font-size:11px;font-weight:900;color:#8a5300;background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:8px;padding:4px 8px;line-height:1.4}
-  .rev-filters{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px}
-  .rev-filters button{flex:none;border:1.5px solid var(--line);background:#fff;color:#55657c;border-radius:20px;padding:9px 13px;font-size:12.5px;font-weight:900;cursor:pointer}
+  .rev-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;min-width:0;max-width:100%}
+  .rev-meta .rm{flex:0 1 auto;min-width:0;max-width:100%;font-size:11px;font-weight:900;color:#44556c;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:4px 8px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+  .rev-qareason{display:inline-block;max-width:100%;margin-top:8px;font-size:11px;font-weight:900;color:#8a5300;background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:8px;padding:4px 8px;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
+  .rev-filters{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px;min-width:0;max-width:100%}
+  .rev-filters button{flex:0 1 auto;min-width:0;max-width:100%;border:1.5px solid var(--line);background:#fff;color:#55657c;border-radius:20px;padding:9px 13px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.25}
   .rev-filters button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
   .rev-filters button.warn{color:#be123c;border-color:var(--red-line);background:#fff5f7}
   .rev-filters button.warn.active{background:#be123c;border-color:#be123c;color:#fff}
   .rev-filters button .c{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
   .rev-qawrap{margin:2px 0 8px}
-  .rev-qa-toggle{width:100%;border:1.5px dashed #d9c08a;border-radius:13px;background:#fffdf5;color:#8a5300;font-weight:900;font-size:12.5px;padding:12px 10px;cursor:pointer}
+  .rev-qa-toggle{width:100%;max-width:100%;border:1.5px dashed #d9c08a;border-radius:13px;background:#fffdf5;color:#8a5300;font-weight:900;font-size:12.5px;padding:12px 10px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
   .rev-qa-toggle[data-open="1"]{background:#fff6e2;border-style:solid}
   .rev-qa-toggle:disabled{opacity:.55;cursor:default}
   #revQaList{margin-top:9px}
-  .rev-empty{border:1.5px dashed var(--line);border-radius:14px;background:#fff;padding:18px 12px;text-align:center;font-size:12.5px;font-weight:800;color:var(--ink2);line-height:1.6;word-break:keep-all}
-  .rev-note{font-size:10.5px;color:#7b8aa0;font-weight:700;line-height:1.55;margin:6px 2px 0;word-break:keep-all}
-  .rev-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 2px 14px}
-  .rev-foot button{border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:900;font-size:11.5px;padding:8px 11px;cursor:pointer}
-  .rev-foot span{font-size:10.5px;color:#94a3b8;font-weight:700}
+  .rev-empty{border:1.5px dashed var(--line);border-radius:14px;background:#fff;padding:18px 12px;text-align:center;font-size:12.5px;font-weight:800;color:var(--ink2);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+  .rev-note{font-size:10.5px;color:#7b8aa0;font-weight:700;line-height:1.55;margin:6px 2px 0;word-break:keep-all;overflow-wrap:anywhere}
+  .rev-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 2px 14px;min-width:0;max-width:100%}
+  .rev-foot button{flex:0 1 auto;min-width:0;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:900;font-size:11.5px;padding:8px 11px;cursor:pointer}
+  .rev-foot span{min-width:0;max-width:100%;font-size:10.5px;color:#94a3b8;font-weight:700;overflow-wrap:anywhere}
   @media(max-width:420px){
     .rev-kpi{gap:5px}
     .rev-kpi .rk b{font-size:22px}
     .rev-kpi .rk span{font-size:9.5px}
     .rev-text{font-size:16px}
   }
+  @media(max-width:400px){
+    .rev-card{padding:12px 12px 11px}
+    .rev-top{gap:4px 6px}
+    .rev-stars{font-size:17px;letter-spacing:.5px}
+    .rev-score{font-size:12.5px}
+    .rev-badge{font-size:10px;padding:2px 6px}
+    .rev-who b{font-size:15px}
+    .rev-who span{font-size:11px}
+    .rev-text{font-size:15.5px;padding:9px 10px}
+    .rev-meta .rm{font-size:10.5px;padding:4px 7px}
+    .rev-filters button{padding:8px 11px;font-size:12px}
+  }
   @media(max-width:360px){
     .rev-kpi .rk b{font-size:20px}
     .rev-stars{font-size:17px}
     .rev-card{padding:12px 11px 11px}
+  }
+  @media(max-width:340px){
+    .rev-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rev-stars{font-size:16px}
+    .rev-badge{font-size:9.5px;padding:2px 5px}
+    .rev-who b{font-size:14.5px}
+    .rev-text{font-size:15px}
+    .rev-meta .rm{font-size:10px}
+    header.top{padding-left:10px;padding-right:10px;gap:8px}
+    header.top h1{font-size:14px}
+    .btn-install{padding:8px 9px;font-size:11.5px;gap:3px}
   }
 </style>
 </head>
@@ -4409,6 +4447,44 @@
     state.offline = true;
     render();
   });
+
+  /* ── 📱 화면 확대(핀치줌·크롬 페이지 확대) 대응 (v20 · 2027-01-01) ─────────
+     폰에서 페이지를 확대하면 layout 폭(innerWidth)보다 보이는 폭(visualViewport.width)이
+     좁아져 카드 오른쪽(배지 '🇰🇷 코리언클릭' · 날짜 '… KST')이 화면 밖으로 잘린다.
+     보이는 폭에 맞춰 .wrap 폭을 줄여 그 안에서 줄바꿈되게 한다(배율 100%에서는 아무 일도 하지 않음). */
+  var vvRaf = 0;
+  function fitVisualViewport() {
+    vvRaf = 0;
+    var vv = window.visualViewport;
+    var root = document.documentElement;
+    var iw = window.innerWidth || root.clientWidth || 0;
+    if (!vv || !iw) return;
+    var touch = ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+    var zoomed = (vv.scale > 1.01) || (touch && vv.width + 1 < iw);
+    if (!zoomed) {
+      if (root.classList.contains('vv-zoom')) {
+        root.classList.remove('vv-zoom');
+        root.style.removeProperty('--vvw');
+      }
+      return;
+    }
+    var vis = Math.max(240, Math.floor(vv.width));
+    if (vis >= iw - 1) {
+      root.classList.remove('vv-zoom');
+      root.style.removeProperty('--vvw');
+      return;
+    }
+    root.classList.add('vv-zoom');
+    root.style.setProperty('--vvw', vis + 'px');
+  }
+  function queueFitVV() { if (!vvRaf) vvRaf = window.requestAnimationFrame(fitVisualViewport); }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', queueFitVV);
+    window.visualViewport.addEventListener('scroll', queueFitVV);
+  }
+  window.addEventListener('resize', queueFitVV);
+  window.addEventListener('orientationchange', function () { setTimeout(queueFitVV, 250); });
+  fitVisualViewport();
 
   refreshInstallBtn();
   // 이 기기에서 마지막으로 '확인'한 시각 — 그 뒤에 들어온 오류만 빨간불
