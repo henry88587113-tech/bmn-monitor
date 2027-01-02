@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v20" />
+<meta name="monitor-version" content="bmn-monitor-v21" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v21 (2027-01-02): 👥 실시간 활동 — 4대 사이트(영고·말문클릭·플레이온·PLAY ON 3D)도 live_activity 익명 vid(고유 방문자)·returning(D1+ 재방문)·is_internal 추가에 맞춰 실사용 집계에서 is_internal:true(운영진·검수·로봇)를 빼고 셈(liveInternal) · 표 아래 한 줄에 5개 사이트(배틀링고+4곳) 오늘 제외 N건·재방문(D1+) N건 · 기존 필드·피드·5일 그래프·나라별 카드 무손상 -->
 <!-- bmn-monitor-v20 (2027-01-01): 📱 리뷰 카드 모바일 가로 잘림 수정 — ⭐ 실제 리뷰 카드 헤더·이메일/시각 줄·태그 줄에 flex-wrap·min-width:0·overflow-wrap:anywhere 적용(배지 '🇰🇷 코리언클릭'·날짜 '… KST'·태그 칩이 좁은 폰/큰 글씨에서도 잘리지 않고 줄바꿈) · 좁은 폰(≤400·≤340)용 컴팩트 크기 · 화면 확대(핀치줌·크롬 페이지 확대) 시 visualViewport 폭에 맞춰 .wrap 폭을 줄여 보이는 화면 안에서 줄바꿈(오른쪽 잘림 0) · 기존 4탭·실시간 피드·5일 막대 그래프·리뷰 16건 필터 로직 무손상 · sw bmn-monitor-v20 -->
 <!-- bmn-monitor-v19 (2027-01-01): ⭐ 실제 리뷰 탭 + 👥 실시간 활동 탭 승격 + 📊 최근 5일 방문자 그래프 — 상단 탭 4개(시스템 현황·실시간 활동·문항 검수·실제 리뷰) · 실시간 활동에 최근 5일 일별(요일별) 실제 방문자 막대 그래프(live_activity 익명 세션 · is_internal·QA·아침 06:50~07:50 PC·나감만 제외 · 지난 4일 localStorage 캐시) · 실제 활동 피드가 내부 활동에 묻혀 비던 문제 수정(30→90→270→300건) · 실제 리뷰는 코리언클릭 kc2027_session_reviews + 읽기클릭 readclick_reviews 읽기 전용 · 총 실제 리뷰수·평균 별점·사이트별 카운트·최신 1건 요약 · 필터(전체/코리언클릭/읽기클릭/★2 이하 주의) · QA·테스트 자동 제외(이메일 kcfqa·qa, qa=true, QA 문구, 2026-12-28 읽기클릭 테스트 문구) + '테스트 제외됨 N건 보기' 토글 · 쓰기 0 · ₩0 -->
 <!-- bmn-monitor-v18 (2026-12-30): 🌍 나라별 방문자 카드 — live_activity 의 브라우저 시간대(tz)로 나라 추정(IP 미저장) · 오늘/최근 7일 큰 토글 · 국기+이름+막대+세션 수(내림차순 · 미상(배포 전) 따로) · 유입 꼬리표 TOP 한 줄 · 내부/QA/아침 점검 PC/leave 단독 비콘 제외(21:00 리포트와 같은 규칙) -->
@@ -2779,10 +2780,12 @@
   var VIS_SITES = [
     /* 2026-12-21 배틀링고 보안 규칙 강화(User = 실제 로그인 회원만 읽기) → 익명으로는 계정 수를 셀 수 없어 요청하지 않고 '비공개'로 정직 표시 */
     { id: 'battlelingo', icon: '🥊', label: '배틀링고', liveInternal: true, member: { project: 'battlelingo-app-gh', key: 'AIzaSyC8pjfIjxip0xc-PY9Dl-HSU4YHv-raXGM', collection: 'User', skip: true } },
-    { id: 'younggo', icon: '🎓', label: '영고', member: { project: 'speak-young-go-live', key: 'AIzaSyBUDg34BilICTAVUHBr4NTVMwHUXSP9mRI', collection: 'records', filter: { field: '__entity', value: 'User' }, anon: true } },
-    { id: 'malmun', icon: '👆', label: '말문클릭', member: { project: 'korean-click-flow', key: 'AIzaSyClwPnSFcLPbn3-urvwyhShoa_hBb-QlRQ', collection: 'users' } },
-    { id: 'playon', icon: '🏫', label: '플레이온', member: { project: 'playon-academy', key: FB.playon.key, collection: 'User' } },
-    { id: 'playon3d', icon: '🎮', label: 'PLAY ON 3D', noJoin: true },
+    /* 2027-01-02 (v21) — liveInternal: 영고·말문클릭·플레이온·PLAY ON 3D 도 live_activity 에 vid·returning·is_internal 을 남긴다.
+       → 실시간 활동 표 숫자는 is_internal:true(운영진·검수·봇·헤드리스)를 빼고 세고, 재방문(D1+) 도 함께 센다(배틀링고와 같은 규칙). */
+    { id: 'younggo', icon: '🎓', label: '영고', liveInternal: true, member: { project: 'speak-young-go-live', key: 'AIzaSyBUDg34BilICTAVUHBr4NTVMwHUXSP9mRI', collection: 'records', filter: { field: '__entity', value: 'User' }, anon: true } },
+    { id: 'malmun', icon: '👆', label: '말문클릭', liveInternal: true, member: { project: 'korean-click-flow', key: 'AIzaSyClwPnSFcLPbn3-urvwyhShoa_hBb-QlRQ', collection: 'users' } },
+    { id: 'playon', icon: '🏫', label: '플레이온', liveInternal: true, member: { project: 'playon-academy', key: FB.playon.key, collection: 'User' } },
+    { id: 'playon3d', icon: '🎮', label: 'PLAY ON 3D', noJoin: true, liveInternal: true }, 
     /* 2026-12-22 — 운전 티키타카 앱(이름 「한영 입트임」, 키는 drive_tikitaka 그대로) · 비로그인 체험(noJoin)
        · zeroIfMissing: 카운터는 살아 있지만 아직 방문 0건이라 site_visits 문서가 없을 때도 '집계 연결 전' 대신 0명
        · v16(2026-12-26): 실시간 활동 표 6번째 줄에도 넣는다. 이 앱의 이벤트 모양이 기존 5곳과 다르다(visit·start_click·install_click·share_click·leave)
@@ -3360,17 +3363,24 @@
     });
     /* v16 — 한영 입트임은 완주(game_complete)가 없어 공유 클릭을 표 아래 한 줄로 따로 적는다 */
     f += '<p class="lf-foot">🚗 한영 입트임은 완주 대신 <b>공유 클릭 ' + (shareNull ? '—' : instNum(shareSum) + '회') + '</b> · 전환 = 설치 클릭(오늘)</p>';
-    /* v17 — 배틀링고는 운영진·테스트·QA·로봇(is_internal:true)을 뺀 실사용만 셉니다 + D1+ 재방문(returning) */
-    var blSite = liveSiteMeta('battlelingo');
-    if (blSite && blSite.liveInternal) {
-      var blInt = (st.internal && st.internal.battlelingo) || null;
-      var blIntSum = null;
-      if (blInt) {
-        blIntSum = 0;
-        liveEventsOf(blSite).forEach(function (ev) { if (blInt[ev] == null) blIntSum = null; else if (blIntSum != null) blIntSum += Number(blInt[ev]) || 0; });
-      }
-      var blRet = st.returning && st.returning.battlelingo != null ? st.returning.battlelingo : null;
-      f += '<p class="lf-foot">🥊 배틀링고는 운영진·테스트·QA·로봇을 뺀 <b>실사용</b>만 셉니다 — 오늘 제외 <b>' + (blIntSum == null ? '—' : instNum(blIntSum) + '건') + '</b> · 재방문(D1+) <b>' + (blRet == null ? '—' : instNum(blRet) + '건') + '</b></p>';
+    /* v17 — 운영진·테스트·QA·로봇(is_internal:true)을 뺀 실사용만 셉니다 + D1+ 재방문(returning)
+       v21 (2027-01-02) — 배틀링고 + 영고·말문클릭·플레이온·PLAY ON 3D (liveInternal 사이트 전부) */
+    var intSites = LIVE_SITES.filter(function (s) { return s.liveInternal; });
+    if (intSites.length) {
+      var exSum = 0, exNull = false, retSum = 0, retNull = false, intParts = [];
+      intSites.forEach(function (s) {
+        var it = (st.internal && st.internal[s.id]) || null;
+        var n = null;
+        if (it) {
+          n = 0;
+          liveEventsOf(s).forEach(function (ev) { if (it[ev] == null) n = null; else if (n != null) n += Number(it[ev]) || 0; });
+        }
+        var rt = st.returning && st.returning[s.id] != null ? Number(st.returning[s.id]) : null;
+        if (n == null) exNull = true; else exSum += n;
+        if (rt == null) retNull = true; else retSum += rt;
+        intParts.push(s.icon + ' ' + esc(s.label) + ' ' + (n == null ? '—' : instNum(n)) + '/' + (rt == null ? '—' : instNum(rt)));
+      });
+      f += '<p class="lf-foot">운영진·테스트·QA·로봇(is_internal)을 뺀 <b>실사용</b>만 셉니다 — 오늘 제외 <b>' + (exNull ? '—' : instNum(exSum) + '건') + '</b> · 재방문(D1+) <b>' + (retNull ? '—' : instNum(retSum) + '건') + '</b><br><span style="font-weight:700">사이트별 (제외/재방문):</span> ' + intParts.join(' · ') + '</p>';
     }
     funnel.innerHTML = f;
     var feed = st.feed || [];

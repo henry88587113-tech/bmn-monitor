@@ -11,7 +11,8 @@
    · 이 파일은 /monitor/ 아래에 있으므로 적용 범위(scope)도 /monitor/ 다.
      메인 플레이온 앱의 /sw.js, 영업센터 /sales/sw.js 와는 별개로 동작한다. */
 
-/* v20 — 📱 리뷰 카드 모바일 가로 잘림 수정(2027-01-01): ⭐ 실제 리뷰 카드 헤더·이메일/시각 줄·태그 줄 flex-wrap·min-width:0·overflow-wrap:anywhere(배지·날짜·태그 잘림 0) · 좁은 폰(≤400·≤340) 컴팩트 크기 · 화면 확대(핀치줌·크롬 페이지 확대) 시 visualViewport 폭에 맞춰 .wrap 줄바꿈(오른쪽 잘림 0) · 나머지 4탭·실시간 피드·5일 막대 그래프·리뷰 필터 무손상.
+/* v21 — 👥 실시간 활동 4대 사이트 is_internal·재방문 반영(2027-01-02): 영고·말문클릭·플레이온·PLAY ON 3D 도 live_activity 에 vid·returning·is_internal 을 남김(liveInternal) → 표 숫자는 is_internal:true(운영진·검수·봇)를 빼고 세고, 표 아래 줄에 5개 사이트 오늘 제외·재방문(D1+) 건수. 기존 피드·5일 그래프·나라별 카드 무손상.
+   v20 — 📱 리뷰 카드 모바일 가로 잘림 수정(2027-01-01): ⭐ 실제 리뷰 카드 헤더·이메일/시각 줄·태그 줄 flex-wrap·min-width:0·overflow-wrap:anywhere(배지·날짜·태그 잘림 0) · 좁은 폰(≤400·≤340) 컴팩트 크기 · 화면 확대(핀치줌·크롬 페이지 확대) 시 visualViewport 폭에 맞춰 .wrap 줄바꿈(오른쪽 잘림 0) · 나머지 4탭·실시간 피드·5일 막대 그래프·리뷰 필터 무손상.
    v19 — ⭐ 실제 리뷰 탭 + 👥 실시간 활동 탭 승격 + 📊 최근 5일 방문자 그래프(2027-01-01): 상단 탭 4개(시스템 현황/실시간 활동/문항 검수/실제 리뷰 · 좁은 폰은 짧은 이름 · 딥링크 #live #audit #reviews) · 실시간 피드가 내부 활동에 묻혀 비던 문제 수정(30→90→270→300건까지 실제 활동 15건이 나올 때까지 읽음 · 숨긴 건수 표시) · 최근 5일 일별 실제 방문자 CSS 막대 그래프(live_activity 익명 세션 · is_internal·QA·아침 06:50~07:50 PC·나감만 제외 · 지난 4일은 localStorage 캐시) · 실제 리뷰(코리언클릭+읽기클릭 · QA 자동 제외 + '테스트 제외됨 N건 보기' 토글 · 읽기 전용 · ₩0).
    v18 — 🌍 나라별 방문자 카드(2026-12-30): live_activity 의 브라우저 시간대(tz)로 나라 추정(IP 저장 0) · 오늘/최근 7일 토글 · 국기+이름+막대+세션 수(내림차순 · 미상(배포 전) 따로) · 유입 꼬리표 TOP · 내부/QA/아침 점검 PC/leave 단독 비콘 제외.
    v17 — 👥 실제 사람 실시간 활동: 배틀링고 live_activity 의 is_internal(운영진·테스트·QA·로봇)을 빼고 실사용만 셈 + 오늘 제외 N건 · 재방문(D1+) N건(returning) + 피드에서 내부 활동 필터(2026-12-27).
@@ -30,7 +31,7 @@
    v4 — 🌐 3D 월드 통합 관리(5곳) 카드 추가(2026-12-20) · worlds-3d.json 은 *.json 이라 캐시 금지 그대로.
    v3 — 앱 설치(다운로드) 현황 카드 추가(2026-12-17). 껍데기만 캐시하고 상태 JSON 은 늘 실서버.
    v2 — 상태 JSON 캐시 금지 + 오래된 껍데기 캐시 정리. 버전을 올리면 폰의 앱이 즉시 새 SW 로 교체된다. */
-const VERSION = 'bmn-monitor-v20';
+const VERSION = 'bmn-monitor-v21';
 const CACHE = 'bmn-monitor-shell-' + VERSION;
 const CACHE_PREFIX = 'bmn-monitor-shell-';
 const NAV_TIMEOUT = 5000;
