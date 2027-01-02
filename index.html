@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="monitor-version" content="bmn-monitor-v21" />
+<meta name="monitor-version" content="bmn-monitor-v22" />
 <title>배움누리 통합 관제탑 · 🟢/🔴 실시간 점검</title>
 
+<!-- bmn-monitor-v22 (2027-01-02): 🌍 나라별 방문자 — 상위 8개 자르기·'기타 N개 나라' 합치기 제거, 방문자 1건 이상인 모든 나라를 건수 내림차순으로 전부 표시(오늘·최근 7일 두 탭) · 시간대(tz) 미분류(UTC 등)·미상(배포 전)은 맨 아래 따로(기존 회색 스타일 유지) · 모바일 390×844에서 긴 나라 이름까지 잘리지 않고 국기·이름·막대·숫자 정렬 유지(나라 칸 112→136px, ≤360px 96→126px) · 가로 넘침 0 · 기존 4탭·실시간 피드·5일 그래프·리뷰 무손상 -->
 <!-- bmn-monitor-v21 (2027-01-02): 👥 실시간 활동 — 4대 사이트(영고·말문클릭·플레이온·PLAY ON 3D)도 live_activity 익명 vid(고유 방문자)·returning(D1+ 재방문)·is_internal 추가에 맞춰 실사용 집계에서 is_internal:true(운영진·검수·로봇)를 빼고 셈(liveInternal) · 표 아래 한 줄에 5개 사이트(배틀링고+4곳) 오늘 제외 N건·재방문(D1+) N건 · 기존 필드·피드·5일 그래프·나라별 카드 무손상 -->
 <!-- bmn-monitor-v20 (2027-01-01): 📱 리뷰 카드 모바일 가로 잘림 수정 — ⭐ 실제 리뷰 카드 헤더·이메일/시각 줄·태그 줄에 flex-wrap·min-width:0·overflow-wrap:anywhere 적용(배지 '🇰🇷 코리언클릭'·날짜 '… KST'·태그 칩이 좁은 폰/큰 글씨에서도 잘리지 않고 줄바꿈) · 좁은 폰(≤400·≤340)용 컴팩트 크기 · 화면 확대(핀치줌·크롬 페이지 확대) 시 visualViewport 폭에 맞춰 .wrap 폭을 줄여 보이는 화면 안에서 줄바꿈(오른쪽 잘림 0) · 기존 4탭·실시간 피드·5일 막대 그래프·리뷰 16건 필터 로직 무손상 · sw bmn-monitor-v20 -->
 <!-- bmn-monitor-v19 (2027-01-01): ⭐ 실제 리뷰 탭 + 👥 실시간 활동 탭 승격 + 📊 최근 5일 방문자 그래프 — 상단 탭 4개(시스템 현황·실시간 활동·문항 검수·실제 리뷰) · 실시간 활동에 최근 5일 일별(요일별) 실제 방문자 막대 그래프(live_activity 익명 세션 · is_internal·QA·아침 06:50~07:50 PC·나감만 제외 · 지난 4일 localStorage 캐시) · 실제 활동 피드가 내부 활동에 묻혀 비던 문제 수정(30→90→270→300건) · 실제 리뷰는 코리언클릭 kc2027_session_reviews + 읽기클릭 readclick_reviews 읽기 전용 · 총 실제 리뷰수·평균 별점·사이트별 카운트·최신 1건 요약 · 필터(전체/코리언클릭/읽기클릭/★2 이하 주의) · QA·테스트 자동 제외(이메일 kcfqa·qa, qa=true, QA 문구, 2026-12-28 읽기클릭 테스트 문구) + '테스트 제외됨 N건 보기' 토글 · 쓰기 0 · ₩0 -->
@@ -457,7 +458,8 @@
   .geo-list{padding:10px 12px 0;display:flex;flex-direction:column;gap:6px;min-width:0}
   .geo-sum{font-size:11px;font-weight:800;color:var(--ink2);padding:0 2px 2px;line-height:1.5;word-break:keep-all}
   .geo-sum b{color:var(--ink);font-weight:900}
-  .geo-row{display:grid;grid-template-columns:112px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 9px;border:1.5px solid #eaf0f7;border-radius:12px;background:#fff;min-width:0}
+  /* v22 — 모든 나라를 펼쳐 보여도 국기·이름·막대·숫자 줄이 맞도록 나라 칸을 긴 이름(중앙아프리카공화국 9자)까지 담게 넓힘(112→136px, ≤360px 96→126px) */
+  .geo-row{display:grid;grid-template-columns:136px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 9px;border:1.5px solid #eaf0f7;border-radius:12px;background:#fff;min-width:0}
   .geo-nm{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;font-weight:900;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .geo-nm .geo-fl{font-size:15px;line-height:1;flex:none}
   .geo-track{display:block;height:14px;border-radius:7px;background:#eef2f7;overflow:hidden;min-width:0}
@@ -476,7 +478,7 @@
   .geo-foot span{font-size:10.5px;color:#94a3b8;font-weight:700}
   @media(min-width:421px){ .geo-row{grid-template-columns:150px minmax(0,1fr) 48px} }
   @media(max-width:360px){
-    .geo-row{grid-template-columns:96px minmax(0,1fr) 38px;gap:6px;padding:7px 7px}
+    .geo-row{grid-template-columns:126px minmax(0,1fr) 38px;gap:6px;padding:7px 7px}
     .geo-nm{font-size:11px}
     .geo-n{font-size:13.5px}
     .geo-tab{font-size:14px;padding:11px 6px}
@@ -823,7 +825,7 @@
         <p class="snap-note" style="padding:4px 2px">나라별 방문자를 불러오고 있어요…</p>
       </div>
       <p class="geo-tags" id="geoTags"></p>
-      <p class="geo-note" id="geoNote">※ IP 미저장 · 브라우저 시간대(tz) 기반 추정 · 내부/QA/아침 점검 PC 제외 · 시간대 기록 전 방문은 '미상(배포 전)'</p>
+      <p class="geo-note" id="geoNote">※ IP 미저장 · 브라우저 시간대(tz) 기반 추정 · 내부/QA/아침 점검 PC 제외 · 방문 1건 이상 나라 전부 표시 · 시간대 미분류(UTC)·기록 전 방문은 맨 아래</p>
       <div class="geo-foot">
         <button type="button" id="geoRefresh">↻ 지금 새로고침</button>
         <span id="geoWhen">—</span>
@@ -3429,6 +3431,8 @@
        · 아침 점검 PC (첫 이벤트가 PC(desktop) 이고 KST 06:50~07:45)
        · leave(나감) 비콘 단독 세션 (중복 비콘)
      나라는 시간대(tz)→국가 추정표로만 정한다 — tz 기록 전(배포 전) 세션은 '미상(배포 전)'.
+     v22 — 상위 N개 자르기·'기타 N개 나라' 합치기 없이 방문자 1건 이상인 모든 나라를 건수 내림차순으로 전부 보여 준다.
+     시간대 미분류(tz:UTC 등)와 '미상(배포 전)'은 나라 목록 맨 아래에 따로 둔다.
      '오늘'은 day == 오늘(KST) 문서, '최근 7일'은 day >= 6일 전 문서를 필드 선택(select)으로 읽어 집계한다.
      문서가 없으면 0 — 숫자를 지어내지 않는다. */
   /* ── 📊 최근 5일 일별(요일별) 실제 방문자 막대 그래프 (v19 · 2027-01-01) ─────────
@@ -3638,7 +3642,6 @@
   };
   /* 나라별 방문자 집계에 읽는 필드(가벼운 필드 선택 query — select) */
   var GEO_FIELDS = ['site', 'sid', 'event', 'day', 'tz', 'lang', 'from', 'src', 'qa', 'is_internal', 'device', 'ts'];
-  var GEO_MAX_COUNTRIES = 8;
   var GEO_WEEK_MS = 7 * 24 * 3600 * 1000;
 
   function geoCountry(tz) {
@@ -3715,18 +3718,18 @@
         if (t && !seen[t]) { seen[t] = 1; tagCount[t] = (tagCount[t] || 0) + 1; }
       }
     });
-    var countries = order.filter(function (id) { return id !== 'unknown'; })
+    var byCount = function (a, b) { return b.n - a.n || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)); };
+    /* v22 — 상위 N개로 자르거나 '기타 N개 나라'로 합치지 않는다: 방문자 1건 이상인 나라를 전부 건수 내림차순으로 보여 준다. */
+    var countries = order.filter(function (id) { return id !== 'unknown' && id.indexOf('tz:') !== 0; })
       .map(function (id) { return byCountry[id]; })
-      .sort(function (a, b) { return b.n - a.n || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)); });
-    var shown = countries.slice(0, GEO_MAX_COUNTRIES), rest = countries.slice(GEO_MAX_COUNTRIES);
-    if (rest.length) {
-      var rn = 0;
-      rest.forEach(function (c) { rn += c.n; });
-      shown.push({ id: 'other', flag: '🌏', name: '기타 ' + rest.length + '개 나라', n: rn });
-    }
+      .sort(byCount);
+    /* 시간대(tz)가 추정표에 없어 나라를 못 정한 항목(UTC 등)은 '미분류'로 따로 모아 맨 아래에 둔다 */
+    var unmapped = order.filter(function (id) { return id.indexOf('tz:') === 0; })
+      .map(function (id) { return byCountry[id]; })
+      .sort(byCount);
     var tags = Object.keys(tagCount).map(function (t) { return { tag: t, n: tagCount[t] }; })
       .sort(function (a, b) { return b.n - a.n || (a.tag < b.tag ? -1 : (a.tag > b.tag ? 1 : 0)); });
-    return { total: total, countries: shown, countryCount: countries.length, unknown: unknown, tags: tags };
+    return { total: total, countries: countries, countryCount: countries.length, unmapped: unmapped, unknown: unknown, tags: tags };
   }
   function geoQueryBody(day, exact) {
     var where = exact
@@ -3843,9 +3846,17 @@
     } else {
       var max = 0;
       sum.countries.forEach(function (c) { if (c.n > max) max = c.n; });
+      (sum.unmapped || []).forEach(function (c) { if (c.n > max) max = c.n; });
       h += '<div class="geo-sum"><span>' + (week ? '최근 7일' : '오늘') + ' 진짜 방문</span> <b>' + instNum(sum.total) + '세션</b>' +
         (sum.countryCount ? ' · <b>' + instNum(sum.countryCount) + '개 나라</b>' : '') + '</div>';
       sum.countries.forEach(function (c) { h += geoRowHtml(c, max, ''); });
+      /* v22 — 시간대(tz)가 추정표에 없어 나라를 못 정한 항목(UTC 등)은 모든 나라 아래에 '미상'과 같은 회색 스타일로 따로 */
+      (sum.unmapped || []).forEach(function (c) {
+        h += '<div class="geo-row geo-unknown geo-tz" data-country="' + esc(c.id) + '" title="브라우저 시간대(tz)가 ' + esc(c.name) + ' 라서 어느 나라인지 정하지 못한 세션">' +
+          '<span class="geo-nm"><span class="geo-fl" aria-hidden="true">' + c.flag + '</span>' + esc(c.name) + '</span>' +
+          '<span class="geo-track" aria-hidden="true"><i class="geo-fill" style="width:' + (max > 0 ? Math.max(4, Math.round(c.n / max * 100)) : 100) + '%"></i></span>' +
+          '<b class="geo-n">' + instNum(c.n) + '</b></div>';
+      });
       if (sum.unknown > 0) {
         h += '<div class="geo-row geo-unknown" data-country="unknown" title="시간대(tz) 기록 전(배포 전)에 들어온 세션 — 새 방문부터 나라가 보입니다">' +
           '<span class="geo-nm"><span class="geo-fl" aria-hidden="true">❔</span>미상(배포 전)</span>' +
